@@ -1,3 +1,5 @@
+import type en from "#lib/i18n/locales/en.json";
+
 export type SponsorshipLevel =
 	| "Explorer"
 	| "Wayfinder"
@@ -27,20 +29,48 @@ export type Pleb = {
 	sats?: number;
 };
 
+type TierTexts = (typeof en)["supporters"]["tiers"];
+
+// The key of a tier's "Become a …" link, for the tiers that have one
+type TierCtaKey = {
+	[K in keyof TierTexts]: TierTexts[K] extends { cta: string }
+		? `supporters.tiers.${K}.cta`
+		: never;
+}[keyof TierTexts];
+
 export type SponsorshipTier = {
 	level: SponsorshipLevel;
 	headlineKey: string;
+	// The sponsorship tiers have one; plebs give through Geyser instead
+	ctaKey?: TierCtaKey;
 };
 
 export const sponsorshipTiers: SponsorshipTier[] = [
-	{ level: "Explorer", headlineKey: "supporters.tiers.explorer.headline" },
-	{ level: "Wayfinder", headlineKey: "supporters.tiers.wayfinder.headline" },
+	{
+		level: "Explorer",
+		headlineKey: "supporters.tiers.explorer.headline",
+		ctaKey: "supporters.tiers.explorer.cta",
+	},
+	{
+		level: "Wayfinder",
+		headlineKey: "supporters.tiers.wayfinder.headline",
+		ctaKey: "supporters.tiers.wayfinder.cta",
+	},
 	{
 		level: "Cartographer",
 		headlineKey: "supporters.tiers.cartographer.headline",
+		ctaKey: "supporters.tiers.cartographer.cta",
 	},
-	{ level: "Navigator", headlineKey: "supporters.tiers.navigator.headline" },
-	{ level: "Pioneer", headlineKey: "supporters.tiers.pioneer.headline" },
+	{
+		level: "Navigator",
+		headlineKey: "supporters.tiers.navigator.headline",
+		ctaKey: "supporters.tiers.navigator.cta",
+	},
+	{
+		level: "Pioneer",
+		headlineKey: "supporters.tiers.pioneer.headline",
+		ctaKey: "supporters.tiers.pioneer.cta",
+	},
 	{ level: "Pleb", headlineKey: "supporters.tiers.pleb.headline" },
 ];
 

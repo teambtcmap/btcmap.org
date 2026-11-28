@@ -147,7 +147,7 @@ function onTouchEnd(pleb: Pleb, e: TouchEvent) {
 	<div
 		class="mt-6 flex items-center justify-center gap-2 border-t border-black/10 pt-4 dark:border-white/10"
 	>
-		<span class="text-xs text-body/50 dark:text-slate-500">Powered by</span>
+		<span class="text-xs text-body/50 dark:text-slate-500">{t("supporters.individual.poweredBy")}</span>
 		<a
 			href="https://geyser.fund/project/btcmap/leaderboard"
 			target="_blank"

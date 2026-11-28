@@ -1138,26 +1138,32 @@
 		"individual": {
 			"heading": "Colaboradores individuales",
 			"description": "BTC Map es impulsado por la comunidad. Los colaboradores individuales ayudan a mantener el proyecto independiente, abierto y en manos de quienes lo usan.",
-			"cta": "Conviértete en colaborador"
+			"cta": "Conviértete en colaborador",
+			"poweredBy": "Con la tecnología de"
 		},
 		"sponsors": {
 			"description": "BTC Map es reconocido como una parte importante de la infraestructura de Bitcoin. Cada patrocinador nos apoya en nuestra misión de hacer de Bitcoin el dinero cotidiano."
 		},
 		"tiers": {
 			"explorer": {
-				"headline": "Apoya lo que hacemos"
+				"headline": "Apoya lo que hacemos",
+				"cta": "Conviértete en Explorer"
 			},
 			"wayfinder": {
-				"headline": "Apoya la misión"
+				"headline": "Apoya la misión",
+				"cta": "Conviértete en Wayfinder"
 			},
 			"cartographer": {
-				"headline": "Socio central del ecosistema"
+				"headline": "Socio central del ecosistema",
+				"cta": "Conviértete en Cartographer"
 			},
 			"navigator": {
-				"headline": "Partidarios del sector con alta convicción"
+				"headline": "Partidarios del sector con alta convicción",
+				"cta": "Conviértete en Navigator"
 			},
 			"pioneer": {
-				"headline": "Nuestros colaboradores más comprometidos"
+				"headline": "Nuestros colaboradores más comprometidos",
+				"cta": "Conviértete en Pioneer"
 			},
 			"pleb": {
 				"headline": "Cada sat cuenta — ordenado por contribuciones acumuladas"

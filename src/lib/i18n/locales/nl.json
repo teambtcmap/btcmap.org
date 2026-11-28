@@ -1244,19 +1244,24 @@
 		"hero": "Help Bitcoin op de kaart te zetten",
 		"tiers": {
 			"explorer": {
-				"headline": "Houden van wat we doen"
+				"headline": "Houden van wat we doen",
+				"cta": "Word Explorer"
 			},
 			"wayfinder": {
-				"headline": "Ondersteunen de missie"
+				"headline": "Ondersteunen de missie",
+				"cta": "Word Wayfinder"
 			},
 			"cartographer": {
-				"headline": "Kernpartner van het ecosysteem"
+				"headline": "Kernpartner van het ecosysteem",
+				"cta": "Word Cartographer"
 			},
 			"navigator": {
-				"headline": "Standvastige steunpilaren uit de sector"
+				"headline": "Standvastige steunpilaren uit de sector",
+				"cta": "Word Navigator"
 			},
 			"pioneer": {
-				"headline": "Onze meest toegewijde supporters"
+				"headline": "Onze meest toegewijde supporters",
+				"cta": "Word Pioneer"
 			},
 			"pleb": {
 				"headline": "Elke sat telt — gesorteerd op cumulatieve bijdragen"
@@ -1265,7 +1270,8 @@
 		"individual": {
 			"heading": "Individuele supporters",
 			"description": "BTC Map wordt gedragen door de community. Individuele supporters helpen het project onafhankelijk en open te houden, en in handen van de mensen die het gebruiken.",
-			"cta": "Word supporter"
+			"cta": "Word supporter",
+			"poweredBy": "Mogelijk gemaakt door"
 		},
 		"sponsors": {
 			"description": "BTC Map wordt erkend als een belangrijk onderdeel van de bredere Bitcoin-infrastructuur. Elke onderstaande sponsor steunt ons in onze missie om van Bitcoin een dagelijks betaalmiddel te maken."

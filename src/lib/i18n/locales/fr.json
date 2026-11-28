@@ -1138,26 +1138,32 @@
 		"individual": {
 			"heading": "Supporters individuels",
 			"description": "BTC Map est alimenté par la communauté. Les supporters individuels aident à garder le projet indépendant, ouvert et entre les mains des personnes qui l'utilisent.",
-			"cta": "Devenir supporter"
+			"cta": "Devenir supporter",
+			"poweredBy": "Propulsé par"
 		},
 		"sponsors": {
 			"description": "BTC Map est reconnu comme une partie importante de l'infrastructure Bitcoin. Chaque sponsor nous soutient dans notre mission de faire du Bitcoin une monnaie du quotidien."
 		},
 		"tiers": {
 			"explorer": {
-				"headline": "Aime ce que nous faisons"
+				"headline": "Aime ce que nous faisons",
+				"cta": "Devenir Explorer"
 			},
 			"wayfinder": {
-				"headline": "Soutient la mission"
+				"headline": "Soutient la mission",
+				"cta": "Devenir Wayfinder"
 			},
 			"cartographer": {
-				"headline": "Partenaire central de l'écosystème"
+				"headline": "Partenaire central de l'écosystème",
+				"cta": "Devenir Cartographer"
 			},
 			"navigator": {
-				"headline": "Soutiens sectoriels à forte conviction"
+				"headline": "Soutiens sectoriels à forte conviction",
+				"cta": "Devenir Navigator"
 			},
 			"pioneer": {
-				"headline": "Nos supporters les plus engagés"
+				"headline": "Nos supporters les plus engagés",
+				"cta": "Devenir Pioneer"
 			},
 			"pleb": {
 				"headline": "Chaque sat compte — classé par contributions cumulées"
