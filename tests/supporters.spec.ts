@@ -7,8 +7,8 @@ import type en from '#lib/i18n/locales/en.json';
 
 import { stubMapData } from './helpers';
 
-// Typed as en.json: the supporters.* keys this spec reads are in every
-// locale file
+// Typed as en.json: the supporters.* and footer.language keys this spec
+// reads are in every locale file
 const locale = (language: string): typeof en =>
 	JSON.parse(
 		readFileSync(new URL(`../src/lib/i18n/locales/${language}.json`, import.meta.url), 'utf8')
@@ -51,4 +51,39 @@ test.describe('Supporters page', () => {
 			).toBeVisible();
 		});
 	}
+
+	test('updates the texts when the language changes on the open page', async ({ page }) => {
+		await stubMapData(page);
+		await saveLanguage(page, 'de');
+		await page.goto('/supporters');
+
+		const section = page.locator('#sponsors');
+		const links = section.locator('article a[href^="mailto:"]');
+		await expect(links).toHaveText(tierLinks('de'), { timeout: 30000 });
+
+		// English is loaded already, as the fallback, so the switch does not
+		// remount the page; the mark shows the same section is updated
+		await section.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
+		await page.getByRole('button', { name: locale('de').footer.language }).click();
+		await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
+
+		await expect(links).toHaveText(tierLinks('en'));
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			locale('en').supporters.hero
+		);
+		await expect(section).toHaveAttribute('data-test-mark', 'before-switch');
+	});
+
+	test('follows ?language= on a first visit', async ({ page }) => {
+		await stubMapData(page);
+		await page.goto('/supporters?language=de');
+
+		await expect(page.locator('#sponsors article a[href^="mailto:"]')).toHaveText(
+			tierLinks('de'),
+			{ timeout: 30000 }
+		);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			locale('de').supporters.hero
+		);
+	});
 });

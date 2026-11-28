@@ -12,16 +12,14 @@ type Props = {
 };
 
 let { value, textKey, network, showQrToggle }: Props = $props();
-
-let t = $derived($_);
 </script>
 
 <div>
 	<h3 class="hidden text-lg text-body uppercase md:block dark:text-white">
-		{t(textKey)}
+		{$_(textKey)}
 		<img
 			src={network === 'Lightning' ? '/icons/ln-highlight.svg' : '/icons/btc-highlight.svg'}
-			alt={`${t(textKey)} ${t("supporters.donate.protocolAlt")}`}
+			alt={`${$_(textKey)} ${$_("supporters.donate.protocolAlt")}`}
 			class="mb-1 inline dark:rounded-full dark:bg-white dark:p-0.5"
 		/>
 	</h3>
@@ -31,10 +29,10 @@ let t = $derived($_);
 		<!-- value -->
 		<span class="hidden min-w-0 flex-1 truncate lowercase md:block">{value}</span>
 		<span class="block uppercase md:hidden"
-			>{t(textKey)}
+			>{$_(textKey)}
 			<img
 				src={network === 'Lightning' ? '/icons/ln-highlight.svg' : '/icons/btc-highlight.svg'}
-				alt={`${t(textKey)} ${t("supporters.donate.protocolAlt")}`}
+				alt={`${$_(textKey)} ${$_("supporters.donate.protocolAlt")}`}
 				class="mb-1 inline dark:rounded-full dark:bg-white dark:p-0.5"
 			/>
 		</span>
@@ -44,7 +42,7 @@ let t = $derived($_);
 			{#if showQrToggle}
 				<button
 					type="button"
-					aria-label={t("supporters.donate.scanOrClick")}
+					aria-label={$_("supporters.donate.scanOrClick")}
 					class="text-link transition-colors hover:text-hover"
 					onclick={() => showQrToggle(network)}
 				>

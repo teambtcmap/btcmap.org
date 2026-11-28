@@ -30,7 +30,6 @@ onMount(() => {
 });
 
 let showQr = $state(false);
-let t = $derived($_);
 let network: DonationType | undefined = $state();
 
 const showQrToggle = (type: DonationType) => {
@@ -52,14 +51,14 @@ const renderQr: Action<HTMLCanvasElement> = (node) => {
 				},
 				(error: Error | null | undefined) => {
 					if (error) {
-						warningToast(t("supporters.qrError"));
+						warningToast($_("supporters.qrError"));
 						console.error(error);
 					}
 				},
 			);
 		})
 		.catch((error) => {
-			warningToast(t("supporters.qrLoadError"));
+			warningToast($_("supporters.qrLoadError"));
 			console.error("Failed to load QRCode module:", error);
 		});
 };
@@ -93,9 +92,9 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 </script>
 
 <svelte:head>
-	<title>BTC Map - {t("supporters.title")}</title>
+	<title>BTC Map - {$_("supporters.title")}</title>
 	<meta property="og:image" content="https://btcmap.org/images/og/support.png" />
-	<meta name="twitter:title" content="BTC Map - {t("supporters.title")}" />
+	<meta name="twitter:title" content="BTC Map - {$_("supporters.title")}" />
 	<meta name="twitter:image" content="https://btcmap.org/images/og/support.png" />
 </svelte:head>
 
@@ -106,7 +105,7 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 				? 'text-white'
 				: 'gradient'} text-4xl leading-tight! font-semibold md:text-5xl"
 		>
-			{t("supporters.hero")}
+			{$_("supporters.hero")}
 		</h1>
 	{:else}
 		<HeaderPlaceholder />
@@ -115,9 +114,9 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 	<!-- Pleb tier -->
 	<section id="pleb-supporters" class="space-y-6">
 		<div class="mx-auto max-w-2xl space-y-4">
-			<h2 class="text-3xl font-bold text-primary dark:text-white">{t("supporters.individual.heading")}</h2>
+			<h2 class="text-3xl font-bold text-primary dark:text-white">{$_("supporters.individual.heading")}</h2>
 			<p class="text-base text-body dark:text-slate-300">
-				{t("supporters.individual.description")}
+				{$_("supporters.individual.description")}
 			</p>
 			<a
 				href={PLEB_TIER_CTA}
@@ -125,7 +124,7 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 				rel="noopener noreferrer"
 				class="inline-block rounded-xl bg-link px-6 py-3 font-semibold text-white transition-colors hover:bg-hover"
 			>
-				{t("supporters.individual.cta")}
+				{$_("supporters.individual.cta")}
 			</a>
 		</div>
 
@@ -138,16 +137,16 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 	<section id="sponsors" class="space-y-6">
 		<div class="mx-auto max-w-2xl space-y-4">
 			<h2 class="text-3xl font-bold text-primary dark:text-white">
-				{t("supporters.supporters.heading")}
+				{$_("supporters.supporters.heading")}
 			</h2>
 			<p class="text-base text-body dark:text-slate-300">
-				{t("supporters.sponsors.description")}
+				{$_("supporters.sponsors.description")}
 			</p>
 			<a
 				href="mailto:hello@btcmap.org?subject=Sponsorship%20enquiry"
 				class="inline-block rounded-xl bg-link px-6 py-3 font-semibold text-white transition-colors hover:bg-hover"
 			>
-				{t("supporters.supporters.becomeSponsor")}
+				{$_("supporters.supporters.becomeSponsor")}
 			</a>
 		</div>
 
@@ -182,8 +181,8 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 <Modal
 	bind:open={showQr}
 	title={network === 'Lightning'
-		? t("supporters.donate.lightning")
-		: t("supporters.donate.onchain")}
+		? $_("supporters.donate.lightning")
+		: $_("supporters.donate.onchain")}
 	titleId="qr-modal-title"
 >
 	<div class="flex flex-col items-center gap-5 py-4">
@@ -191,8 +190,8 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 		<a
 			href={network === 'Lightning' ? `lightning:${lnurlp}` : `bitcoin:${onchain}`}
 			aria-label={network === 'Lightning'
-				? t("supporters.donate.lightning")
-				: t("supporters.donate.onchain")}
+				? $_("supporters.donate.lightning")
+				: $_("supporters.donate.onchain")}
 		>
 			<canvas
 				use:renderQr
@@ -202,13 +201,13 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 
 		<!-- cta -->
 		<p class="text-center text-base text-primary dark:text-white">
-			{t("supporters.donate.scanOrClick")}
+			{$_("supporters.donate.scanOrClick")}
 			<strong class="lowercase"
-				>{network === 'Lightning' ? t("supporters.donate.lightning") : t("supporters.donate.onchain")}</strong
+				>{network === 'Lightning' ? $_("supporters.donate.lightning") : $_("supporters.donate.onchain")}</strong
 			>
 			<img
 				src={network === 'Lightning' ? '/icons/ln-highlight.svg' : '/icons/btc-highlight.svg'}
-				alt={`${network === 'Lightning' ? t("supporters.donate.lightning") : t("supporters.donate.onchain")} ${t("supporters.donate.protocolAlt")}`}
+				alt={`${network === 'Lightning' ? $_("supporters.donate.lightning") : $_("supporters.donate.onchain")} ${$_("supporters.donate.protocolAlt")}`}
 				class="mb-1 inline dark:rounded-full dark:bg-white dark:p-0.5"
 			/>
 		</p>
