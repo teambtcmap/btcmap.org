@@ -31,19 +31,16 @@ export type Pleb = {
 
 type TierTexts = (typeof en)["supporters"]["tiers"];
 
-// The key of a tier's "Become a …" link, for the tiers that have one
-type TierCtaKey = {
-	[K in keyof TierTexts]: TierTexts[K] extends { cta: string }
-		? `supporters.tiers.${K}.cta`
-		: never;
-}[keyof TierTexts];
-
+// A level with its own text keys. A tier with a cta in en.json has to have
+// its ctaKey, the pleb tier has none: plebs give through Geyser instead.
 export type SponsorshipTier = {
-	level: SponsorshipLevel;
-	headlineKey: string;
-	// The sponsorship tiers have one; plebs give through Geyser instead
-	ctaKey?: TierCtaKey;
-};
+	[L in SponsorshipLevel]: {
+		level: L;
+		headlineKey: `supporters.tiers.${Lowercase<L>}.headline`;
+	} & (TierTexts[Lowercase<L>] extends { cta: string }
+		? { ctaKey: `supporters.tiers.${Lowercase<L>}.cta` }
+		: { ctaKey?: never });
+}[SponsorshipLevel];
 
 export const sponsorshipTiers: SponsorshipTier[] = [
 	{
