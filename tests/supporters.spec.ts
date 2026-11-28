@@ -28,27 +28,36 @@ const tierLinks = (language: string) => {
 const saveLanguage = (page: Page, language: string) =>
 	page.addInitScript((code) => localStorage.setItem('language', code), language);
 
+// One text from each part of the page: the hero (the page itself), the tier
+// links (SupportSection), the pleb headline and "Powered by" (PlebSection)
+// and the QR buttons (DonationOption)
+async function expectTexts(page: Page, language: string) {
+	const { supporters } = locale(language);
+	const plebs = page.locator('#pleb-supporters');
+
+	await expect(page.locator('#sponsors article a[href^="mailto:"]')).toHaveText(
+		tierLinks(language),
+		{ timeout: 30000 }
+	);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(supporters.hero);
+	await expect(plebs.getByText(supporters.tiers.pleb.headline, { exact: true })).toBeVisible();
+	await expect(plebs.getByText(supporters.individual.poweredBy, { exact: true })).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: supporters.donate.scanOrClick, exact: true })
+	).toHaveCount(2);
+}
+
 test.describe('Supporters page', () => {
 	// The prod build's service worker hides the data requests from page.route
 	test.use({ serviceWorkers: 'block' });
 
 	for (const language of ['en', 'de']) {
-		test(`shows the tier links and "Powered by" in the app language (${language})`, async ({
-			page
-		}) => {
+		test(`shows the texts in the app language (${language})`, async ({ page }) => {
 			await stubMapData(page);
 			await saveLanguage(page, language);
 			await page.goto('/supporters');
 
-			await expect(page.locator('#sponsors article a[href^="mailto:"]')).toHaveText(
-				tierLinks(language),
-				{ timeout: 30000 }
-			);
-			await expect(
-				page
-					.locator('#pleb-supporters')
-					.getByText(locale(language).supporters.individual.poweredBy, { exact: true })
-			).toBeVisible();
+			await expectTexts(page, language);
 		});
 	}
 
@@ -57,33 +66,23 @@ test.describe('Supporters page', () => {
 		await saveLanguage(page, 'de');
 		await page.goto('/supporters');
 
-		const section = page.locator('#sponsors');
-		const links = section.locator('article a[href^="mailto:"]');
-		await expect(links).toHaveText(tierLinks('de'), { timeout: 30000 });
+		await expectTexts(page, 'de');
 
 		// English is loaded already, as the fallback, so the switch does not
 		// remount the page; the mark shows the same section is updated
-		await section.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
+		const sponsors = page.locator('#sponsors');
+		await sponsors.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
 		await page.getByRole('button', { name: locale('de').footer.language }).click();
 		await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
 
-		await expect(links).toHaveText(tierLinks('en'));
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-			locale('en').supporters.hero
-		);
-		await expect(section).toHaveAttribute('data-test-mark', 'before-switch');
+		await expectTexts(page, 'en');
+		await expect(sponsors).toHaveAttribute('data-test-mark', 'before-switch');
 	});
 
 	test('follows ?language= on a first visit', async ({ page }) => {
 		await stubMapData(page);
 		await page.goto('/supporters?language=de');
 
-		await expect(page.locator('#sponsors article a[href^="mailto:"]')).toHaveText(
-			tierLinks('de'),
-			{ timeout: 30000 }
-		);
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-			locale('de').supporters.hero
-		);
+		await expectTexts(page, 'de');
 	});
 });
