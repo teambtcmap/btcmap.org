@@ -1244,19 +1244,24 @@
 		"hero": "Aiuta a piazzare bitcoin sulla mappa",
 		"tiers": {
 			"explorer": {
-				"headline": "Amiamo ciò che facciamo"
+				"headline": "Amiamo ciò che facciamo",
+				"cta": "Diventa Explorer"
 			},
 			"wayfinder": {
-				"headline": "Sosteniamo la missione"
+				"headline": "Sosteniamo la missione",
+				"cta": "Diventa Wayfinder"
 			},
 			"cartographer": {
-				"headline": "Partner principale dell'ecosistema"
+				"headline": "Partner principale dell'ecosistema",
+				"cta": "Diventa Cartographer"
 			},
 			"navigator": {
-				"headline": "Sostenitori convinti del settore"
+				"headline": "Sostenitori convinti del settore",
+				"cta": "Diventa Navigator"
 			},
 			"pioneer": {
-				"headline": "I nostri sostenitori più impegnati"
+				"headline": "I nostri sostenitori più impegnati",
+				"cta": "Diventa Pioneer"
 			},
 			"pleb": {
 				"headline": "Ogni sat conta — ordinati per contributi cumulativi"
@@ -1265,7 +1270,8 @@
 		"individual": {
 			"heading": "Sostenitori individuali",
 			"description": "BTC Map è alimentato dalla community. I sostenitori individuali aiutano a mantenere il progetto indipendente, aperto e nelle mani delle persone che lo utilizzano.",
-			"cta": "Diventa un sostenitore"
+			"cta": "Diventa un sostenitore",
+			"poweredBy": "Con la tecnologia di"
 		},
 		"sponsors": {
 			"description": "BTC Map è riconosciuto come una parte importante della più ampia infrastruttura Bitcoin. Ciascuno sponsor di seguito ci supporta nella nostra missione di rendere Bitcoin il denaro di tutti i giorni."

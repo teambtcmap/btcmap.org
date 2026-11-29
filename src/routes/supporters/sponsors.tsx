@@ -1,3 +1,5 @@
+import type en from "#lib/i18n/locales/en.json";
+
 export type SponsorshipLevel =
 	| "Explorer"
 	| "Wayfinder"
@@ -5,8 +7,6 @@ export type SponsorshipLevel =
 	| "Navigator"
 	| "Pioneer"
 	| "Pleb";
-
-export const individualLevels: SponsorshipLevel[] = ["Pleb"];
 
 // Individual supporters are fetched server-side from the Geyser leaderboard.
 // See +page.server.ts.
@@ -27,20 +27,45 @@ export type Pleb = {
 	sats?: number;
 };
 
+type TierTexts = (typeof en)["supporters"]["tiers"];
+
+// A level with its own text keys. A tier with a cta in en.json has to have
+// its ctaKey, the pleb tier has none: plebs give through Geyser instead.
 export type SponsorshipTier = {
-	level: SponsorshipLevel;
-	headlineKey: string;
-};
+	[L in SponsorshipLevel]: {
+		level: L;
+		headlineKey: `supporters.tiers.${Lowercase<L>}.headline`;
+	} & (TierTexts[Lowercase<L>] extends { cta: string }
+		? { ctaKey: `supporters.tiers.${Lowercase<L>}.cta` }
+		: { ctaKey?: never });
+}[SponsorshipLevel];
 
 export const sponsorshipTiers: SponsorshipTier[] = [
-	{ level: "Explorer", headlineKey: "supporters.tiers.explorer.headline" },
-	{ level: "Wayfinder", headlineKey: "supporters.tiers.wayfinder.headline" },
+	{
+		level: "Explorer",
+		headlineKey: "supporters.tiers.explorer.headline",
+		ctaKey: "supporters.tiers.explorer.cta",
+	},
+	{
+		level: "Wayfinder",
+		headlineKey: "supporters.tiers.wayfinder.headline",
+		ctaKey: "supporters.tiers.wayfinder.cta",
+	},
 	{
 		level: "Cartographer",
 		headlineKey: "supporters.tiers.cartographer.headline",
+		ctaKey: "supporters.tiers.cartographer.cta",
 	},
-	{ level: "Navigator", headlineKey: "supporters.tiers.navigator.headline" },
-	{ level: "Pioneer", headlineKey: "supporters.tiers.pioneer.headline" },
+	{
+		level: "Navigator",
+		headlineKey: "supporters.tiers.navigator.headline",
+		ctaKey: "supporters.tiers.navigator.cta",
+	},
+	{
+		level: "Pioneer",
+		headlineKey: "supporters.tiers.pioneer.headline",
+		ctaKey: "supporters.tiers.pioneer.cta",
+	},
 	{ level: "Pleb", headlineKey: "supporters.tiers.pleb.headline" },
 ];
 

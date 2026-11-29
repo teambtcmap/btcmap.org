@@ -5,7 +5,7 @@ import { theme } from "#lib/theme.js";
 import type { Sponsor, SponsorshipTier } from "../sponsors";
 
 type Props = {
-	tier: SponsorshipTier;
+	tier: Exclude<SponsorshipTier, { level: "Pleb" }>;
 	sponsors: Sponsor[];
 	compact?: boolean;
 };
@@ -28,13 +28,12 @@ const levelStyles: Partial<Record<SponsorshipTier["level"], string>> = {
 };
 
 let cardStyle = $derived(levelStyles[tier.level] ?? "");
-let t = $derived($_);
 </script>
 
 <article class="rounded-2xl border p-6 text-left shadow-sm {cardStyle}">
 	<div class="mb-6 space-y-1">
 		<h3 class="text-2xl font-bold text-primary dark:text-white">{tier.level}s</h3>
-		<p class="text-base text-body/70 dark:text-slate-400">{t(tier.headlineKey)}</p>
+		<p class="text-base text-body/70 dark:text-slate-400">{$_(tier.headlineKey)}</p>
 	</div>
 
 	<div class="grid w-full gap-4 {compact ? 'grid-cols-2' : 'grid-cols-1 lg:grid-cols-3'} {compact ? '' : 'gap-8'}">
@@ -73,7 +72,7 @@ let t = $derived($_);
 			<a
 				href="mailto:hello@btcmap.org?subject=Sponsorship%20enquiry%3A%20{encodeURIComponent(tier.level)}"
 				class="text-sm font-semibold uppercase tracking-wide text-link"
-				>Become a {tier.level}</a
+				>{$_(tier.ctaKey)}</a
 			>
 		</div>
 	</div>

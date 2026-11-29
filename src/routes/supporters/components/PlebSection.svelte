@@ -3,8 +3,6 @@ import { _ } from "#lib/i18n/index.js";
 
 import type { Pleb, SponsorshipTier } from "../sponsors";
 
-let t = $derived($_);
-
 type Props = {
 	tier: SponsorshipTier;
 	plebs: Pleb[];
@@ -58,7 +56,7 @@ function onTouchEnd(pleb: Pleb, e: TouchEvent) {
 <div class="rounded-2xl border px-3 py-6 text-left shadow-sm sm:px-6 {tierStyles[tier.level] ?? ''}">
 	<div class="mb-6 space-y-1">
 		<h3 class="text-2xl font-bold text-primary dark:text-white">{tier.level}s</h3>
-		<p class="text-base text-body/70 dark:text-slate-400">{t(tier.headlineKey)}</p>
+		<p class="text-base text-body/70 dark:text-slate-400">{$_(tier.headlineKey)}</p>
 	</div>
 
 	<div class="flex flex-wrap justify-center gap-4">
@@ -147,7 +145,7 @@ function onTouchEnd(pleb: Pleb, e: TouchEvent) {
 	<div
 		class="mt-6 flex items-center justify-center gap-2 border-t border-black/10 pt-4 dark:border-white/10"
 	>
-		<span class="text-xs text-body/50 dark:text-slate-500">Powered by</span>
+		<span class="text-xs text-body/50 dark:text-slate-500">{$_("supporters.individual.poweredBy")}</span>
 		<a
 			href="https://geyser.fund/project/btcmap/leaderboard"
 			target="_blank"
