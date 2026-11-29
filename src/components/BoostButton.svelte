@@ -1,23 +1,18 @@
 <script lang="ts">
-import axios from "axios";
-import axiosRetry from "axios-retry";
-
 import { _ } from "#lib/i18n/index.js";
 import { boost, resetBoost } from "#lib/store.js";
 import type { Place } from "#lib/types.js";
 import Icon from "$components/Icon.svelte";
 
-export let merchant: Place | undefined;
-export let boosted: string | undefined;
-export let style: "button" | "link" = "button";
-
-axiosRetry(axios, { retries: 3, retryDelay: axiosRetry.exponentialDelay });
-
-let boostLoading = false;
-
-const resetBoostLoading = () => {
-	boostLoading = false;
+type Props = {
+	merchant: Place | undefined;
+	boosted: string | undefined;
+	style?: "button" | "link";
 };
+
+let { merchant, boosted, style = "button" }: Props = $props();
+
+let boostLoading = $state(false);
 
 const startBoost = async () => {
 	if (!merchant) return;
@@ -31,13 +26,16 @@ const startBoost = async () => {
 	};
 };
 
-$: $resetBoost && resetBoostLoading();
+// resetBoost is a counter bumped when a boost flow closes or completes
+$effect(() => {
+	if ($resetBoost) boostLoading = false;
+});
 </script>
 
 {#if style === 'button'}
 	<button
 		id="boost-button"
-		on:click={startBoost}
+		onclick={startBoost}
 		disabled={boostLoading}
 		class="{boosted
 			? 'border border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-600/40 dark:text-amber-300 dark:hover:bg-amber-900/30'
@@ -59,7 +57,7 @@ $: $resetBoost && resetBoostLoading();
 {:else}
 	<button
 		id="boost-button"
-		on:click={startBoost}
+		onclick={startBoost}
 		disabled={boostLoading || Boolean($boost)}
 		class="inline-flex items-center space-x-1 font-semibold text-link transition-colors hover:text-hover"
 	>
