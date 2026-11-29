@@ -8,8 +8,6 @@ export type SponsorshipLevel =
 	| "Pioneer"
 	| "Pleb";
 
-export const individualLevels: SponsorshipLevel[] = ["Pleb"];
-
 // Individual supporters are fetched server-side from the Geyser leaderboard.
 // See +page.server.ts.
 

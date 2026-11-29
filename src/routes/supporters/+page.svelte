@@ -15,7 +15,7 @@ import DonationOption from "./components/DonationOption.svelte";
 import PlebSection from "./components/PlebSection.svelte";
 import SupportSection from "./components/SupportSection.svelte";
 import type { SponsorshipLevel } from "./sponsors";
-import { individualLevels, sponsors, sponsorshipTiers } from "./sponsors";
+import { sponsors, sponsorshipTiers } from "./sponsors";
 
 let { data }: PageProps = $props();
 
@@ -83,7 +83,7 @@ const sponsorsByLevel = sponsorshipTiers.reduce<SponsorsByLevel>(
 );
 
 const orgTiers = [...sponsorshipTiers]
-	.filter((t) => !individualLevels.includes(t.level))
+	.filter((t) => t.level !== "Pleb")
 	.reverse();
 
 const explorerTier = orgTiers.find((t) => t.level === "Explorer");
