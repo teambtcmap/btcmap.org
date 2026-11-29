@@ -1,12 +1,9 @@
-import { readFileSync } from 'node:fs';
-
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import type en from '#lib/i18n/locales/en.json';
 import type { EarnedBadge } from '#lib/types.js';
 
-import { stubMapData } from './helpers';
+import { expectNotRemounted, locale, stubMapData, switchGermanToEnglish } from './helpers';
 
 // [type, key] of a badge; the key has to be one of its type's keys in en.json
 type BadgeRef<B = EarnedBadge> = B extends EarnedBadge ? [`${B['type']}`, B['key']] : never;
@@ -56,13 +53,6 @@ const EVENTS = Array.from({ length: 10 }, (_, i) => ({
 	updated_at: FIXTURE_TIME,
 	deleted_at: ''
 }));
-
-// Typed as en.json: the badges.* and footer.language keys this spec reads
-// are in every locale file
-const locale = (language: string): typeof en =>
-	JSON.parse(
-		readFileSync(new URL(`../src/lib/i18n/locales/${language}.json`, import.meta.url), 'utf8')
-	);
 
 const badgeTitles = (language: string) => {
 	const { badges } = locale(language);
@@ -124,15 +114,11 @@ test.describe('Tagger profile', () => {
 		const badges = section.getByRole('link');
 		await expect(badges).toHaveText(badgeTitles('de'), { timeout: 30000 });
 
-		// English is loaded already, as the fallback, so the switch does not
-		// remount the page; the mark shows the same section is updated
-		await section.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
-		await page.getByRole('button', { name: locale('de').footer.language }).click();
-		await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
+		await switchGermanToEnglish(page, section);
 
 		const titles = badgeTitles('en');
 		await expect(badges).toHaveText(titles);
 		expect(await altTexts(badges)).toEqual(titles);
-		await expect(section).toHaveAttribute('data-test-mark', 'before-switch');
+		await expectNotRemounted(section);
 	});
 });

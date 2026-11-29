@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import type { Locator, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+
+import type en from '#lib/i18n/locales/en.json';
 
 export const MARKER_LOAD_TIMEOUT = 60000;
 
@@ -264,4 +269,25 @@ export async function mockBoostInvoiceAPI(page: Page) {
 			})
 		});
 	});
+}
+
+// The texts of a locale file. Typed as en.json: read only keys that every
+// locale file has.
+export const locale = (language: string): typeof en =>
+	JSON.parse(
+		readFileSync(new URL(`../src/lib/i18n/locales/${language}.json`, import.meta.url), 'utf8')
+	);
+
+// Switches the open page from German to English with the language picker.
+// English is loaded already, as the fallback, so the switch does not remount
+// the page. The section is marked before it: check with expectNotRemounted,
+// after the new texts are in, that it is still the same one.
+export async function switchGermanToEnglish(page: Page, section: Locator) {
+	await section.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
+	await page.getByRole('button', { name: locale('de').footer.language }).click();
+	await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
+}
+
+export async function expectNotRemounted(section: Locator) {
+	await expect(section).toHaveAttribute('data-test-mark', 'before-switch');
 }

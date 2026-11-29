@@ -1,18 +1,7 @@
-import { readFileSync } from 'node:fs';
-
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import type en from '#lib/i18n/locales/en.json';
-
-import { stubMapData } from './helpers';
-
-// Typed as en.json: the supporters.* and footer.language keys this spec
-// reads are in every locale file
-const locale = (language: string): typeof en =>
-	JSON.parse(
-		readFileSync(new URL(`../src/lib/i18n/locales/${language}.json`, import.meta.url), 'utf8')
-	);
+import { expectNotRemounted, locale, stubMapData, switchGermanToEnglish } from './helpers';
 
 // The sponsorship tiers in the page's order, highest first. The tier names
 // stay English in every language; the text around them is translated.
@@ -68,15 +57,11 @@ test.describe('Supporters page', () => {
 
 		await expectTexts(page, 'de');
 
-		// English is loaded already, as the fallback, so the switch does not
-		// remount the page; the mark shows the same section is updated
 		const sponsors = page.locator('#sponsors');
-		await sponsors.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
-		await page.getByRole('button', { name: locale('de').footer.language }).click();
-		await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
+		await switchGermanToEnglish(page, sponsors);
 
 		await expectTexts(page, 'en');
-		await expect(sponsors).toHaveAttribute('data-test-mark', 'before-switch');
+		await expectNotRemounted(sponsors);
 	});
 
 	test('follows ?language= on a first visit', async ({ page }) => {
