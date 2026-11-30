@@ -29,17 +29,16 @@ import TextLink from "$components/TextLink.svelte";
 
 import { browser } from "$app/env";
 
-const t = $derived($_);
 const routes = $derived([
-	{ name: t("addCommunityForm.breadcrumbCommunities"), url: "/communities" },
-	{ name: t("addCommunityForm.breadcrumbAdd"), url: "/communities/add" },
+	{ name: $_("addCommunityForm.breadcrumbCommunities"), url: "/communities" },
+	{ name: $_("addCommunityForm.breadcrumbAdd"), url: "/communities/add" },
 ]);
 
 let honeyInput = $state<HTMLInputElement>();
 
 const captcha = createCaptchaGate({
 	loading: true,
-	onfetcherror: () => errToast(t("addCommunityForm.captchaFetchError")),
+	onfetcherror: () => errToast($_("addCommunityForm.captchaFetchError")),
 	onnewimage: () =>
 		form.setFieldValue("captcha", "", {
 			dontUpdateMeta: true,
@@ -135,7 +134,7 @@ const form = createForm(() => ({
 			.catch((error) => {
 				errToast(
 					captcha.submitFailed(error) ??
-						t(
+						$_(
 							isSubmissionUnavailable(error)
 								? "errors.submissionUnavailable"
 								: "addCommunityForm.formSubmitError",
@@ -159,7 +158,7 @@ const searchLocation = () => {
 	searchAreas(searchQuery)
 		.then((areas) => {
 			if (!areas.length) {
-				warningToast(t("addCommunityForm.noLocationsWarning"));
+				warningToast($_("addCommunityForm.noLocationsWarning"));
 				return;
 			}
 			// The picked area and the list stay until there are new areas to
@@ -168,7 +167,7 @@ const searchLocation = () => {
 			form.setFieldValue("location", "");
 		})
 		.catch((error) => {
-			errToast(t("addCommunityForm.searchError"));
+			errToast($_("addCommunityForm.searchError"));
 			console.error(error);
 		})
 		.finally(() => {
@@ -178,7 +177,7 @@ const searchLocation = () => {
 
 const setLocation = (area: { display_name: string }) => {
 	form.setFieldValue("location", area.display_name);
-	successToast(t("addCommunityForm.locationSelectedToast"));
+	successToast($_("addCommunityForm.locationSelectedToast"));
 };
 
 const formReset = () => {
