@@ -5,9 +5,7 @@ type Routes = { name: string; url: string }[];
 export let routes: Routes;
 </script>
 
-<div
-	class="-mx-10 flex w-full flex-wrap items-center gap-3 px-4 py-5 md:mx-auto xl:w-[1200px] xl:px-0"
->
+<div class="flex w-full flex-wrap items-center gap-3 py-5">
 	{#each routes as route, index (index)}
 		<a
 			href={route.url}
