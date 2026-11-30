@@ -278,13 +278,18 @@ export const locale = (language: string): typeof en =>
 		readFileSync(new URL(`../src/lib/i18n/locales/${language}.json`, import.meta.url), 'utf8')
 	);
 
-// Switches the open page from German to English with the language picker.
-// English is loaded already, as the fallback, so the switch does not remount
-// the page. The section is marked before it: check with expectNotRemounted,
-// after the new texts are in, that it is still the same one.
-export async function switchGermanToEnglish(page: Page, section: Locator) {
+// The language as a returning visitor has it saved, so the page renders in
+// it from the start
+export const saveLanguage = (page: Page, language: string) =>
+	page.addInitScript((code) => localStorage.setItem('language', code), language);
+
+// Switches the open page from another language to English with the language
+// picker. English is loaded already, as the fallback, so the switch does not
+// remount the page. The section is marked before it: check with
+// expectNotRemounted, after the new texts are in, that it is still the same one.
+export async function switchToEnglish(page: Page, from: string, section: Locator) {
 	await section.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
-	await page.getByRole('button', { name: locale('de').footer.language }).click();
+	await page.getByRole('button', { name: locale(from).footer.language }).click();
 	await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
 }
 

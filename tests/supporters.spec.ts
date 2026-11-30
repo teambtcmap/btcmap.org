@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, stubMapData, switchGermanToEnglish } from './helpers';
+import { expectNotRemounted, locale, saveLanguage, stubMapData, switchToEnglish } from './helpers';
 
 // The sponsorship tiers in the page's order, highest first. The tier names
 // stay English in every language; the text around them is translated.
@@ -11,11 +11,6 @@ const tierLinks = (language: string) => {
 	const { tiers } = locale(language).supporters;
 	return TIERS.map((tier) => tiers[tier].cta);
 };
-
-// The language as a returning visitor has it saved, so the page renders in
-// it from the start
-const saveLanguage = (page: Page, language: string) =>
-	page.addInitScript((code) => localStorage.setItem('language', code), language);
 
 // One text from each part of the page: the hero (the page itself), the tier
 // links (SupportSection), the pleb headline and "Powered by" (PlebSection)
@@ -58,7 +53,7 @@ test.describe('Supporters page', () => {
 		await expectTexts(page, 'de');
 
 		const sponsors = page.locator('#sponsors');
-		await switchGermanToEnglish(page, sponsors);
+		await switchToEnglish(page, 'de', sponsors);
 
 		await expectTexts(page, 'en');
 		await expectNotRemounted(sponsors);
