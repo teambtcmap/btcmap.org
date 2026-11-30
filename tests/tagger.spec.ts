@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import type { EarnedBadge } from '#lib/types.js';
 
-import { expectNotRemounted, locale, stubMapData, switchGermanToEnglish } from './helpers';
+import { expectNotRemounted, locale, stubMapData, switchToEnglish } from './helpers';
 
 // [type, key] of a badge; the key has to be one of its type's keys in en.json
 type BadgeRef<B = EarnedBadge> = B extends EarnedBadge ? [`${B['type']}`, B['key']] : never;
@@ -114,7 +114,7 @@ test.describe('Tagger profile', () => {
 		const badges = section.getByRole('link');
 		await expect(badges).toHaveText(badgeTitles('de'), { timeout: 30000 });
 
-		await switchGermanToEnglish(page, section);
+		await switchToEnglish(page, 'de', section);
 
 		const titles = badgeTitles('en');
 		await expect(badges).toHaveText(titles);
