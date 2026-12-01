@@ -3,11 +3,21 @@ import { get } from "svelte/store";
 
 import { _ } from "#lib/i18n/index.js";
 
-export let grade: number = 0;
-export let percentage: number | undefined = undefined;
-export let avgDate: string | undefined = undefined;
-export let size: "small" | "medium" | "large" = "medium";
-export let showTooltip: boolean = true;
+type Props = {
+	grade?: number;
+	percentage?: number;
+	avgDate?: string;
+	size?: "small" | "medium" | "large";
+	showTooltip?: boolean;
+};
+
+let {
+	grade = 0,
+	percentage,
+	avgDate,
+	size = "medium",
+	showTooltip = true,
+}: Props = $props();
 
 const sizeClasses = {
 	small: "text-sm",
