@@ -940,7 +940,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} из 5 звёзд",
-		"ariaLabelWithPercentage": "{grade} из 5 звёзд, {percentage}% актуально"
+		"ariaLabelWithPercentage": "{grade} из 5 звёзд, {percentage}% актуально",
+		"upToDate": "{percentage}% актуально"
 	},
 	"badges": {
 		"title": "Значки",

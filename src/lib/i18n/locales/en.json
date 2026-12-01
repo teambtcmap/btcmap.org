@@ -1065,7 +1065,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} out of 5 stars",
-		"ariaLabelWithPercentage": "{grade} out of 5 stars, {percentage}% up-to-date"
+		"ariaLabelWithPercentage": "{grade} out of 5 stars, {percentage}% up-to-date",
+		"upToDate": "{percentage}% up-to-date"
 	},
 	"badges": {
 		"title": "Badges",
