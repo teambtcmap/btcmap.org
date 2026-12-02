@@ -358,9 +358,19 @@ export const isValidLightningTip = (value: string | undefined): boolean => {
 	return localPart !== "undefined" && localPart !== "null";
 };
 
-// The Lightning address of a lightning: link in a profile description
+// The Lightning address of the first lightning: link in a profile
+// description. It ends at whitespace too: a bare address, or a link that is
+// never closed, ran into the rest of the text.
 export const lightningAddress = (description: string) =>
-	description.match(/lightning:[^)]+/)?.[0].slice("lightning:".length) ?? null;
+	description.match(/lightning:([^)\s]+)/)?.[1] ?? null;
+
+// A profile description without its tip links, as taggers write them:
+// [⚡](lightning:…), [⚡️ Tips](lightning:…), with a space, a line break or
+// no parentheses after the label, or never closed. The Tip button stands in
+// for them, and in the rendered description they would be a bare ⚡, as
+// DOMPurify drops lightning: hrefs.
+export const withoutLightningTipLinks = (description: string) =>
+	description.replace(/\[[^\]]*⚡[^\]]*\]\s*\(?lightning:[^)\s]+\)?/g, "");
 
 // Escapes HTML special characters to prevent XSS in text content
 // Use this for plain text inserted into innerHTML contexts (e.g., Leaflet tooltips)
