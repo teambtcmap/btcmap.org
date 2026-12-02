@@ -17,8 +17,11 @@ TMP = os.environ.get("HEALTH_REVIEW_TMP", "/tmp")
 # 150KB covered ~55% of a 394KB biweekly period even with tiering (39 app
 # files omitted, 37 of them src/routes). Replaying that period, 250KB
 # shows every app-tier file at the 15KB cap; the extra ~100KB is roughly
-# 25-30k input tokens per run.
-MAX_TOTAL = 250_000
+# 25-30k input tokens per run. On 2026-12-02 a 329KB period still lost all
+# 17 of its test diffs past 250KB; at 350KB it is shown whole. The relay
+# serves claude-opus-5 with a 1M-token context, so the extra ~100KB (~30k
+# tokens) costs money (~$0.16 a run), not headroom.
+MAX_TOTAL = 350_000
 MAX_PER_FILE = 15_000
 # Tests are the least review-worthy bytes per finding and the most numerous
 # files in a feature-heavy period; once the budget is contested they get a
