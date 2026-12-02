@@ -517,6 +517,8 @@ describe("withoutLightningTipLinks", () => {
 		["[⚡]lightning:sats@example.com", ""],
 		["[⚡](lightning:sats@example.com\r\nMore", "\r\nMore"],
 		["[⚡](lightning:a@example.com) [⚡](lightning:b@example.com)", " "],
+		// The label starts at the last [, not at an earlier one left open
+		["Hi [all and [⚡](lightning:sats@example.com) bye", "Hi [all and  bye"],
 	])("removes the tip link from %j", (description, expected) => {
 		expect(withoutLightningTipLinks(description)).toBe(expected);
 	});
@@ -525,6 +527,8 @@ describe("withoutLightningTipLinks", () => {
 		"Tips: lightning:sats@example.com",
 		"[my site](https://example.com)",
 		"[tips](lightning:sats@example.com)",
+		// A ⚡ label and a bare address a paragraph later are not one link
+		"My [⚡ setup]\n\nlightning:sats@example.com is my address",
 	])("keeps %j", (description) => {
 		expect(withoutLightningTipLinks(description)).toBe(description);
 	});
