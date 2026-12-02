@@ -1,6 +1,7 @@
 # Unit tests for collect_contents.py. Run from the repo root:
 #   python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -122,6 +123,15 @@ class ChangedWindows(unittest.TestCase):
             self.assertIn(f"=== {path} ===", contents)
         self.assertIn(f"[SKIPPED: {BIG_CHANGED} (", contents)
         self.assertIn("context budget exhausted)]", contents)
+
+    def test_window_counts_bytes_not_characters(self):
+        # 24,000 characters, 45,600 UTF-8 bytes
+        files = {BIG_CHANGED: ("// " + "é" * 36 + "\n") * 600}
+        contents, _ = run(files, [BIG_CHANGED], changed=[BIG_CHANGED])
+        block = contents.split(f"=== {BIG_CHANGED} ")[1].split("\n=== ")[0]
+        self.assertLess(len(block.encode("utf-8")), 33_000)
+        first, last = map(int, re.search(r": lines (\d+)-(\d+) of ", block).groups())
+        self.assertLessEqual(first, last)
 
     def test_window_comes_before_the_imported_files(self):
         imported = "src/lib/imported.ts"

@@ -43,16 +43,16 @@ def window(path: str, text: str) -> str:
     lines = text.splitlines(keepends=True)
     head, size = [], 0
     for line in lines:
-        if size + len(line) > MAX_FILE * HEAD_SHARE:
+        if size + nbytes(line) > MAX_FILE * HEAD_SHARE:
             break
         head.append(line)
-        size += len(line)
+        size += nbytes(line)
     tail, size = [], 0
     for line in reversed(lines[len(head) :]):
-        if size + len(line) > MAX_FILE * (1 - HEAD_SHARE):
+        if size + nbytes(line) > MAX_FILE * (1 - HEAD_SHARE):
             break
         tail.insert(0, line)
-        size += len(line)
+        size += nbytes(line)
     first, last = len(head) + 1, len(lines) - len(tail)
     return (
         "".join(head)
