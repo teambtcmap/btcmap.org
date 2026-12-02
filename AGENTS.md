@@ -226,9 +226,9 @@ When editing locale files in `src/lib/i18n/locales/*.json`:
 - **Use the file's existing HTML-entity style for diacritics** (`&euml;`, `&ouml;`, `&uuml;`, `&eacute;`, `&mdash;`) rather than mixing literal Unicode and entity forms within the same locale.
 - **Don't translate honeypot fields.** Anti-spam honeypot inputs (the `name="honey"` fields on add-location, verify-location, communities/add, and VerifyCommunityForm) are rendered with `class="hidden"` and never seen by humans, so translating their `placeholder` provides zero UX value while bloating every locale. Inline the placeholder as a hardcoded English string at the call site instead of referencing an i18n key.
 
-When reading texts in a component:
+When reading translated strings in a component:
 
-- **Call `$_()` where the text is used**: in the markup, inside a `$derived(...)` or `$effect`, or in the handler that shows it. Never keep the function itself (`let t = $derived($_)`): svelte-i18n's `_` store hands out the same `formatMessage` for every language, and `$derived` compares by reference, so `t` never changes and its texts stay in the old language after a switch that doesn't remount the page (#1699, #1702). `get(_)` reads once: fine in a handler or a toast, never in markup, where it has the same effect (#1705).
+- **Call `$_()` where the text is used**: in the markup, inside a `$derived(...)` or `$effect`, or in the handler that shows it. Never keep `$_` itself in a `$derived` (`let t = $derived($_)`): svelte-i18n's `_` store hands out the same `formatMessage` for every language, and `$derived` compares by reference, so `t` never changes and its texts stay in the old language after a switch that doesn't remount the page (#1699, #1702). `get(_)` subscribes to nothing, so nothing calls it again after a switch: fine in a handler or a toast, never in markup (#1705), and a chart label or a popup built with it stays in the old language until it is built again.
 
 ## API Base URL
 
