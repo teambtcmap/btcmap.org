@@ -11,7 +11,7 @@ import {
 import { createCaptchaGate } from "#lib/captchaGate.svelte.js";
 import { fieldBorderClasses } from "#lib/fieldStyles.js";
 import { searchAreas } from "#lib/geocoding.js";
-import { isSubmissionUnavailable } from "#lib/giteaOutage.js";
+import { submissionErrorKey } from "#lib/giteaOutage.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { theme } from "#lib/theme.js";
 import type { NominatimArea } from "#lib/types.js";
@@ -134,11 +134,7 @@ const form = createForm(() => ({
 			.catch((error) => {
 				errToast(
 					captcha.submitFailed(error) ??
-						$_(
-							isSubmissionUnavailable(error)
-								? "errors.submissionUnavailable"
-								: "addCommunityForm.formSubmitError",
-						),
+						$_(submissionErrorKey(error, "addCommunityForm.formSubmitError")),
 				);
 				console.error(error);
 				submitting = false;

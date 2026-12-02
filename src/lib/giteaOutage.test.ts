@@ -6,6 +6,7 @@ import {
 	GITEA_UNAVAILABLE_MESSAGE,
 	isGiteaOutage,
 	isSubmissionUnavailable,
+	submissionErrorKey,
 } from "#lib/giteaOutage.js";
 
 const answered = (status: number, data: unknown = {}) =>
@@ -75,5 +76,25 @@ describe("isSubmissionUnavailable", () => {
 		).toBe(false);
 		expect(isSubmissionUnavailable(new AxiosError("offline"))).toBe(false);
 		expect(isSubmissionUnavailable(undefined)).toBe(false);
+	});
+});
+
+describe("submissionErrorKey", () => {
+	it("is the outage message for the issue route's Gitea outage", () => {
+		expect(
+			submissionErrorKey(
+				answered(503, { message: GITEA_UNAVAILABLE_MESSAGE }),
+				"errors.formSubmission",
+			),
+		).toBe("errors.submissionUnavailable");
+	});
+
+	it("is the form's own message for any other failure", () => {
+		expect(
+			submissionErrorKey(answered(500), "addCommunityForm.formSubmitError"),
+		).toBe("addCommunityForm.formSubmitError");
+		expect(
+			submissionErrorKey(new AxiosError("offline"), "errors.formSubmission"),
+		).toBe("errors.formSubmission");
 	});
 });

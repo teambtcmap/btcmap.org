@@ -23,3 +23,9 @@ export const isSubmissionUnavailable = (error: unknown): boolean => {
 	const data = error.response.data as { message?: unknown } | undefined;
 	return data?.message === GITEA_UNAVAILABLE_MESSAGE;
 };
+
+// The i18n key of the toast for a ticket submission that failed: the outage
+// message while Gitea is down (try again in a minute), else the form's own.
+// A refused captcha comes before both: captcha.submitFailed() has its words.
+export const submissionErrorKey = (error: unknown, formKey: string): string =>
+	isSubmissionUnavailable(error) ? "errors.submissionUnavailable" : formKey;
