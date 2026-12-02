@@ -24,7 +24,9 @@ import os
 from hotspots import hotspot_rank
 
 TMP = os.environ.get("HEALTH_REVIEW_TMP", "/tmp")
-MAX_CONTEXT = 120_000
+# 120KB showed 20 of the 72 changed source files of the 2026-12-02 period
+# in full; 240KB shows 28 (replayed). ~35k more input tokens a run.
+MAX_CONTEXT = 240_000
 # At 20000 the period's most-changed file was skipped from context (#1253).
 MAX_FILE = 32_000
 # Imports and the render logic sit at the top, so the head gets more.

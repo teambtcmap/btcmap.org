@@ -130,18 +130,18 @@ class BoostLimits(unittest.TestCase):
         self.assertEqual(order[0], "=== src/routes/api/x/+server.ts ===")
 
     def test_hotspot_boost_stops_at_half_the_budget(self):
-        hot = [f"src/routes/h{i}/+page.svelte" for i in range(4)]
+        hot = [f"src/routes/h{i}/+page.svelte" for i in range(6)]
         files = {p: source(25_000, f"h{i}") for i, p in enumerate(hot)}
         files["src/routes/api/x/+server.ts"] = source(1_000, "server")
         candidates = ["src/routes/api/x/+server.ts"] + hot
         hotspots = "".join(f"     {9 - i} {p}\n" for i, p in enumerate(hot))
         contents, _ = run(files, candidates, hotspots)
         order = [line for line in contents.splitlines() if line.startswith("=== ")]
-        # Two 25KB hotspots fit the 60KB boost; the rest keep their place
+        # Four 25KB hotspots fit the 120KB boost; the rest keep their place
         # behind the server route instead of being dropped from the order.
         self.assertEqual(
-            order[:3],
-            [f"=== {hot[0]} ===", f"=== {hot[1]} ===", "=== src/routes/api/x/+server.ts ==="],
+            order[:5],
+            [f"=== {p} ===" for p in hot[:4]] + ["=== src/routes/api/x/+server.ts ==="],
         )
 
     def test_oversized_non_app_file_is_skipped_not_windowed(self):
@@ -152,9 +152,9 @@ class BoostLimits(unittest.TestCase):
 
 class Budget(unittest.TestCase):
     def test_marks_files_past_the_total_budget(self):
-        files = {f"src/lib/f{i}.ts": source(30_000, f"f{i}") for i in range(5)}
+        files = {f"src/lib/f{i}.ts": source(30_000, f"f{i}") for i in range(9)}
         contents, _ = run(files, sorted(files))
-        self.assertIn("[SKIPPED: src/lib/f4.ts (", contents)
+        self.assertIn("[SKIPPED: src/lib/f8.ts (", contents)
         self.assertIn("context budget exhausted)]", contents)
         self.assertIn("=== src/lib/f0.ts ===", contents)
 
