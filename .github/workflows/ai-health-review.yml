@@ -172,7 +172,7 @@ jobs:
           } > /tmp/context-files.txt
 
           # Budgets, hotspot-first order and head/tail windows for oversized
-          # hotspots live in the script (unit-tested beside it).
+          # changed files live in the script (unit-tested beside it).
           python3 .github/scripts/collect_contents.py
 
       - name: AI review

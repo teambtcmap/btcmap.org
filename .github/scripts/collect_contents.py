@@ -12,7 +12,8 @@
 # (whole lines, the middle marked), but a changed file outside the 15
 # hotspots was still skipped: merchantListStore.ts (34KB) on 2026-11-15, the
 # 65KB map page on 2026-12-02. Every app-source file in the diff over the
-# cap is windowed now; files the diff only imports are still skipped.
+# cap is windowed now, from the room the changed files shown in full leave;
+# files the diff only imports are still skipped.
 #
 # Reads {TMP}/context-files.txt, {TMP}/hotspots.txt and {TMP}/diff-files.txt
 # (the files in the period's diff, absent: none); writes
@@ -25,7 +26,7 @@ from hotspots import hotspot_rank
 
 TMP = os.environ.get("HEALTH_REVIEW_TMP", "/tmp")
 # 120KB showed 20 of the 72 changed source files of the 2026-12-02 period
-# in full; 240KB shows 28 (replayed). ~35k more input tokens a run.
+# in full; 240KB shows 37 (replayed). ~35k more input tokens a run.
 MAX_CONTEXT = 240_000
 # At 20000 the period's most-changed file was skipped from context (#1253).
 MAX_FILE = 32_000
@@ -98,7 +99,15 @@ for path in sorted(hot, key=rank.__getitem__):
     if text is not None and boost_used + nbytes(text) <= MAX_CONTEXT * HOTSPOT_SHARE:
         boosted.append(path)
         boost_used += nbytes(text)
-ordered = boosted + [p for p in present if p not in boosted]
+rest = [p for p in present if p not in boosted]
+# A changed file's window gets what the changed files shown in full leave,
+# ahead of the files the diff only imports: in its own place, a window for
+# merchantListStore.ts (577 bytes over the cap) took the room of nine
+# smaller changed files on the 2026-12-02 replay.
+late = [p for p in rest if p in windowable - hot and nbytes(read(p)) > MAX_FILE]
+rest = [p for p in rest if p not in late]
+cut = next((i for i, p in enumerate(rest) if p not in changed), len(rest))
+ordered = boosted + rest[:cut] + late + rest[cut:]
 
 out, total, windowed = [], 0, 0
 for path in ordered:

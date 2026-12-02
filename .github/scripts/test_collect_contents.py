@@ -110,6 +110,31 @@ class OverLimit(unittest.TestCase):
         self.assertIn("2 oversized file(s) windowed", self.stats)
 
 
+class ChangedWindows(unittest.TestCase):
+    # The 2026-12-02 replay: a window for merchantListStore.ts, 577 bytes
+    # over the cap, took the budget of nine smaller changed files.
+    def test_window_takes_only_what_the_full_files_leave(self):
+        small = [f"src/lib/c{i}.ts" for i in range(8)]
+        files = {BIG_CHANGED: source(40_000, "changed")}
+        files |= {p: source(29_000, f"c{i}") for i, p in enumerate(small)}
+        contents, _ = run(files, [BIG_CHANGED, *small], changed=[BIG_CHANGED, *small])
+        for path in small:
+            self.assertIn(f"=== {path} ===", contents)
+        self.assertIn(f"[SKIPPED: {BIG_CHANGED} (", contents)
+        self.assertIn("context budget exhausted)]", contents)
+
+    def test_window_comes_before_the_imported_files(self):
+        imported = "src/lib/imported.ts"
+        files = {
+            BIG_CHANGED: source(40_000, "changed"),
+            SMALL: source(2_000, "small"),
+            imported: source(2_000, "imported"),
+        }
+        contents, _ = run(files, [BIG_CHANGED, SMALL, imported], changed=[BIG_CHANGED, SMALL])
+        order = [line.split(" ")[1] for line in contents.splitlines() if line.startswith("=== ")]
+        self.assertEqual(order, [SMALL, BIG_CHANGED, imported])
+
+
 class BoostLimits(unittest.TestCase):
     # The 2026-10-01 replay: unbounded hotspot-first let spec files,
     # package.json and a 64KB page crowd every +server.ts route out of the
