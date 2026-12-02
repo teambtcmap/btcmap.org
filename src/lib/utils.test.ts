@@ -20,6 +20,7 @@ import {
 	sanitizeUrl,
 	stripLightningScheme,
 	successToast,
+	withoutLightningTipLinks,
 } from "./utils";
 
 vi.mock("svelte-sonner", () => ({
@@ -492,8 +493,44 @@ describe("lightningAddress", () => {
 		["Tips: lightning:sats@example.com", "sats@example.com"],
 		["[⚡](lightning:)", null],
 		["No tips here", null],
+		// A bare address ends at the line break, not at the end of the text
+		[
+			"lightning:sats@example.com\r\n\r\nLiving in Switzerland",
+			"sats@example.com",
+		],
+		// A link that is never closed
+		["[⚡](lightning:sats@example.com\r\n\r\n", "sats@example.com"],
 	])("finds the address in %j: %j", (description, expected) => {
 		expect(lightningAddress(description)).toBe(expected);
+	});
+});
+
+describe("withoutLightningTipLinks", () => {
+	it.each([
+		["Hi [⚡](lightning:sats@example.com)", "Hi "],
+		// ⚡️ with the emoji variation selector
+		["[⚡️](lightning:sats@example.com)", ""],
+		["[⚡Tips](lightning:sats@example.com)", ""],
+		["[LN-Tips⚡](lightning:sats@example.com)", ""],
+		["[⚡] (lightning:sats@example.com)", ""],
+		["[⚡]\r\n(lightning:sats@example.com)", ""],
+		["[⚡]lightning:sats@example.com", ""],
+		["[⚡](lightning:sats@example.com\r\nMore", "\r\nMore"],
+		["[⚡](lightning:a@example.com) [⚡](lightning:b@example.com)", " "],
+		// The label starts at the last [, not at an earlier one left open
+		["Hi [all and [⚡](lightning:sats@example.com) bye", "Hi [all and  bye"],
+	])("removes the tip link from %j", (description, expected) => {
+		expect(withoutLightningTipLinks(description)).toBe(expected);
+	});
+
+	it.each([
+		"Tips: lightning:sats@example.com",
+		"[my site](https://example.com)",
+		"[tips](lightning:sats@example.com)",
+		// A ⚡ label and a bare address a paragraph later are not one link
+		"My [⚡ setup]\n\nlightning:sats@example.com is my address",
+	])("keeps %j", (description) => {
+		expect(withoutLightningTipLinks(description)).toBe(description);
 	});
 });
 

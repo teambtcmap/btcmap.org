@@ -28,7 +28,12 @@ import { batchSync } from "#lib/sync/batchSync.js";
 import { eventsSync } from "#lib/sync/events.js";
 import { usersSync } from "#lib/sync/users.js";
 import type { ActivityEvent, EarnedBadge } from "#lib/types.js";
-import { errToast, formatElementID, lightningAddress } from "#lib/utils.js";
+import {
+	errToast,
+	formatElementID,
+	lightningAddress,
+	withoutLightningTipLinks,
+} from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import ProfileStat from "$components/ProfileStat.svelte";
 import Skeleton from "$components/Skeleton.svelte";
@@ -74,10 +79,7 @@ const initializeData = async () => {
 	avatar = user.img ? user.img.href : "/images/satoshi-nakamoto.png";
 	mappingSince = user.account_created;
 	const description = user.description;
-	const removeLightning = description.match(/(\[⚡]\(lightning:[^)]+\))/g);
-	filteredDesc = removeLightning?.length
-		? description.replaceAll(removeLightning[0], "")
-		: description;
+	filteredDesc = withoutLightningTipLinks(description);
 	lightning = lightningAddress(description);
 
 	const userEvents = $events.filter((event) => event.user_id === user.id);
