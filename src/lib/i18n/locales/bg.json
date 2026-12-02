@@ -908,7 +908,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} от 5 звезди",
-		"ariaLabelWithPercentage": "{grade} от 5 звезди, {percentage}% актуално"
+		"ariaLabelWithPercentage": "{grade} от 5 звезди, {percentage}% актуално",
+		"upToDate": "{percentage}% актуално"
 	},
 	"badges": {
 		"title": "Значки",

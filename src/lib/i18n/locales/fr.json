@@ -940,7 +940,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} sur 5 étoiles",
-		"ariaLabelWithPercentage": "{grade} sur 5 étoiles, {percentage}% à jour"
+		"ariaLabelWithPercentage": "{grade} sur 5 étoiles, {percentage}% à jour",
+		"upToDate": "{percentage}% à jour"
 	},
 	"badges": {
 		"title": "Badges",

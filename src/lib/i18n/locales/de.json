@@ -940,7 +940,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} von 5 Sternen",
-		"ariaLabelWithPercentage": "{grade} von 5 Sternen, {percentage}% aktuell"
+		"ariaLabelWithPercentage": "{grade} von 5 Sternen, {percentage}% aktuell",
+		"upToDate": "{percentage}% aktuell"
 	},
 	"badges": {
 		"title": "Abzeichen",

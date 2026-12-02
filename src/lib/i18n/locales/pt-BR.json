@@ -891,7 +891,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} de 5 estrelas",
-		"ariaLabelWithPercentage": "{grade} de 5 estrelas, {percentage}% atualizado"
+		"ariaLabelWithPercentage": "{grade} de 5 estrelas, {percentage}% atualizado",
+		"upToDate": "{percentage}% atualizado"
 	},
 	"badges": {
 		"title": "Emblemas",

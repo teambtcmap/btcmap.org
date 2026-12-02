@@ -1,13 +1,21 @@
 <script lang="ts">
-import { get } from "svelte/store";
+import tippy from "tippy.js";
 
 import { _ } from "#lib/i18n/index.js";
 
-export let grade: number = 0;
-export let percentage: number | undefined = undefined;
-export let avgDate: string | undefined = undefined;
-export let size: "small" | "medium" | "large" = "medium";
-export let showTooltip: boolean = true;
+type Props = {
+	grade?: number;
+	percentage?: number;
+	size?: "small" | "medium" | "large";
+	showTooltip?: boolean;
+};
+
+let {
+	grade = 0,
+	percentage,
+	size = "medium",
+	showTooltip = true,
+}: Props = $props();
 
 const sizeClasses = {
 	small: "text-sm",
@@ -15,68 +23,33 @@ const sizeClasses = {
 	large: "text-lg",
 };
 
-// Svelte action for grade tooltips
-function gradeTooltipAction(
-	node: HTMLElement,
-	data: { percentage?: number; avgDate?: string },
-) {
-	// Tippy instance - using object with destroy method since tippy.js types are complex with dynamic imports
-	let instance: { destroy(): void } | undefined;
+let stars = $state<HTMLDivElement>();
 
-	async function setup() {
-		if (showTooltip && data.percentage !== undefined) {
-			// Dynamic import for tippy.js to avoid SSR issues
-			const { default: tippy } = await import("tippy.js");
+// The label and the tooltip show the same number
+const percent = $derived(percentage?.toFixed(1));
 
-			let content = `${data.percentage.toFixed(1)}% up-to-date`;
+// $_ in here makes a new tooltip when the language changes
+$effect(() => {
+	if (!stars || !showTooltip || percent === undefined) return;
 
-			if (data.avgDate) {
-				const verificationDate = new Date(data.avgDate);
-				const now = new Date();
-				const diffTime = now.getTime() - verificationDate.getTime();
-				const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-				content += `<br>Average verification: ${diffDays} days ago`;
-			}
+	const tooltip = tippy(stars, {
+		content: $_("gradeDisplay.upToDate", { values: { percentage: percent } }),
+	});
 
-			instance = tippy(node, {
-				content,
-				allowHTML: true,
-			});
-		}
-	}
-
-	function cleanup() {
-		if (instance) {
-			instance.destroy();
-			instance = undefined;
-		}
-	}
-
-	setup();
-
-	return {
-		update(newData: { percentage?: number; avgDate?: string }) {
-			cleanup();
-			data = newData;
-			setup();
-		},
-		destroy() {
-			cleanup();
-		},
-	};
-}
+	return () => tooltip.destroy();
+});
 </script>
 
 {#if grade > 0}
 	<div
+		bind:this={stars}
 		class="cursor-help font-semibold text-primary dark:text-white {sizeClasses[size]}"
 		class:flex={size === 'large'}
 		class:justify-center={size === 'large'}
 		role="img"
-		aria-label={percentage !== undefined
-			? get(_)("gradeDisplay.ariaLabelWithPercentage", { values: { grade, percentage: percentage.toFixed(1) } })
-			: get(_)("gradeDisplay.ariaLabel", { values: { grade } })}
-		use:gradeTooltipAction={{ percentage, avgDate }}
+		aria-label={percent !== undefined
+			? $_("gradeDisplay.ariaLabelWithPercentage", { values: { grade, percentage: percent } })
+			: $_("gradeDisplay.ariaLabel", { values: { grade } })}
 	>
 		{'★'.repeat(grade)}{'☆'.repeat(5 - grade)}
 	</div>

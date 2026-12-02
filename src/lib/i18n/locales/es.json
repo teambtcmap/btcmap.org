@@ -940,7 +940,8 @@
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} de 5 estrellas",
-		"ariaLabelWithPercentage": "{grade} de 5 estrellas, {percentage}% actualizado"
+		"ariaLabelWithPercentage": "{grade} de 5 estrellas, {percentage}% actualizado",
+		"upToDate": "{percentage}% actualizado"
 	},
 	"badges": {
 		"title": "Insignias",
