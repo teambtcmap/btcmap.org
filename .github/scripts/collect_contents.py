@@ -8,10 +8,15 @@
 #
 # A file over MAX_FILE used to be skipped outright, which on 2026-10-01 hid
 # the period's most-changed file (AddLocationForm.svelte, 40KB, 15 commits)
-# entirely. A hotspot over the cap now gets a head-and-tail window instead
-# (whole lines, the middle marked); other oversized files are still skipped.
+# entirely. A hotspot over the cap then got a head-and-tail window instead
+# (whole lines, the middle marked), but a changed file outside the 15
+# hotspots was still skipped: merchantListStore.ts (34KB) on 2026-11-15, the
+# 65KB map page on 2026-12-02. Every app-source file in the diff over the
+# cap is windowed now, from the room the changed files shown in full leave;
+# files the diff only imports are still skipped.
 #
-# Reads {TMP}/context-files.txt and {TMP}/hotspots.txt; writes
+# Reads {TMP}/context-files.txt, {TMP}/hotspots.txt and {TMP}/diff-files.txt
+# (the files in the period's diff, absent: none); writes
 # {TMP}/file-contents.txt and appends a line to {TMP}/pipeline-stats.txt.
 # Paths are relative to the working directory (the repo root in CI).
 # TMP defaults to /tmp; override with HEALTH_REVIEW_TMP for testing.
@@ -20,7 +25,9 @@ import os
 from hotspots import hotspot_rank
 
 TMP = os.environ.get("HEALTH_REVIEW_TMP", "/tmp")
-MAX_CONTEXT = 120_000
+# 120KB showed 20 of the 72 changed source files of the 2026-12-02 period
+# in full; 240KB shows 37 (replayed). ~35k more input tokens a run.
+MAX_CONTEXT = 240_000
 # At 20000 the period's most-changed file was skipped from context (#1253).
 MAX_FILE = 32_000
 # Imports and the render logic sit at the top, so the head gets more.
@@ -36,16 +43,16 @@ def window(path: str, text: str) -> str:
     lines = text.splitlines(keepends=True)
     head, size = [], 0
     for line in lines:
-        if size + len(line) > MAX_FILE * HEAD_SHARE:
+        if size + nbytes(line) > MAX_FILE * HEAD_SHARE:
             break
         head.append(line)
-        size += len(line)
+        size += nbytes(line)
     tail, size = [], 0
     for line in reversed(lines[len(head) :]):
-        if size + len(line) > MAX_FILE * (1 - HEAD_SHARE):
+        if size + nbytes(line) > MAX_FILE * (1 - HEAD_SHARE):
             break
         tail.insert(0, line)
-        size += len(line)
+        size += nbytes(line)
     first, last = len(head) + 1, len(lines) - len(tail)
     return (
         "".join(head)
@@ -70,13 +77,20 @@ present = [p for p in candidates if os.path.isfile(p)]
 rank = hotspot_rank(TMP)
 hot = {p for p in present if p in rank and is_app_source(p)}
 
+diff_files = f"{TMP}/diff-files.txt"
+changed: set[str] = set()
+if os.path.isfile(diff_files):
+    with open(diff_files, encoding="utf-8") as f:
+        changed = {line for line in f.read().splitlines() if line}
+windowable = hot | {p for p in present if p in changed and is_app_source(p)}
+
 
 def shown(path: str) -> str | None:
     # What the block would carry for this file, or None when it is skipped.
     text = read(path)
     if nbytes(text) <= MAX_FILE:
         return text
-    return window(path, text) if path in hot else None
+    return window(path, text) if path in windowable else None
 
 
 boosted, boost_used = [], 0
@@ -85,7 +99,15 @@ for path in sorted(hot, key=rank.__getitem__):
     if text is not None and boost_used + nbytes(text) <= MAX_CONTEXT * HOTSPOT_SHARE:
         boosted.append(path)
         boost_used += nbytes(text)
-ordered = boosted + [p for p in present if p not in boosted]
+rest = [p for p in present if p not in boosted]
+# A changed file's window gets what the changed files shown in full leave,
+# ahead of the files the diff only imports: in its own place, a window for
+# merchantListStore.ts (577 bytes over the cap) took the room of nine
+# smaller changed files on the 2026-12-02 replay.
+late = [p for p in rest if p in windowable - hot and nbytes(read(p)) > MAX_FILE]
+rest = [p for p in rest if p not in late]
+cut = next((i for i, p in enumerate(rest) if p not in changed), len(rest))
+ordered = boosted + rest[:cut] + late + rest[cut:]
 
 out, total, windowed = [], 0, 0
 for path in ordered:
@@ -112,7 +134,7 @@ summary = (
     f"file contents: {total} bytes shown of {len(candidates)} candidate files "
     f"(per-file cap {MAX_FILE}, total budget {MAX_CONTEXT}; "
     f"{len(boosted)} app-source hotspot(s) first, {boost_used} bytes; "
-    f"{windowed} hotspot file(s) windowed to head and tail; "
+    f"{windowed} oversized file(s) windowed to head and tail; "
     "skipped files are marked inline)"
 )
 print(summary)

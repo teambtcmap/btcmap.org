@@ -172,7 +172,7 @@ jobs:
           } > /tmp/context-files.txt
 
           # Budgets, hotspot-first order and head/tail windows for oversized
-          # hotspots live in the script (unit-tested beside it).
+          # changed files live in the script (unit-tested beside it).
           python3 .github/scripts/collect_contents.py
 
       - name: AI review
@@ -411,7 +411,8 @@ jobs:
           <!-- cutoff: ${CUTOFF} -->
           FOOTER
 
-          echo "Review generated ($(wc -c < /tmp/review.md) bytes)"
+          # The run's token usage, for weighing the scripts' budgets
+          echo "Review generated ($(wc -c < /tmp/review.md) bytes, usage: ${USAGE})"
 
       - name: Validate findings (drop hallucinated files and unverifiable quotes or counter-checks)
         if: steps.commits.outputs.skip != 'true'
