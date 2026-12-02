@@ -8,10 +8,14 @@
 #
 # A file over MAX_FILE used to be skipped outright, which on 2026-10-01 hid
 # the period's most-changed file (AddLocationForm.svelte, 40KB, 15 commits)
-# entirely. A hotspot over the cap now gets a head-and-tail window instead
-# (whole lines, the middle marked); other oversized files are still skipped.
+# entirely. A hotspot over the cap then got a head-and-tail window instead
+# (whole lines, the middle marked), but a changed file outside the 15
+# hotspots was still skipped: merchantListStore.ts (34KB) on 2026-11-15, the
+# 65KB map page on 2026-12-02. Every app-source file in the diff over the
+# cap is windowed now; files the diff only imports are still skipped.
 #
-# Reads {TMP}/context-files.txt and {TMP}/hotspots.txt; writes
+# Reads {TMP}/context-files.txt, {TMP}/hotspots.txt and {TMP}/diff-files.txt
+# (the files in the period's diff, absent: none); writes
 # {TMP}/file-contents.txt and appends a line to {TMP}/pipeline-stats.txt.
 # Paths are relative to the working directory (the repo root in CI).
 # TMP defaults to /tmp; override with HEALTH_REVIEW_TMP for testing.
@@ -70,13 +74,20 @@ present = [p for p in candidates if os.path.isfile(p)]
 rank = hotspot_rank(TMP)
 hot = {p for p in present if p in rank and is_app_source(p)}
 
+diff_files = f"{TMP}/diff-files.txt"
+changed: set[str] = set()
+if os.path.isfile(diff_files):
+    with open(diff_files, encoding="utf-8") as f:
+        changed = {line for line in f.read().splitlines() if line}
+windowable = hot | {p for p in present if p in changed and is_app_source(p)}
+
 
 def shown(path: str) -> str | None:
     # What the block would carry for this file, or None when it is skipped.
     text = read(path)
     if nbytes(text) <= MAX_FILE:
         return text
-    return window(path, text) if path in hot else None
+    return window(path, text) if path in windowable else None
 
 
 boosted, boost_used = [], 0
@@ -112,7 +123,7 @@ summary = (
     f"file contents: {total} bytes shown of {len(candidates)} candidate files "
     f"(per-file cap {MAX_FILE}, total budget {MAX_CONTEXT}; "
     f"{len(boosted)} app-source hotspot(s) first, {boost_used} bytes; "
-    f"{windowed} hotspot file(s) windowed to head and tail; "
+    f"{windowed} oversized file(s) windowed to head and tail; "
     "skipped files are marked inline)"
 )
 print(summary)

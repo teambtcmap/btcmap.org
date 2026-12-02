@@ -19,7 +19,12 @@ def source(size: int, tag: str) -> str:
     return "".join(lines)
 
 
-def run(files: dict[str, str], candidates: list[str], hotspots: str = "") -> tuple[str, str]:
+def run(
+    files: dict[str, str],
+    candidates: list[str],
+    hotspots: str = "",
+    changed: list[str] | None = None,
+) -> tuple[str, str]:
     tmp = tempfile.mkdtemp()
     repo = Path(tmp) / "repo"
     for path, text in files.items():
@@ -27,6 +32,9 @@ def run(files: dict[str, str], candidates: list[str], hotspots: str = "") -> tup
         (repo / path).write_text(text, encoding="utf-8")
     (Path(tmp) / "context-files.txt").write_text("\n".join(candidates) + "\n", encoding="utf-8")
     (Path(tmp) / "hotspots.txt").write_text(hotspots, encoding="utf-8")
+    # The files in the period's diff; the workflow writes it before this step
+    if changed is not None:
+        (Path(tmp) / "diff-files.txt").write_text("\n".join(changed) + "\n", encoding="utf-8")
     (Path(tmp) / "pipeline-stats.txt").write_text("diff: stats\n", encoding="utf-8")
     subprocess.run(
         [sys.executable, str(SCRIPT)],
@@ -41,6 +49,10 @@ def run(files: dict[str, str], candidates: list[str], hotspots: str = "") -> tup
 
 
 BIG_HOT = "src/components/add-location/AddLocationForm.svelte"
+# In the diff, but busy enough only once: the 2026-12-02 run skipped the
+# 65KB map page this way, and #1638's merchantListStore.ts before it
+BIG_CHANGED = "src/routes/map/+page.svelte"
+# Only imported by the diff
 BIG_COLD = "src/lib/generated.ts"
 SMALL = "src/lib/small.ts"
 
@@ -50,13 +62,15 @@ class OverLimit(unittest.TestCase):
     def setUpClass(cls):
         cls.files = {
             BIG_HOT: source(40_000, "hot"),
+            BIG_CHANGED: source(40_000, "changed"),
             BIG_COLD: source(40_000, "cold"),
             SMALL: source(2_000, "small"),
         }
         cls.contents, cls.stats = run(
             cls.files,
-            [SMALL, BIG_COLD, BIG_HOT],
+            [SMALL, BIG_COLD, BIG_CHANGED, BIG_HOT],
             f"     15 {BIG_HOT}\n      2 {SMALL}\n",
+            [BIG_HOT, BIG_CHANGED, SMALL],
         )
 
     def test_hotspot_is_windowed_not_skipped(self):
@@ -74,7 +88,14 @@ class OverLimit(unittest.TestCase):
             if line.startswith("// hot"):
                 self.assertRegex(line, r"^// hot line \d{5} x{60}$")
 
-    def test_non_hotspot_over_the_limit_is_still_skipped(self):
+    def test_changed_file_over_the_limit_is_windowed_not_skipped(self):
+        self.assertIn(f"=== {BIG_CHANGED} (head and tail of ", self.contents)
+        self.assertNotIn(f"[SKIPPED: {BIG_CHANGED}", self.contents)
+        self.assertIn("// changed line 00000 ", self.contents)
+        last = self.files[BIG_CHANGED].splitlines()[-1]
+        self.assertIn(last, self.contents)
+
+    def test_imported_file_over_the_limit_is_still_skipped(self):
         self.assertIn(f"[SKIPPED: {BIG_COLD} (", self.contents)
         self.assertNotIn("// cold line", self.contents)
 
@@ -85,8 +106,8 @@ class OverLimit(unittest.TestCase):
 
     def test_stats_count_windowed_files(self):
         self.assertTrue(self.stats.startswith("diff: stats\n"))
-        self.assertRegex(self.stats, r"file contents: \d+ bytes shown of 3 candidate files")
-        self.assertIn("1 hotspot file(s) windowed", self.stats)
+        self.assertRegex(self.stats, r"file contents: \d+ bytes shown of 4 candidate files")
+        self.assertIn("2 oversized file(s) windowed", self.stats)
 
 
 class BoostLimits(unittest.TestCase):
@@ -123,9 +144,9 @@ class BoostLimits(unittest.TestCase):
             [f"=== {hot[0]} ===", f"=== {hot[1]} ===", "=== src/routes/api/x/+server.ts ==="],
         )
 
-    def test_oversized_non_app_hotspot_is_skipped_not_windowed(self):
+    def test_oversized_non_app_file_is_skipped_not_windowed(self):
         files = {"tests/huge.spec.ts": source(40_000, "spec")}
-        contents, _ = run(files, list(files), "     9 tests/huge.spec.ts\n")
+        contents, _ = run(files, list(files), "     9 tests/huge.spec.ts\n", list(files))
         self.assertIn("[SKIPPED: tests/huge.spec.ts (", contents)
 
 
