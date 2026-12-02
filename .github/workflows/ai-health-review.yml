@@ -411,7 +411,7 @@ jobs:
           <!-- cutoff: ${CUTOFF} -->
           FOOTER
 
-          # The prompt's size in tokens, for weighing the scripts' budgets
+          # The run's token usage, for weighing the scripts' budgets
           echo "Review generated ($(wc -c < /tmp/review.md) bytes, usage: ${USAGE})"
 
       - name: Validate findings (drop hallucinated files and unverifiable quotes or counter-checks)
