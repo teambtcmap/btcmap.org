@@ -51,12 +51,12 @@ export const appConfigs: AppConfig[] = [
 			{
 				store: "apk",
 				platform: "android",
-				url: "https://static.btcmap.org/android/apk/latest.apk",
+				url: "https://cdn.static.btcmap.org/builds/btcmap.apk",
 			},
 			{
 				store: "apk-beta",
 				platform: "android",
-				url: "https://cdn.static.btcmap.org/android/apk/beta.apk",
+				url: "https://cdn.static.btcmap.org/builds/btcmap-beta.apk",
 			},
 			{
 				store: "zapstore",
