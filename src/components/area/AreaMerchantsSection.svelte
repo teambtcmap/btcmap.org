@@ -1,4 +1,5 @@
 <script lang="ts">
+import { getAreaName } from "#lib/area/areaName.js";
 import { getAreaSectionContext } from "#lib/area/sectionContext.js";
 import type { AreaPageProps } from "#lib/types.js";
 import AreaMap from "$components/area/AreaMap.svelte";
@@ -9,11 +10,13 @@ import { browser } from "$app/env";
 
 let { data }: { data: AreaPageProps } = $props();
 
+const areaName = getAreaName(() => data);
+
 const { filteredPlaces, sweepDone, areaReports } = getAreaSectionContext();
 </script>
 
 <AreaMap
-	name={data.name}
+	name={areaName()}
 	geoJSON={data.tags?.geo_json}
 	filteredPlaces={$filteredPlaces}
 	cameraBbox={data.cameraBbox}

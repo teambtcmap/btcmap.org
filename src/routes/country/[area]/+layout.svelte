@@ -1,4 +1,5 @@
 <script lang="ts">
+import { setAreaName } from "#lib/area/areaName.js";
 import { getCountryName } from "#lib/countryNames.js";
 import { _, locale } from "#lib/i18n/index.js";
 import type { AreaPageProps } from "#lib/types.js";
@@ -17,6 +18,8 @@ const data = $derived(page.data as AreaPageProps);
 
 let _nameGen = 0;
 let countryDisplayName = $state((page.data as AreaPageProps).name ?? "");
+// The header and the sections show this name too
+setAreaName(() => countryDisplayName);
 
 // $derived can't express an async lookup, so the old reactive block's
 // generation guard is ported verbatim: bump the token, set the fallback

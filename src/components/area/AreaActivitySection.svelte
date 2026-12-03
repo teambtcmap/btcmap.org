@@ -1,9 +1,12 @@
 <script lang="ts">
+import { getAreaName } from "#lib/area/areaName.js";
 import { getAreaSectionContext } from "#lib/area/sectionContext.js";
 import type { AreaPageProps } from "#lib/types.js";
 import AreaActivity from "$components/area/AreaActivity.svelte";
 
 let { data }: { data: AreaPageProps } = $props();
+
+const areaName = getAreaName(() => data);
 
 const {
 	taggers,
@@ -26,7 +29,7 @@ $effect(() => {
 <!-- Area data is SSR-delivered now, so it is initialized by definition; the prop survives until AreaFeed drops its gate. -->
 <AreaActivity
 	alias={data.id}
-	name={data.name}
+	name={areaName()}
 	dataInitialized={true}
 	taggersLoaded={$taggersLoaded}
 	taggers={$taggers}
