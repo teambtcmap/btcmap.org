@@ -23,6 +23,15 @@ describe("getCountryName", () => {
 			expect(result).toBe("Южна Африка");
 		});
 
+		it.each([
+			["de", "Südafrika"],
+			["ru", "ЮАР"],
+			["es", "Sudáfrica"],
+			["it", "Sudafrica"],
+		])("returns the translated name for %s", async (locale, name) => {
+			expect(await getCountryName("ZA", locale, "South Africa")).toBe(name);
+		});
+
 		it("falls back to en for unknown locale", async () => {
 			expect(await getCountryName("ZA", "invalid-locale", "South Africa")).toBe(
 				"South Africa",
