@@ -1,6 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-import { locale, saveLanguage } from './helpers';
+import { expectNotRemounted, locale, saveLanguage } from './helpers';
+
+declare global {
+	interface Window {
+		countryNamesSeen?: string[];
+		sameDocument?: boolean;
+	}
+}
 
 test.describe('Country Area Pages', () => {
 	test('loads country page and redirects to merchants', async ({ page }) => {
@@ -51,22 +58,73 @@ test.describe('Country Area Pages', () => {
 // The page shows one name for the country: the one the breadcrumb has, in the
 // app language. The name from OSM is English.
 test.describe('Country name in the app language', () => {
-	test('the heading and the map title, also after a switch', async ({ page }) => {
+	const switchLanguage = async (page: Page, from: string, to: RegExp) => {
+		await page.getByRole('button', { name: locale(from).footer.language }).click();
+		await page.getByRole('dialog').getByRole('button', { name: to }).click();
+	};
+
+	test('a language switch keeps the name until the new one is in', async ({ page }) => {
+		test.setTimeout(90000);
+		await saveLanguage(page, 'de');
+		await page.goto('/country/za/merchants');
+
+		const heading = page.getByRole('heading', { level: 1 });
+		const mapTitle = page.locator('#map-section h3');
+		await expect(heading).toHaveText('Südafrika', { timeout: 30000 });
+
+		// To French and back: German is loaded by then, so the switch back
+		// does not show the loading screen, which would remount the page
+		await switchLanguage(page, 'de', /^Français/);
+		await expect(heading).toHaveText('Afrique du Sud');
+
+		// Every text the heading and the map title show during the switch
+		await page.evaluate(() => {
+			const seen: string[] = [];
+			window.countryNamesSeen = seen;
+			for (const element of document.querySelectorAll('#profile h1, #map-section h3')) {
+				new MutationObserver(() => seen.push(element.textContent?.trim() ?? '')).observe(element, {
+					childList: true,
+					characterData: true,
+					subtree: true
+				});
+			}
+		});
+		await heading.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
+		await switchLanguage(page, 'fr', /^Deutsch/);
+
+		await expect(heading).toHaveText('Südafrika');
+		await expect(mapTitle).toContainText('Südafrika');
+		await expect(page.getByRole('link', { name: 'Südafrika', exact: true })).toBeVisible();
+		await expectNotRemounted(heading);
+		const seen = (await page.evaluate(() => window.countryNamesSeen)) ?? [];
+		expect(seen.filter((text) => text.includes('South Africa'))).toEqual([]);
+	});
+
+	test('a move to another country without a reload shows its name', async ({ page }) => {
 		test.setTimeout(90000);
 		await saveLanguage(page, 'fr');
 		await page.goto('/country/za/merchants');
 
 		const heading = page.getByRole('heading', { level: 1 });
-		const mapTitle = page.locator('#map-section h3');
 		await expect(heading).toHaveText('Afrique du Sud', { timeout: 30000 });
-		await expect(mapTitle).toContainText('Afrique du Sud');
 
-		await page.getByRole('button', { name: locale('fr').footer.language }).click();
-		await page.getByRole('dialog').getByRole('button', { name: /^Deutsch/ }).click();
+		// A link the router handles, like any link to another country
+		await page.evaluate(() => {
+			window.sameDocument = true;
+			const link = document.createElement('a');
+			link.href = '/country/de/merchants';
+			link.id = 'test-country-link';
+			link.textContent = 'next country';
+			document.querySelector('main')?.append(link);
+		});
+		await page.locator('#test-country-link').click();
 
-		await expect(heading).toHaveText('Südafrika');
-		await expect(mapTitle).toContainText('Südafrika');
-		await expect(page.getByRole('link', { name: 'Südafrika', exact: true })).toBeVisible();
+		// The router changes the URL once the new page's data is in
+		await expect(page).toHaveURL(/\/country\/de\/merchants$/, { timeout: 30000 });
+		await expect(heading).toHaveText('Allemagne', { timeout: 30000 });
+		await expect(page.locator('#map-section h3')).toContainText('Allemagne');
+		await expect(page.getByRole('link', { name: 'Allemagne', exact: true })).toBeVisible();
+		expect(await page.evaluate(() => window.sameDocument)).toBe(true);
 	});
 
 	for (const [section, titles] of [
