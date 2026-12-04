@@ -1,7 +1,7 @@
 <script lang="ts">
 import { _ } from "svelte-i18n";
 
-import { getAreaName } from "#lib/area/areaName.js";
+import { getAreaSectionContext } from "#lib/area/sectionContext.js";
 import type { AreaPageProps } from "#lib/types.js";
 import AreaTickets from "$components/area/AreaTickets.svelte";
 import VerifyCommunityForm from "$components/area/VerifyCommunityForm.svelte";
@@ -12,17 +12,17 @@ let {
 	showVerifyForm = false,
 }: { data: AreaPageProps; showVerifyForm?: boolean } = $props();
 
-const areaName = getAreaName(() => data);
+const { name } = getAreaSectionContext();
 </script>
 
 <IssuesTable
-	title={$_('area.taggingIssues', { values: { name: areaName() || $_('area.defaultName') } })}
+	title={$_('area.taggingIssues', { values: { name: $name || $_('area.defaultName') } })}
 	issues={data.issues ?? []}
 	loading={false}
 />
 <AreaTickets
 	tickets={data.tickets}
-	title={$_('area.openTickets', { values: { name: areaName() || $_('area.defaultName') } })}
+	title={$_('area.openTickets', { values: { name: $name || $_('area.defaultName') } })}
 />
 {#if showVerifyForm}
 	<div

@@ -1,5 +1,4 @@
 <script lang="ts">
-import { setAreaName } from "#lib/area/areaName.js";
 import { getCountryName } from "#lib/countryNames.js";
 import { _, locale } from "#lib/i18n/index.js";
 import type { AreaPageProps } from "#lib/types.js";
@@ -20,8 +19,6 @@ let _nameGen = 0;
 let countryDisplayName = $state((page.data as AreaPageProps).name ?? "");
 // The country the name belongs to (not state: only the effect reads it)
 let nameFor: string | undefined;
-// The header and the sections show this name too
-setAreaName(() => countryDisplayName);
 
 // $derived can't express an async lookup, so the old reactive block's
 // generation guard is ported verbatim: bump the token, then only apply the
@@ -81,6 +78,7 @@ const canonicalUrl = $derived(
 </svelte:head>
 
 <Breadcrumbs {routes} />
-<AreaLayout type="country">
+<!-- The header and the section titles show the same name -->
+<AreaLayout type="country" name={countryDisplayName}>
 	{@render children()}
 </AreaLayout>

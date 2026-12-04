@@ -1,7 +1,6 @@
 <script lang="ts">
 import { _, locale } from "svelte-i18n";
 
-import { getAreaName } from "#lib/area/areaName.js";
 import type { AreaPageProps } from "#lib/types.js";
 import { TipType } from "#lib/types.js";
 import { areaIconSrc, formatVerifiedHuman } from "#lib/utils.js";
@@ -16,17 +15,16 @@ import Tip from "$components/Tip.svelte";
 type Props = {
 	type: "country" | "community";
 	data: AreaPageProps;
+	// From AreaLayout: in the app language on a country page
+	name: string;
 };
 
-let { type, data }: Props = $props();
+let { type, data, name }: Props = $props();
 
-const areaName = getAreaName(() => data);
-
-// Everything below DERIVES from the SSR bundle — no imperative init, no
-// reset lifecycle: an area navigation swaps `data` and every value follows.
+// Everything below derives from the props — no imperative init, no reset
+// lifecycle: an area navigation swaps `data` and every value follows.
 const area = $derived(data.tags);
 const alias = $derived(data.id);
-const name = $derived(areaName());
 const avatar = $derived(
 	type === "community"
 		? areaIconSrc(data.id, area["icon:square"])

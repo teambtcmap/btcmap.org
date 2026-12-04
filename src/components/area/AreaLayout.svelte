@@ -5,6 +5,9 @@ import { goto } from "$app/navigation";
 import { page } from "$app/state";
 
 export let type: "country" | "community";
+// The country layout passes the name in the app language; without it the
+// page shows the OSM name
+export let name: string | undefined = undefined;
 
 import type { GeoJSON } from "geojson";
 import { onDestroy, setContext } from "svelte";
@@ -169,6 +172,11 @@ $: if (area?.geo_json && $placesPublished && sweptAreaId !== data.id) {
 // the page.data bridge on every X→Y navigation. A $:, not a derived(): a
 // derived would capture data.id in its closure and go stale across area
 // navigations.
+// For the header and the section titles, re-published on every language
+// switch and X→Y navigation like the reports below
+const areaName = writable("");
+$: areaName.set(name ?? data?.name ?? "");
+
 const areaReports = writable<AreaReport[]>([]);
 $: areaReports.set(data?.reports ?? []);
 const reportsError = writable(false);
@@ -187,6 +195,7 @@ const taggers = writable<Tagger[]>([]);
 $: futureEventCount = countFutureEvents(data?.events ?? [], Date.now());
 
 setContext(AREA_SECTION_CONTEXT, {
+	name: areaName,
 	filteredPlaces,
 	sweepDone,
 	areaReports,
@@ -200,7 +209,7 @@ setContext(AREA_SECTION_CONTEXT, {
 </script>
 
 <main class="my-10 space-y-16 text-center md:my-20">
-<AreaHeader {type} {data} />
+<AreaHeader {type} {data} name={$areaName} />
 
 	<div
 		on:scroll={() => (scrolled = true)}

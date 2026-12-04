@@ -10,6 +10,9 @@ import type { AreaReport } from "$types/btcmap-api/AreaReport";
 export const AREA_SECTION_CONTEXT = Symbol("area-section");
 
 export type AreaSectionContext = {
+	// The name the page shows: in the app language on a country page (the
+	// country layout passes it to AreaLayout), the OSM name on a community page.
+	name: Readable<string>;
 	// Containment-sweep result for the current area (merchants section).
 	filteredPlaces: Readable<Place[]>;
 	// True once the current area's sweep has published — the highlights'
