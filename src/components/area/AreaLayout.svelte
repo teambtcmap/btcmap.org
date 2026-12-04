@@ -168,15 +168,15 @@ $: if (area?.geo_json && $placesPublished && sweptAreaId !== data.id) {
 	runContainmentSweep($places, area.geo_json);
 }
 
-// The loader fetches this area's reports (newest-first), re-published here via
-// the page.data bridge on every X→Y navigation. A $:, not a derived(): a
-// derived would capture data.id in its closure and go stale across area
-// navigations.
 // For the header and the section titles, re-published on every language
 // switch and X→Y navigation like the reports below
 const areaName = writable("");
 $: areaName.set(name ?? data?.name ?? "");
 
+// The loader fetches this area's reports (newest-first), re-published here via
+// the page.data bridge on every X→Y navigation. A $:, not a derived(): a
+// derived would capture data.id in its closure and go stale across area
+// navigations.
 const areaReports = writable<AreaReport[]>([]);
 $: areaReports.set(data?.reports ?? []);
 const reportsError = writable(false);
