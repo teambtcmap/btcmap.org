@@ -12,9 +12,10 @@ import {
 import { API_BASE } from "#lib/api-base.js";
 import { authedClient } from "#lib/authedApi.js";
 import api from "#lib/axios.js";
+import { createSavedAreaNames } from "#lib/countryNames.svelte.js";
 import { _, locale } from "#lib/i18n/index.js";
 import type { SavedArea } from "#lib/savedItems.js";
-import { fetchSavedLists, savedAreaNames } from "#lib/savedItems.js";
+import { fetchSavedLists } from "#lib/savedItems.js";
 import { session } from "#lib/session.js";
 import ActivityCard from "$components/activity/ActivityCard.svelte";
 import ActivityTypeFilter from "$components/activity/ActivityTypeFilter.svelte";
@@ -39,21 +40,11 @@ let savedPlaceIds = $state<number[]>([]);
 let savedAreaIds = $state<number[]>([]);
 let placeNames = $state<Map<number, string>>(new Map());
 let savedAreas = $state.raw<SavedArea[]>([]);
-let areaNames = $state<Map<number, string>>(new Map());
-
-// A country in the app language. On a language switch the old names stay
-// until the new ones are in.
-$effect(() => {
-	const list = savedAreas;
-	const lang = $locale ?? "en";
-	let current = true;
-	savedAreaNames(list, lang).then((names) => {
-		if (current) areaNames = names;
-	});
-	return () => {
-		current = false;
-	};
-});
+// A country in the app language
+const areaNames = createSavedAreaNames(
+	() => savedAreas,
+	() => $locale ?? "en",
+);
 let hasSavedItems = $state(false);
 // filterValue is the select's string value ("all" | "place:<id>" |
 // "area:<id>"); `filter` is the parsed typed view used by buildFeedUrl.
@@ -114,7 +105,7 @@ const filterOptions = $derived.by((): FormSelectOption[] => {
 		opts.push({
 			value: `area:${id}`,
 			label:
-				areaNames.get(id) ||
+				areaNames.current.get(id) ||
 				$_("userActivity.areaFallback", { values: { id } }),
 			group: areasLabel,
 		});

@@ -1,6 +1,7 @@
 import countries, { type LocaleData } from "i18n-iso-countries";
 
 import type { SupportedLocale } from "#lib/i18n/index.js";
+import type { SavedArea } from "#lib/savedItems.js";
 
 const loadedLocales = new Set<string>();
 
@@ -61,4 +62,27 @@ export async function getCountryName(
 	} catch {
 		return fallback;
 	}
+}
+
+// The names the saved areas are shown with, by id: a country in the app
+// language, as on its own page; any other area as the API names it. Not in
+// savedItems.ts: the save buttons and the login forms load that module and
+// should not load the country names with it.
+export async function savedAreaNames(
+	areas: SavedArea[],
+	locale: string,
+): Promise<Map<SavedArea["id"], string>> {
+	return new Map(
+		await Promise.all(
+			areas.map(
+				async (area) =>
+					[
+						area.id,
+						area.type === "country"
+							? await getCountryName(area.url_alias, locale, area.name)
+							: area.name,
+					] as const,
+			),
+		),
+	);
 }
