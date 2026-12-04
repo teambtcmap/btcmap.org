@@ -9,11 +9,12 @@ import { browser } from "$app/env";
 
 let { data }: { data: AreaPageProps } = $props();
 
-const { filteredPlaces, sweepDone, areaReports } = getAreaSectionContext();
+const { name, filteredPlaces, sweepDone, areaReports } =
+	getAreaSectionContext();
 </script>
 
 <AreaMap
-	name={data.name}
+	name={$name}
 	geoJSON={data.tags?.geo_json}
 	filteredPlaces={$filteredPlaces}
 	cameraBbox={data.cameraBbox}

@@ -20,7 +20,7 @@ export const SUPPORTED_LOCALES = [
 	"it",
 ] as const;
 
-type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export function isSupportedLocale(lang: string): lang is SupportedLocale {
 	return (SUPPORTED_LOCALES as readonly string[]).includes(lang);

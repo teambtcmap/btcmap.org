@@ -6,6 +6,7 @@ import AreaActivity from "$components/area/AreaActivity.svelte";
 let { data }: { data: AreaPageProps } = $props();
 
 const {
+	name,
 	taggers,
 	taggersLoaded,
 	taggersInFlight,
@@ -26,7 +27,7 @@ $effect(() => {
 <!-- Area data is SSR-delivered now, so it is initialized by definition; the prop survives until AreaFeed drops its gate. -->
 <AreaActivity
 	alias={data.id}
-	name={data.name}
+	name={$name}
 	dataInitialized={true}
 	taggersLoaded={$taggersLoaded}
 	taggers={$taggers}

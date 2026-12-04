@@ -17,15 +17,22 @@ const data = $derived(page.data as AreaPageProps);
 
 let _nameGen = 0;
 let countryDisplayName = $state((page.data as AreaPageProps).name ?? "");
+// The country the name belongs to (not state: only the effect reads it)
+let nameFor: string | undefined;
 
 // $derived can't express an async lookup, so the old reactive block's
-// generation guard is ported verbatim: bump the token, set the fallback
-// synchronously, then only apply the resolved name if no newer run has
-// started (stale promises from a fast X→Y area switch never clobber it).
+// generation guard is ported verbatim: bump the token, then only apply the
+// resolved name if no newer run has started (stale promises from a fast X→Y
+// area switch never clobber it). A new country starts from its OSM name; a
+// language switch keeps the current name until the new one is in, so it
+// does not flash back to English.
 $effect(() => {
 	const gen = ++_nameGen;
 	const fallback = data.name ?? "";
-	countryDisplayName = fallback;
+	if (data.id !== nameFor) {
+		nameFor = data.id;
+		countryDisplayName = fallback;
+	}
 	getCountryName(data.id ?? "", $locale ?? "en", fallback)
 		.then((n) => {
 			if (gen === _nameGen) countryDisplayName = n;
@@ -71,6 +78,7 @@ const canonicalUrl = $derived(
 </svelte:head>
 
 <Breadcrumbs {routes} />
-<AreaLayout type="country">
+<!-- The header and the section titles show the same name -->
+<AreaLayout type="country" name={countryDisplayName}>
 	{@render children()}
 </AreaLayout>

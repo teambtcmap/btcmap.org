@@ -7,7 +7,7 @@ import AreaStats from "$components/area/AreaStats.svelte";
 
 let { data }: { data: AreaPageProps } = $props();
 
-const { areaReports, reportsError } = getAreaSectionContext();
+const { name, areaReports, reportsError } = getAreaSectionContext();
 </script>
 
 {#if $reportsError}
@@ -15,7 +15,7 @@ const { areaReports, reportsError } = getAreaSectionContext();
 		<p>{$_('area.errorLoadingData')}</p>
 	</div>
 {:else if $areaReports.length > 0}
-	<AreaStats name={data.name} areaReports={$areaReports} areaTags={data.tags} />
+	<AreaStats name={$name} areaReports={$areaReports} areaTags={data.tags} />
 {:else}
 	<div class="text-center text-primary dark:text-white">
 		<p class="text-xl">{$_('area.dataWithin24Hours')}</p>

@@ -12,30 +12,37 @@ import Socials from "$components/Socials.svelte";
 import SponsorBadge from "$components/SponsorBadge.svelte";
 import Tip from "$components/Tip.svelte";
 
-export let type: "country" | "community";
-export let data: AreaPageProps;
+type Props = {
+	type: "country" | "community";
+	data: AreaPageProps;
+	// From AreaLayout: in the app language on a country page
+	name: string;
+};
 
-// Everything below DERIVES from the SSR bundle — no imperative init, no
-// reset lifecycle: an area navigation swaps `data` and every value follows.
-$: area = data.tags;
-$: alias = data.id;
-let name: string;
-$: name = data.name;
-$: avatar =
+let { type, data, name }: Props = $props();
+
+// Everything below derives from the props — no imperative init, no reset
+// lifecycle: an area navigation swaps `data` and every value follows.
+const area = $derived(data.tags);
+const alias = $derived(data.id);
+const avatar = $derived(
 	type === "community"
 		? areaIconSrc(data.id, area["icon:square"])
-		: `https://static.btcmap.org/images/countries/${data.id}.svg`;
-$: description = area.description;
-$: org = area.organization;
-$: sponsor = area.sponsor;
-$: hasContact = Object.keys(data.contacts).length > 0;
-$: verifiedDate = data.verifiedDate || area["verified:date"];
-$: isVerifiedDateStale = !isRecentlyVerified(verifiedDate);
-$: lightning = area["tips:lightning_address"]
-	? { destination: area["tips:lightning_address"], type: TipType.Address }
-	: area["tips:url"]
-		? { destination: area["tips:url"], type: TipType.Url }
-		: undefined;
+		: `https://static.btcmap.org/images/countries/${data.id}.svg`,
+);
+const description = $derived(area.description);
+const org = $derived(area.organization);
+const sponsor = $derived(area.sponsor);
+const hasContact = $derived(Object.keys(data.contacts).length > 0);
+const verifiedDate = $derived(data.verifiedDate || area["verified:date"]);
+const isVerifiedDateStale = $derived(!isRecentlyVerified(verifiedDate));
+const lightning = $derived(
+	area["tips:lightning_address"]
+		? { destination: area["tips:lightning_address"], type: TipType.Address }
+		: area["tips:url"]
+			? { destination: area["tips:url"], type: TipType.Url }
+			: undefined,
+);
 </script>
 
 <section id="profile" class="space-y-8">
@@ -44,8 +51,11 @@ $: lightning = area["tips:lightning_address"]
 			src={avatar}
 			alt={$_('aria.avatarAlt')}
 			class="mx-auto h-32 w-32 rounded-full object-cover"
-			on:error={function () {
-				this.src = '/images/bitcoin.svg';
+			onerror={(event) => {
+				const target = event.target;
+				if (target instanceof HTMLImageElement) {
+					target.src = '/images/bitcoin.svg';
+				}
 			}}
 		/>
 		<h1 class="text-4xl !leading-tight font-semibold text-primary dark:text-white">
