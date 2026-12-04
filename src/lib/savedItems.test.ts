@@ -9,6 +9,7 @@ import {
 	fetchSavedLists,
 	hydrateSavedFromServer,
 	removeSavedItem,
+	savedAreaNames,
 	setSavedList,
 } from "./savedItems";
 import { session } from "./session";
@@ -141,5 +142,56 @@ describe("fetchSavedLists", () => {
 			value: [{ id: 1, name: "Cafe" }],
 		});
 		expect(areas.status).toBe("rejected");
+	});
+});
+
+describe("savedAreaNames", () => {
+	const germany = { id: 1, name: "Germany", type: "country", url_alias: "de" };
+	const community = {
+		id: 2,
+		name: "Bitcoin Bulgaria",
+		type: "community",
+		url_alias: "bitcoin-bulgaria",
+	};
+
+	it.each([
+		["de", "Deutschland"],
+		["fr", "Allemagne"],
+		["ru", "Германия"],
+	])("names a country in %s as its own page does", async (locale, name) => {
+		expect((await savedAreaNames([germany], locale)).get(1)).toBe(name);
+	});
+
+	it("keeps the OSM name of a country in English", async () => {
+		expect((await savedAreaNames([germany], "en")).get(1)).toBe("Germany");
+	});
+
+	it("keeps the name of a community", async () => {
+		expect((await savedAreaNames([community], "de")).get(2)).toBe(
+			"Bitcoin Bulgaria",
+		);
+	});
+
+	it("keeps the name of a community whose alias is a country code", async () => {
+		const short = {
+			...community,
+			id: 4,
+			name: "Bitcoin Berlin",
+			url_alias: "de",
+		};
+		expect((await savedAreaNames([short], "fr")).get(4)).toBe("Bitcoin Berlin");
+	});
+
+	it("keeps the OSM name of a country code the library does not know", async () => {
+		const unknown = { ...germany, id: 3, name: "Somewhere", url_alias: "xx" };
+		expect((await savedAreaNames([unknown], "de")).get(3)).toBe("Somewhere");
+	});
+
+	it("names every area of the list", async () => {
+		const names = await savedAreaNames([germany, community], "de");
+		expect([...names]).toEqual([
+			[1, "Deutschland"],
+			[2, "Bitcoin Bulgaria"],
+		]);
 	});
 });

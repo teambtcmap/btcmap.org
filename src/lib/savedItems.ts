@@ -1,6 +1,7 @@
 import { API_BASE } from "#lib/api-base.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import { authedClient } from "#lib/authedApi.js";
+import { getCountryName } from "#lib/countryNames.js";
 import type { Session } from "#lib/session.js";
 import { session } from "#lib/session.js";
 import type { SavedPlace } from "#lib/types.js";
@@ -118,6 +119,28 @@ export const fetchSavedLists = (client: AuthedClient = authedClient()) =>
 		fetchSavedList<SavedPlace>("place", client),
 		fetchSavedList<SavedArea>("area", client),
 	]);
+
+// The names the saved areas are shown with, by id: a country in the app
+// language, as on its own page; any other area as the API names it. An empty
+// name stays empty, so each page keeps its own fallback.
+export async function savedAreaNames(
+	areas: SavedArea[],
+	locale: string,
+): Promise<Map<number, string>> {
+	return new Map(
+		await Promise.all(
+			areas.map(
+				async (area) =>
+					[
+						area.id,
+						area.type === "country"
+							? await getCountryName(area.url_alias, locale, area.name)
+							: area.name,
+					] as const,
+			),
+		),
+	);
+}
 
 // Fetches the server-side saved-places and saved-areas lists and populates
 // the session store. Uses allSettled so one failing endpoint doesn't block

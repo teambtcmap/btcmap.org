@@ -12,8 +12,9 @@ import {
 import { API_BASE } from "#lib/api-base.js";
 import { authedClient } from "#lib/authedApi.js";
 import api from "#lib/axios.js";
-import { _ } from "#lib/i18n/index.js";
-import { fetchSavedLists } from "#lib/savedItems.js";
+import { _, locale } from "#lib/i18n/index.js";
+import type { SavedArea } from "#lib/savedItems.js";
+import { fetchSavedLists, savedAreaNames } from "#lib/savedItems.js";
 import { session } from "#lib/session.js";
 import ActivityCard from "$components/activity/ActivityCard.svelte";
 import ActivityTypeFilter from "$components/activity/ActivityTypeFilter.svelte";
@@ -37,7 +38,22 @@ const PAGE_SIZE = 20;
 let savedPlaceIds = $state<number[]>([]);
 let savedAreaIds = $state<number[]>([]);
 let placeNames = $state<Map<number, string>>(new Map());
+let savedAreas = $state.raw<SavedArea[]>([]);
 let areaNames = $state<Map<number, string>>(new Map());
+
+// A country in the app language. On a language switch the old names stay
+// until the new ones are in.
+$effect(() => {
+	const list = savedAreas;
+	const lang = $locale ?? "en";
+	let current = true;
+	savedAreaNames(list, lang).then((names) => {
+		if (current) areaNames = names;
+	});
+	return () => {
+		current = false;
+	};
+});
 let hasSavedItems = $state(false);
 // filterValue is the select's string value ("all" | "place:<id>" |
 // "area:<id>"); `filter` is the parsed typed view used by buildFeedUrl.
@@ -209,7 +225,7 @@ onMount(async () => {
 		placeNames = new Map(placesRes.value.map((p) => [p.id, p.name]));
 	}
 	if (areasRes.status === "fulfilled") {
-		areaNames = new Map(areasRes.value.map((a) => [a.id, a.name]));
+		savedAreas = areasRes.value;
 	}
 });
 </script>

@@ -3,11 +3,12 @@ import { onDestroy, onMount } from "svelte";
 
 import { errorStatus } from "#lib/apiError.js";
 import { authedClient } from "#lib/authedApi.js";
-import { _ } from "#lib/i18n/index.js";
+import { _, locale } from "#lib/i18n/index.js";
 import type { SavedArea } from "#lib/savedItems.js";
 import {
 	fetchSavedLists,
 	removeSavedItem,
+	savedAreaNames,
 	setSavedList,
 } from "#lib/savedItems.js";
 import { session } from "#lib/session.js";
@@ -28,6 +29,21 @@ let placesError = $state(false);
 let areasError = $state(false);
 let removingPlaces = $state.raw(new Set<number>());
 let removingAreas = $state.raw(new Set<number>());
+
+// The names of the saved areas, a country in the app language. On a
+// language switch the old names stay until the new ones are in.
+let areaNames = $state.raw(new Map<number, string>());
+$effect(() => {
+	const list = areas;
+	const lang = $locale ?? "en";
+	let current = true;
+	savedAreaNames(list, lang).then((names) => {
+		if (current) areaNames = names;
+	});
+	return () => {
+		current = false;
+	};
+});
 
 // Gate the heavy MultiPlaceMap on desktop viewports so mobile users
 // don't download Leaflet + MapLibre + plugins for a view they can't see.
@@ -210,7 +226,8 @@ onDestroy(() => {
 				</h2>
 				<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each areas as area (area.id)}
-						{@const areaLabel = area.name || area.url_alias}
+						{@const areaLabel =
+							areaNames.get(area.id) || area.name || area.url_alias}
 						<div
 							class="flex items-center gap-2 rounded-xl border border-gray-300 pr-2 transition-colors hover:border-link dark:border-white/20 dark:hover:border-link {removingAreas.has(
 								area.id,
