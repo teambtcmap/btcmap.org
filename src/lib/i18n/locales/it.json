@@ -589,8 +589,6 @@
 		"captchaPlaceholder": "Inserisci il testo del captcha.",
 		"captchaRequired": "Inserisci i caratteri dell'immagine.",
 		"cancel": "Annulla",
-		"showPassword": "Mostra",
-		"hidePassword": "Nascondi",
 		"showPasswordAria": "Mostra password",
 		"hidePasswordAria": "Nascondi password"
 	},

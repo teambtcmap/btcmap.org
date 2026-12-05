@@ -474,8 +474,6 @@
 		"captchaPlaceholder": "Пожалуйста, введите текст с капчи.",
 		"captchaRequired": "Введите символы с картинки.",
 		"cancel": "Отмена",
-		"showPassword": "Показать",
-		"hidePassword": "Скрыть",
 		"showPasswordAria": "Показать пароль",
 		"hidePasswordAria": "Скрыть пароль"
 	},

@@ -589,8 +589,6 @@
 		"captchaPlaceholder": "Typ de tekst van de captcha over.",
 		"captchaRequired": "Typ de tekens over die in de afbeelding staan.",
 		"cancel": "Annuleren",
-		"showPassword": "Tonen",
-		"hidePassword": "Verbergen",
 		"showPasswordAria": "Wachtwoord tonen",
 		"hidePasswordAria": "Wachtwoord verbergen"
 	},

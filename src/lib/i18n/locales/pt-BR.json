@@ -476,8 +476,6 @@
 		"captchaPlaceholder": "Por favor insira o texto do captcha.",
 		"captchaRequired": "Digite os caracteres da imagem.",
 		"cancel": "Cancelar",
-		"showPassword": "Mostrar",
-		"hidePassword": "Ocultar",
 		"showPasswordAria": "Mostrar senha",
 		"hidePasswordAria": "Ocultar senha"
 	},

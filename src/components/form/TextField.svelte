@@ -5,6 +5,7 @@ import type { HTMLInputAttributes } from "svelte/elements";
 import { fieldBorderClasses } from "#lib/fieldStyles.js";
 import { _ } from "#lib/i18n/index.js";
 import FieldError from "$components/form/FieldError.svelte";
+import Icon from "$components/Icon.svelte";
 
 // The app's one single-line text field (#1326) — one visual family, the
 // public forms' field. The short-lived compact/auth style (an ad-hoc
@@ -38,8 +39,8 @@ type Props = {
 	"aria-invalid"?: HTMLInputAttributes["aria-invalid"];
 	hint?: Snippet;
 	children?: Snippet;
-	// Password fields only: a Show/Hide button that switches the input to
-	// plain text and back, so a typo can be caught where there's no reset
+	// Password fields only: an eye button that switches the input to plain
+	// text and back, so a typo can be caught where there's no reset
 	// to undo it (signup, #1720). onRevealToggle hears each switch.
 	revealable?: boolean;
 	onRevealToggle?: (revealed: boolean) => void;
@@ -64,9 +65,6 @@ let {
 }: Props = $props();
 
 let revealed = $state(false);
-// The button's rendered width: the input keeps that much room on its right,
-// so the end of the password never runs under a long label ("Verbergen")
-let toggleWidth = $state(0);
 // bind:value needs a static type attribute, so the switch goes through the
 // element: the same input, keeping its value and caret.
 $effect(() => {
@@ -108,8 +106,10 @@ const showInvalid = $derived(invalid === true || invalid === "true");
 const inputClasses = $derived(
 	`w-full rounded-2xl border-2 ${fieldBorderClasses(showInvalid)} p-3 text-primary transition-all disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:bg-white/[0.15] dark:text-white dark:disabled:bg-gray-700 dark:disabled:text-gray-400 ${inputClass}`,
 );
-// Room for the Show/Hide button until its width is measured
-const revealableInputClasses = $derived(`${inputClasses} pr-20`);
+// Room for the eye button, and no second eye from Edge's built-in reveal
+const revealableInputClasses = $derived(
+	`${inputClasses} pr-12 [&::-ms-reveal]:hidden`,
+);
 </script>
 
 <div>
@@ -137,22 +137,21 @@ const revealableInputClasses = $derived(`${inputClasses} pr-20`);
 				aria-invalid={invalid}
 				aria-describedby={describedBy}
 				class={revealableInputClasses}
-				style:padding-right={toggleWidth ? `${toggleWidth}px` : undefined}
 				{...rest}
 			/>
 			<!-- mousedown's default would move the focus off the input (and on
-			     a phone close the keyboard); the click still toggles -->
+			     a phone close the keyboard); the click still toggles. The icon
+			     shows what a press does: the open eye reveals, the struck one hides -->
 			<button
 				type="button"
-				bind:clientWidth={toggleWidth}
 				onmousedown={(event) => event.preventDefault()}
 				onclick={toggleReveal}
 				disabled={Boolean(rest.disabled)}
 				aria-controls={id}
 				aria-label={revealed ? $_('forms.hidePasswordAria') : $_('forms.showPasswordAria')}
-				class="absolute inset-y-0 right-0 rounded-r-2xl px-4 text-sm font-semibold text-link transition-colors hover:text-hover disabled:cursor-not-allowed disabled:opacity-50 dark:text-white/70 dark:hover:text-white"
+				class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-2xl text-link transition-colors hover:text-hover disabled:cursor-not-allowed disabled:opacity-50 dark:text-white/70 dark:hover:text-white"
 			>
-				{revealed ? $_('forms.hidePassword') : $_('forms.showPassword')}
+				<Icon type="material" icon={revealed ? 'visibility_off' : 'visibility'} w="22" h="22" />
 			</button>
 		</div>
 	{:else if type === 'password'}
