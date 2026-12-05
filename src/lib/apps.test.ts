@@ -76,6 +76,7 @@ describe("BTC Map for Android", () => {
 	it("offers the APK first, which installs without another store, and the beta last", () => {
 		const stores = android?.stores.map((s) => s.store);
 
+		expect(android).toBeDefined();
 		expect(stores?.[0]).toBe("apk");
 		expect(stores?.at(-1)).toBe("apk-beta");
 	});
