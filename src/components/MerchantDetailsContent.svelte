@@ -17,6 +17,7 @@ import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import type { Place } from "#lib/types.js";
 import { formatVerifiedHuman, sanitizeUrl, shareMerchant } from "#lib/utils.js";
+import { markVerifyAskShown, shouldAskVerify } from "#lib/verifyAsk.js";
 import type { VerifyAnswer } from "#lib/verifyLocation.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
 import BoostCard from "$components/BoostCard.svelte";
@@ -41,6 +42,9 @@ type Props = {
 	boostLoading: boolean;
 	onBoostClick: () => void;
 	isLoading?: boolean;
+	// The details request failed and `merchant` is still the bulk-feed row,
+	// which lacks verified_at (the map drawers keep it on error)
+	detailsFailed?: boolean;
 	// Analytics source for the photo strip: this content renders in the /map
 	// drawer and in the area-page drawer
 	photoSource?: Extract<PlacePhotoSource, "map_drawer" | "area_drawer">;
@@ -62,6 +66,7 @@ let {
 	boostLoading,
 	onBoostClick,
 	isLoading = false,
+	detailsFailed = false,
 	photoSource = "map_drawer",
 	showIssues = false,
 	commentSource = "map_drawer",
@@ -69,18 +74,20 @@ let {
 }: Props = $props();
 
 // #1620: a place not verified in a year asks "still accepts bitcoin?" in
-// place of the small verify link. Not while loading, when verified_at may
-// not be in yet, and not on a deleted place.
-const askVerify = $derived(!isLoading && !isUpToDate && !merchant.deleted_at);
+// place of the small verify link
+const showVerifyAsk = $derived(
+	shouldAskVerify(merchant, { loading: isLoading, failed: detailsFailed }),
+);
 
-// Counted once per place opened, however often the drawer re-renders it
-let verifyAskShownFor: Place["id"] | undefined;
+// Counted once per place per visit, however often this content remounts
 $effect(() => {
-	if (!askVerify) return;
+	if (!showVerifyAsk) return;
 	const id = merchant.id;
-	if (verifyAskShownFor === id) return;
-	verifyAskShownFor = id;
-	untrack(() => trackEvent("verify_prompt_shown", { source: verifySource }));
+	untrack(() => {
+		if (markVerifyAskShown(id)) {
+			trackEvent("verify_prompt_shown", { source: verifySource });
+		}
+	});
 });
 
 // An answer is a click on the verify link too, so the #1619 funnel keeps
@@ -447,7 +454,7 @@ async function fetchComments(placeId: number) {
 					>
 				{/if}
 
-				{#if !isLoading && !askVerify}
+				{#if !isLoading && !showVerifyAsk}
 					<span class="text-body dark:text-white/50">·</span>
 					<a
 						href={verifyLocationHref(String(merchant.id))}
@@ -460,7 +467,7 @@ async function fetchComments(placeId: number) {
 				{/if}
 			</div>
 
-			{#if askVerify}
+			{#if showVerifyAsk}
 				<div class="mt-2 rounded-2xl border border-dashed border-gray-300 px-3.5 py-3 dark:border-white/20">
 					<p class="text-[15px] leading-5 font-semibold text-primary dark:text-white">{$_('verification.askTitle')}</p>
 					<p class="text-[13px] leading-[18px] text-body dark:text-white/70">{$_('verification.askQuestion')}</p>

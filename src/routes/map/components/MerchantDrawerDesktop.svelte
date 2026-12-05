@@ -162,6 +162,7 @@ export function openDrawer(id: number) {
 						{showIssues}
 						onBoostClick={handleBoost}
 						isLoading={fetchingMerchant}
+						detailsFailed={$merchantDrawer.error !== null}
 					/>
 				{/if}
 			</div>

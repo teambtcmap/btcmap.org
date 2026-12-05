@@ -312,7 +312,7 @@
 		"outdatedTooltip": "Verouderd, controleer opnieuw",
 		"helpImprove": "Help de gegevens voor iedereen te verbeteren",
 		"askTitle": "Hier onlangs geweest?",
-		"askQuestion": "Wordt bitcoin hier nog geaccepteerd?",
+		"askQuestion": "Wordt Bitcoin hier nog geaccepteerd?",
 		"askYes": "Ja",
 		"askNo": "Nee",
 		"surveyedBy": "Voltooid door leden van de BTC Map community"
@@ -720,7 +720,7 @@
 		"verifyPlaceholder": "Geef hier aanvullende informatie op",
 		"confirmationRequired": "Vink het vakje aan of beschrijf wat verouderd is.",
 		"methodRequired": "Vertel ons hoe je dit hebt gecontroleerd.",
-		"noLongerAccepts": "Accepteert geen bitcoin meer.",
+		"noLongerAccepts": "Accepteert geen Bitcoin meer.",
 		"successType": "Rapport",
 		"successMessage": "Bedankt dat je de tijd hebt genomen om dit rapport in te vullen. We gaan je gegevens bekijken en zo snel mogelijk bijwerken.",
 		"submitReport": "Rapport indienen"
