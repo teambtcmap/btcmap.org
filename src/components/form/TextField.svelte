@@ -40,8 +40,9 @@ type Props = {
 	children?: Snippet;
 	// Password fields only: a Show/Hide button that switches the input to
 	// plain text and back, so a typo can be caught where there's no reset
-	// to undo it (signup, #1720).
+	// to undo it (signup, #1720). onRevealToggle hears each switch.
 	revealable?: boolean;
+	onRevealToggle?: (revealed: boolean) => void;
 	[key: string]: unknown;
 };
 let {
@@ -58,17 +59,40 @@ let {
 	hint,
 	children,
 	revealable = false,
+	onRevealToggle,
 	...rest
 }: Props = $props();
 
 let revealed = $state(false);
+// The button's rendered width: the input keeps that much room on its right,
+// so the end of the password never runs under a long label ("Verbergen")
+let toggleWidth = $state(0);
 // bind:value needs a static type attribute, so the switch goes through the
-// element: the same input, keeping its value, focus and caret.
+// element: the same input, keeping its value and caret.
 $effect(() => {
-	if (element && type === "password" && revealable) {
-		element.type = revealed ? "text" : "password";
-	}
+	if (!element || type !== "password") return;
+	element.type = revealable && revealed ? "text" : "password";
 });
+// Masked again when the form is sent, so password managers and form history
+// see a password field, and when the page returns from the back/forward cache
+$effect(() => {
+	if (!element || !revealable) return;
+	const hide = () => {
+		revealed = false;
+	};
+	const form = element.form;
+	form?.addEventListener("submit", hide);
+	window.addEventListener("pageshow", hide);
+	return () => {
+		form?.removeEventListener("submit", hide);
+		window.removeEventListener("pageshow", hide);
+	};
+});
+
+const toggleReveal = () => {
+	revealed = !revealed;
+	onRevealToggle?.(revealed);
+};
 
 const errorId = $derived(`${id}-error`);
 // The error's message is read first, then any description the caller
@@ -84,10 +108,8 @@ const showInvalid = $derived(invalid === true || invalid === "true");
 const inputClasses = $derived(
 	`w-full rounded-2xl border-2 ${fieldBorderClasses(showInvalid)} p-3 text-primary transition-all disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:bg-white/[0.15] dark:text-white dark:disabled:bg-gray-700 dark:disabled:text-gray-400 ${inputClass}`,
 );
-// Room for the Show/Hide button over the input's right end
-const passwordClasses = $derived(
-	revealable ? `${inputClasses} pr-20` : inputClasses,
-);
+// Room for the Show/Hide button until its width is measured
+const revealableInputClasses = $derived(`${inputClasses} pr-20`);
 </script>
 
 <div>
@@ -105,7 +127,7 @@ const passwordClasses = $derived(
 	{/if}
 	<!-- bind:value needs a static type attribute — hence the explicit
 	     text/password branches; other types are read via the element ref. -->
-	{#if type === 'password'}
+	{#if type === 'password' && revealable}
 		<div class="relative">
 			<input
 				{id}
@@ -114,21 +136,36 @@ const passwordClasses = $derived(
 				bind:value
 				aria-invalid={invalid}
 				aria-describedby={describedBy}
-				class={passwordClasses}
+				class={revealableInputClasses}
+				style:padding-right={toggleWidth ? `${toggleWidth}px` : undefined}
 				{...rest}
 			/>
-			{#if revealable}
-				<button
-					type="button"
-					onclick={() => (revealed = !revealed)}
-					aria-controls={id}
-					aria-label={revealed ? $_('forms.hidePasswordAria') : $_('forms.showPasswordAria')}
-					class="absolute inset-y-0 right-0 rounded-r-2xl px-4 text-sm font-semibold text-link transition-colors hover:text-hover dark:text-white/70 dark:hover:text-white"
-				>
-					{revealed ? $_('forms.hidePassword') : $_('forms.showPassword')}
-				</button>
-			{/if}
+			<!-- mousedown's default would move the focus off the input (and on
+			     a phone close the keyboard); the click still toggles -->
+			<button
+				type="button"
+				bind:clientWidth={toggleWidth}
+				onmousedown={(event) => event.preventDefault()}
+				onclick={toggleReveal}
+				disabled={Boolean(rest.disabled)}
+				aria-controls={id}
+				aria-label={revealed ? $_('forms.hidePasswordAria') : $_('forms.showPasswordAria')}
+				class="absolute inset-y-0 right-0 rounded-r-2xl px-4 text-sm font-semibold text-link transition-colors hover:text-hover disabled:cursor-not-allowed disabled:opacity-50 dark:text-white/70 dark:hover:text-white"
+			>
+				{revealed ? $_('forms.hidePassword') : $_('forms.showPassword')}
+			</button>
 		</div>
+	{:else if type === 'password'}
+		<input
+			{id}
+			type="password"
+			bind:this={element}
+			bind:value
+			aria-invalid={invalid}
+			aria-describedby={describedBy}
+			class={inputClasses}
+			{...rest}
+		/>
 	{:else if type === 'text'}
 		<input
 			{id}

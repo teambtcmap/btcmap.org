@@ -197,6 +197,8 @@ type EventPayloads = {
 		status: FailureOrTaken;
 	};
 	signup_create_account_success: { source: SignupSource };
+	// The signup password's Show/Hide button (#1720)
+	signup_password_reveal_toggle: { revealed: boolean };
 	verified_filter_change: {
 		years: `${NonNullable<VerifiedFilterYears>}` | "any";
 	};
