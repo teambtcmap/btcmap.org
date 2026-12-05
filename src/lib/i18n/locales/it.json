@@ -311,6 +311,10 @@
 		"verifiedTooltip": "Verificato nell'ultimo anno",
 		"outdatedTooltip": "Obsoleto, si prega di ri-verificare",
 		"helpImprove": "Aiuta a migliorare i dati per tutti",
+		"askTitle": "Ci sei stato di recente?",
+		"askQuestion": "Accetta ancora bitcoin?",
+		"askYes": "Sì",
+		"askNo": "No",
 		"surveyedBy": "Completato dai membri della community di BTC Map"
 	},
 	"verificationFilter": {
@@ -716,6 +720,7 @@
 		"verifyPlaceholder": "Si prega di fornire ulteriori informazioni qui",
 		"confirmationRequired": "Spunta la casella o descrivi cosa non è aggiornato.",
 		"methodRequired": "Dicci come l'hai verificato.",
+		"noLongerAccepts": "Non accetta più bitcoin.",
 		"successType": "Invia",
 		"successMessage": "Grazie per aver dedicato del tempo a compilare questa segnalazione. Esamineremo le tue informazioni e le aggiorneremo il prima possibile.",
 		"submitReport": "Invia segnalazione"

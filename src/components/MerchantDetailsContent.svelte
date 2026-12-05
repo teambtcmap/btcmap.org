@@ -5,7 +5,7 @@ import { onDestroy, untrack } from "svelte";
 import type {
 	CommentSource,
 	PlacePhotoSource,
-	VerifyLocationSource,
+	VerifyPromptSource,
 } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
@@ -17,6 +17,7 @@ import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import type { Place } from "#lib/types.js";
 import { formatVerifiedHuman, sanitizeUrl, shareMerchant } from "#lib/utils.js";
+import type { VerifyAnswer } from "#lib/verifyLocation.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
@@ -50,8 +51,9 @@ type Props = {
 	// Analytics source for the comment funnel. Its own prop, not photoSource:
 	// the two funnels only share values by coincidence.
 	commentSource?: Extract<CommentSource, "map_drawer" | "area_drawer">;
-	// Analytics source for the verify-location funnel, same split
-	verifySource?: Extract<VerifyLocationSource, "map_drawer" | "area_drawer">;
+	// Analytics source for the verify-location funnel and the drawer's
+	// "still accepts bitcoin?" ask, same split
+	verifySource?: VerifyPromptSource;
 };
 let {
 	merchant,
@@ -65,6 +67,28 @@ let {
 	commentSource = "map_drawer",
 	verifySource = "map_drawer",
 }: Props = $props();
+
+// #1620: a place not verified in a year asks "still accepts bitcoin?" in
+// place of the small verify link. Not while loading, when verified_at may
+// not be in yet, and not on a deleted place.
+const askVerify = $derived(!isLoading && !isUpToDate && !merchant.deleted_at);
+
+// Counted once per place opened, however often the drawer re-renders it
+let verifyAskShownFor: Place["id"] | undefined;
+$effect(() => {
+	if (!askVerify) return;
+	const id = merchant.id;
+	if (verifyAskShownFor === id) return;
+	verifyAskShownFor = id;
+	untrack(() => trackEvent("verify_prompt_shown", { source: verifySource }));
+});
+
+// An answer is a click on the verify link too, so the #1619 funnel keeps
+// counting every way into /verify-location
+const answerVerify = (answer: VerifyAnswer) => {
+	trackEvent("verify_prompt_answer", { answer, source: verifySource });
+	trackEvent("verify_location_click", { source: verifySource });
+};
 
 const displayName = $derived(
 	merchant.localized_name?.[getDisplayLang($locale)] || merchant.name,
@@ -194,6 +218,16 @@ async function fetchComments(placeId: number) {
 	}
 }
 </script>
+
+{#snippet verifyAnswerLink(answer: VerifyAnswer, label: string)}
+	<a
+		href={verifyLocationHref(String(merchant.id), answer)}
+		onclick={() => answerVerify(answer)}
+		class="flex-1 rounded-full border border-link px-4 py-1.5 text-center text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+	>
+		{label}
+	</a>
+{/snippet}
 
 <div class="space-y-4">
 	{#if merchant.deleted_at}
@@ -385,43 +419,56 @@ async function fetchComments(placeId: number) {
 			</div>
 		{/if}
 
-		<div class="flex items-center gap-2 py-2.5">
-			{#if merchant.verified_at}
-				<Icon
-					w="16"
-					h="16"
-					class="shrink-0 text-primary dark:text-white"
-					icon={isUpToDate ? 'verified' : 'error_outline'}
-					type="material"
-				/>
-				<span class="text-sm text-body dark:text-white">
-					{formatVerifiedHuman(merchant.verified_at, $locale)}
-				</span>
-			{:else if isLoading}
-				<Skeleton class="h-5 w-32 rounded" />
-			{:else}
-				<Icon
-					w="16"
-					h="16"
-					class="shrink-0 text-body dark:text-white/70"
-					icon="error_outline"
-					type="material"
-				/>
-				<span class="text-sm text-body dark:text-white" title={$_('verification.outdatedTooltip')}
-					>---</span
-				>
-			{/if}
+		<div class="py-2.5">
+			<div class="flex items-center gap-2">
+				{#if merchant.verified_at}
+					<Icon
+						w="16"
+						h="16"
+						class="shrink-0 text-primary dark:text-white"
+						icon={isUpToDate ? 'verified' : 'error_outline'}
+						type="material"
+					/>
+					<span class="text-sm text-body dark:text-white">
+						{formatVerifiedHuman(merchant.verified_at, $locale)}
+					</span>
+				{:else if isLoading}
+					<Skeleton class="h-5 w-32 rounded" />
+				{:else}
+					<Icon
+						w="16"
+						h="16"
+						class="shrink-0 text-body dark:text-white/70"
+						icon="error_outline"
+						type="material"
+					/>
+					<span class="text-sm text-body dark:text-white" title={$_('verification.outdatedTooltip')}
+						>---</span
+					>
+				{/if}
 
-			{#if !isLoading}
-				<span class="text-body dark:text-white/50">·</span>
-				<a
-					href={verifyLocationHref(String(merchant.id))}
-					onclick={() => trackEvent('verify_location_click', { source: verifySource })}
-					class="text-xs text-link transition-colors hover:text-hover"
-					title={$_('verification.helpImprove')}
-				>
-					{$_('verification.verifyLocation')}
-				</a>
+				{#if !isLoading && !askVerify}
+					<span class="text-body dark:text-white/50">·</span>
+					<a
+						href={verifyLocationHref(String(merchant.id))}
+						onclick={() => trackEvent('verify_location_click', { source: verifySource })}
+						class="text-xs text-link transition-colors hover:text-hover"
+						title={$_('verification.helpImprove')}
+					>
+						{$_('verification.verifyLocation')}
+					</a>
+				{/if}
+			</div>
+
+			{#if askVerify}
+				<div class="mt-2 rounded-2xl border border-dashed border-gray-300 px-3.5 py-3 dark:border-white/20">
+					<p class="text-[15px] leading-5 font-semibold text-primary dark:text-white">{$_('verification.askTitle')}</p>
+					<p class="text-[13px] leading-[18px] text-body dark:text-white/70">{$_('verification.askQuestion')}</p>
+					<div class="mt-3 flex gap-2">
+						{@render verifyAnswerLink('yes', $_('verification.askYes'))}
+						{@render verifyAnswerLink('no', $_('verification.askNo'))}
+					</div>
+				</div>
 			{/if}
 		</div>
 

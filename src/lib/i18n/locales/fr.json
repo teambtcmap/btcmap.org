@@ -199,6 +199,10 @@
 		"verifiedTooltip": "Vérifié au cours de la dernière année",
 		"outdatedTooltip": "Obsolète, veuillez re-vérifier",
 		"helpImprove": "Aidez à améliorer les données pour tous",
+		"askTitle": "Vous y êtes allé récemment ?",
+		"askQuestion": "Le bitcoin y est-il toujours accepté ?",
+		"askYes": "Oui",
+		"askNo": "Non",
 		"surveyedBy": "Réalisé par les membres de la communauté BTC Map"
 	},
 	"verificationFilter": {
@@ -601,6 +605,7 @@
 		"verifyPlaceholder": "Veuillez fournir des détails supplémentaires",
 		"confirmationRequired": "Cochez la case ou décrivez ce qui est obsolète.",
 		"methodRequired": "Indiquez comment vous l'avez vérifié.",
+		"noLongerAccepts": "N'accepte plus le bitcoin.",
 		"successType": "Rapport",
 		"successMessage": "Merci d'avoir pris le temps de remplir ce rapport. Nous examinerons vos informations et les mettrons à jour dès que possible.",
 		"submitReport": "Soumettre le rapport"
