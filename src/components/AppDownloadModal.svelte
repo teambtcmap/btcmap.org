@@ -1,7 +1,8 @@
 <script lang="ts">
 import type { AppLinkSource } from "#lib/analytics.js";
-import type { AppConfig, StoreKey } from "#lib/apps.js";
+import type { AppConfig, AppDownloadNote, StoreKey } from "#lib/apps.js";
 import { trackAppStoreClick } from "#lib/apps.js";
+import { _ } from "#lib/i18n/index.js";
 import IconApps from "#lib/icons/IconApps.svelte";
 import Modal from "$components/Modal.svelte";
 
@@ -42,6 +43,10 @@ const storeLabels: Record<StoreKey, string> = {
 	zapstore: "Zapstore",
 };
 
+const downloadNotes: Record<AppDownloadNote, string> = {
+	notOnGooglePlay: "apps.notOnGooglePlay",
+};
+
 const trackStoreClick = (store: StoreKey) => {
 	if (app) trackAppStoreClick(app, store, source);
 };
@@ -49,6 +54,9 @@ const trackStoreClick = (store: StoreKey) => {
 
 <Modal bind:open title={modalTitle} titleId="app-download-modal-title">
 	{#if app}
+		{#if app.downloadNote}
+			<p class="mb-4 text-sm text-body dark:text-white/70">{$_(downloadNotes[app.downloadNote])}</p>
+		{/if}
 		<ul class="space-y-2">
 			{#each app.stores as entry (entry.store + entry.platform)}
 				<li>

@@ -1081,7 +1081,8 @@
 		"comingSoon": "Скоро",
 		"sponsor": "Спонсор",
 		"downloadAria": "Скачать {name}",
-		"openAria": "Открыть {name}"
+		"openAria": "Открыть {name}",
+		"notOnGooglePlay": "BTC Map нет в Google Play. Скачайте APK, чтобы установить приложение напрямую, или используйте F-Droid или Zapstore, которые к тому же обновляют его."
 	},
 	"media": {
 		"title": "Медиа",
