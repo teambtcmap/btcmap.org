@@ -87,6 +87,12 @@ describe("savedAreaNames", () => {
 		expect((await savedAreaNames([unnamed], "en")).get(5)).toBe("");
 	});
 
+	// The saved page links it to /country/…, so it is named as a country too
+	it("names an area with no type as a country", async () => {
+		const untyped = { ...germany, id: 6, type: "" };
+		expect((await savedAreaNames([untyped], "fr")).get(6)).toBe("Allemagne");
+	});
+
 	it("keeps the name of a community", async () => {
 		expect((await savedAreaNames([community], "de")).get(2)).toBe(
 			"Bitcoin Bulgaria",

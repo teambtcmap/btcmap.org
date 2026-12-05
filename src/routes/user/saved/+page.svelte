@@ -3,6 +3,7 @@ import { onDestroy, onMount } from "svelte";
 
 import { errorStatus } from "#lib/apiError.js";
 import { authedClient } from "#lib/authedApi.js";
+import { isSavedCountry } from "#lib/countryNames.js";
 import { createSavedAreaNames } from "#lib/countryNames.svelte.js";
 import { _, locale } from "#lib/i18n/index.js";
 import type { SavedArea } from "#lib/savedItems.js";
@@ -228,7 +229,7 @@ onDestroy(() => {
 						>
 							<a
 								href={resolve(
-									`${area.type === "community" ? "community" : "country"}/${area.url_alias}/merchants`,
+									`${isSavedCountry(area) ? "country" : "community"}/${area.url_alias}/merchants`,
 								)}
 								class="flex min-w-0 flex-1 items-center gap-3 p-4"
 							>

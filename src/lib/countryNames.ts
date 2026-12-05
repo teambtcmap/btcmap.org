@@ -64,8 +64,13 @@ export async function getCountryName(
 	}
 }
 
+// A saved area is a country unless the API calls it a community, an area
+// with no type included: /user/saved links it to its country page and names
+// it as a country, both with this one check.
+export const isSavedCountry = (area: SavedArea) => area.type !== "community";
+
 // The names the saved areas are shown with, by id: a country in the app
-// language, as on its own page; any other area as the API names it. Not in
+// language, as on its own page; a community as the API names it. Not in
 // savedItems.ts: the save buttons and the login forms load that module and
 // should not load the country names with it.
 export async function savedAreaNames(
@@ -78,7 +83,7 @@ export async function savedAreaNames(
 				async (area) =>
 					[
 						area.id,
-						area.type === "country"
+						isSavedCountry(area)
 							? await getCountryName(area.url_alias, locale, area.name)
 							: area.name,
 					] as const,

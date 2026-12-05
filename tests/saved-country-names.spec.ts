@@ -8,14 +8,15 @@ declare global {
 	}
 }
 
-// A country and a community, as GET /v4/areas/saved lists them: the name of
-// the country is the one from OSM
+// A country, a community and an area with no type, as GET /v4/areas/saved
+// lists them: the name of a country is the one from OSM
 const AREAS = [
 	{ id: 1, name: 'Germany', type: 'country', url_alias: 'de' },
-	{ id: 2, name: 'Bitcoin Bulgaria', type: 'community', url_alias: 'bitcoin-bulgaria' }
+	{ id: 2, name: 'Bitcoin Bulgaria', type: 'community', url_alias: 'bitcoin-bulgaria' },
+	{ id: 3, name: 'Spain', type: '', url_alias: 'es' }
 ];
 
-// Signed in with both areas saved. Registered after stubMapData, whose
+// Signed in with the three areas saved. Registered after stubMapData, whose
 // catch-all also answers /v4/: Playwright tries the last route first.
 async function signedInWithSavedAreas(page: Page) {
 	await page.addInitScript(() => {
@@ -25,7 +26,7 @@ async function signedInWithSavedAreas(page: Page) {
 				username: 'satoshi',
 				token: 'test-token',
 				savedPlaces: [],
-				savedAreas: [1, 2],
+				savedAreas: [1, 2, 3],
 				npub: null
 			})
 		);
@@ -62,6 +63,8 @@ test.describe('Saved country names', () => {
 		await expect(page.locator('a[href$="/community/bitcoin-bulgaria/merchants"]')).toHaveText(
 			'Bitcoin Bulgaria'
 		);
+		// No type: linked to its country page and named as a country
+		await expect(page.locator('a[href$="/country/es/merchants"]')).toHaveText('Espagne');
 	});
 
 	test('/user/saved keeps the name on a language switch until the new one is in', async ({
