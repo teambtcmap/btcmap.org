@@ -588,7 +588,11 @@
 		"address": "Indirizzo",
 		"captchaPlaceholder": "Inserisci il testo del captcha.",
 		"captchaRequired": "Inserisci i caratteri dell'immagine.",
-		"cancel": "Annulla"
+		"cancel": "Annulla",
+		"showPassword": "Mostra",
+		"hidePassword": "Nascondi",
+		"showPasswordAria": "Mostra password",
+		"hidePasswordAria": "Nascondi password"
 	},
 	"openingHours": {
 		"open247": "Aperto 24 ore su 24, 7 giorni su 7",

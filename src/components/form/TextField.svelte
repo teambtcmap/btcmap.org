@@ -38,6 +38,10 @@ type Props = {
 	"aria-invalid"?: HTMLInputAttributes["aria-invalid"];
 	hint?: Snippet;
 	children?: Snippet;
+	// Password fields only: a Show/Hide button that switches the input to
+	// plain text and back, so a typo can be caught where there's no reset
+	// to undo it (signup, #1720).
+	revealable?: boolean;
 	[key: string]: unknown;
 };
 let {
@@ -53,8 +57,18 @@ let {
 	"aria-invalid": ariaInvalid,
 	hint,
 	children,
+	revealable = false,
 	...rest
 }: Props = $props();
+
+let revealed = $state(false);
+// bind:value needs a static type attribute, so the switch goes through the
+// element: the same input, keeping its value, focus and caret.
+$effect(() => {
+	if (element && type === "password" && revealable) {
+		element.type = revealed ? "text" : "password";
+	}
+});
 
 const errorId = $derived(`${id}-error`);
 // The error's message is read first, then any description the caller
@@ -69,6 +83,10 @@ const invalid = $derived(error ? "true" : ariaInvalid);
 const showInvalid = $derived(invalid === true || invalid === "true");
 const inputClasses = $derived(
 	`w-full rounded-2xl border-2 ${fieldBorderClasses(showInvalid)} p-3 text-primary transition-all disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:bg-white/[0.15] dark:text-white dark:disabled:bg-gray-700 dark:disabled:text-gray-400 ${inputClass}`,
+);
+// Room for the Show/Hide button over the input's right end
+const passwordClasses = $derived(
+	revealable ? `${inputClasses} pr-20` : inputClasses,
 );
 </script>
 
@@ -88,16 +106,29 @@ const inputClasses = $derived(
 	<!-- bind:value needs a static type attribute — hence the explicit
 	     text/password branches; other types are read via the element ref. -->
 	{#if type === 'password'}
-		<input
-			{id}
-			type="password"
-			bind:this={element}
-			bind:value
-			aria-invalid={invalid}
-			aria-describedby={describedBy}
-			class={inputClasses}
-			{...rest}
-		/>
+		<div class="relative">
+			<input
+				{id}
+				type="password"
+				bind:this={element}
+				bind:value
+				aria-invalid={invalid}
+				aria-describedby={describedBy}
+				class={passwordClasses}
+				{...rest}
+			/>
+			{#if revealable}
+				<button
+					type="button"
+					onclick={() => (revealed = !revealed)}
+					aria-controls={id}
+					aria-label={revealed ? $_('forms.hidePasswordAria') : $_('forms.showPasswordAria')}
+					class="absolute inset-y-0 right-0 rounded-r-2xl px-4 text-sm font-semibold text-link transition-colors hover:text-hover dark:text-white/70 dark:hover:text-white"
+				>
+					{revealed ? $_('forms.hidePassword') : $_('forms.showPassword')}
+				</button>
+			{/if}
+		</div>
 	{:else if type === 'text'}
 		<input
 			{id}

@@ -473,7 +473,11 @@
 		"address": "Dirección",
 		"captchaPlaceholder": "Por favor ingresa el texto del captcha.",
 		"captchaRequired": "Introduce los caracteres de la imagen.",
-		"cancel": "Cancelar"
+		"cancel": "Cancelar",
+		"showPassword": "Mostrar",
+		"hidePassword": "Ocultar",
+		"showPasswordAria": "Mostrar contraseña",
+		"hidePasswordAria": "Ocultar contraseña"
 	},
 	"openingHours": {
 		"open247": "Abierto 24/7",

@@ -423,7 +423,11 @@
 		"website": "Уебсайт",
 		"captchaPlaceholder": "Моля, въведете текста от captcha.",
 		"captchaRequired": "Въведете символите от изображението.",
-		"cancel": "Отказ"
+		"cancel": "Отказ",
+		"showPassword": "Покажи",
+		"hidePassword": "Скрий",
+		"showPasswordAria": "Покажи паролата",
+		"hidePasswordAria": "Скрий паролата"
 	},
 	"openingHours": {
 		"open247": "Отворено 24/7",

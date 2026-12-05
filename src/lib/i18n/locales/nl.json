@@ -588,7 +588,11 @@
 		"address": "Adres",
 		"captchaPlaceholder": "Typ de tekst van de captcha over.",
 		"captchaRequired": "Typ de tekens over die in de afbeelding staan.",
-		"cancel": "Annuleren"
+		"cancel": "Annuleren",
+		"showPassword": "Tonen",
+		"hidePassword": "Verbergen",
+		"showPasswordAria": "Wachtwoord tonen",
+		"hidePasswordAria": "Wachtwoord verbergen"
 	},
 	"openingHours": {
 		"open247": "24/7 open",
