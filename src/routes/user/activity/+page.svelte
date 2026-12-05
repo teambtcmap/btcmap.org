@@ -12,7 +12,9 @@ import {
 import { API_BASE } from "#lib/api-base.js";
 import { authedClient } from "#lib/authedApi.js";
 import api from "#lib/axios.js";
-import { _ } from "#lib/i18n/index.js";
+import { createSavedAreaNames } from "#lib/countryNames.svelte.js";
+import { _, locale } from "#lib/i18n/index.js";
+import type { SavedArea } from "#lib/savedItems.js";
 import { fetchSavedLists } from "#lib/savedItems.js";
 import { session } from "#lib/session.js";
 import ActivityCard from "$components/activity/ActivityCard.svelte";
@@ -37,7 +39,12 @@ const PAGE_SIZE = 20;
 let savedPlaceIds = $state<number[]>([]);
 let savedAreaIds = $state<number[]>([]);
 let placeNames = $state<Map<number, string>>(new Map());
-let areaNames = $state<Map<number, string>>(new Map());
+let savedAreas = $state.raw<SavedArea[]>([]);
+// A country in the app language
+const areaNames = createSavedAreaNames(
+	() => savedAreas,
+	() => $locale ?? "en",
+);
 let hasSavedItems = $state(false);
 // filterValue is the select's string value ("all" | "place:<id>" |
 // "area:<id>"); `filter` is the parsed typed view used by buildFeedUrl.
@@ -98,7 +105,7 @@ const filterOptions = $derived.by((): FormSelectOption[] => {
 		opts.push({
 			value: `area:${id}`,
 			label:
-				areaNames.get(id) ||
+				areaNames.current.get(id) ||
 				$_("userActivity.areaFallback", { values: { id } }),
 			group: areasLabel,
 		});
@@ -209,7 +216,7 @@ onMount(async () => {
 		placeNames = new Map(placesRes.value.map((p) => [p.id, p.name]));
 	}
 	if (areasRes.status === "fulfilled") {
-		areaNames = new Map(areasRes.value.map((a) => [a.id, a.name]));
+		savedAreas = areasRes.value;
 	}
 });
 </script>
