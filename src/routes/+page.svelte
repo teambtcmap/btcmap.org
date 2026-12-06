@@ -3,7 +3,7 @@ import { _ } from "svelte-i18n";
 
 import { trackEvent } from "#lib/analytics.js";
 import type { AppConfig } from "#lib/apps.js";
-import { appConfigs, trackAppClick } from "#lib/apps.js";
+import { appConfigs, opensDownloadModal, trackAppClick } from "#lib/apps.js";
 import IconApps from "#lib/icons/IconApps.svelte";
 import type { AppIconName } from "#lib/icons/types.js";
 import { placementEntryUrl } from "#lib/placementMode.js";
@@ -26,12 +26,14 @@ let clearActiveAppTimer: ReturnType<typeof setTimeout> | null = null;
 const platformIcons: Record<string, AppIconName> = {
 	android: "android",
 	ios: "ios",
+	linux: "linux",
 	web: "web",
 };
 
 const platformLabels: Record<string, string> = {
 	android: "Android",
 	ios: "iOS",
+	linux: "Linux",
 	web: "Web",
 };
 
@@ -51,7 +53,7 @@ function handleModalOpenChange(open: boolean) {
 
 function openAppModal(app: AppConfig) {
 	trackAppClick(app, "home");
-	if (app.stores.length === 1) {
+	if (!opensDownloadModal(app)) {
 		const store = app.stores[0];
 		if (store.store === "web") {
 			goto(store.url);

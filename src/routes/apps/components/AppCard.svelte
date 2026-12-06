@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { AppConfig } from "#lib/apps.js";
-import { trackAppClick } from "#lib/apps.js";
+import { opensDownloadModal, trackAppClick } from "#lib/apps.js";
 import { _ } from "#lib/i18n/index.js";
 import IconApps from "#lib/icons/IconApps.svelte";
 import type { AppIconName } from "#lib/icons/types.js";
@@ -18,6 +18,7 @@ const fallbackSrc =
 const platformIcons: Record<string, AppIconName> = {
 	android: "android",
 	ios: "ios",
+	linux: "linux",
 	web: "web",
 };
 
@@ -42,7 +43,7 @@ $: isWebOnly = app.stores.length === 1 && app.stores[0].store === "web";
 
 function handleClick() {
 	trackAppClick(app, "apps");
-	if (app.stores.length === 1) {
+	if (!opensDownloadModal(app)) {
 		const store = app.stores[0];
 		if (
 			store.store === "web" &&

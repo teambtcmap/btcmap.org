@@ -5,6 +5,8 @@ import appStore from "./apps/app-store.svg?raw";
 import fdroid from "./apps/f-droid.svg?raw";
 import googlePlay from "./apps/google-play.svg?raw";
 import ios from "./apps/ios.svg?raw";
+// Tux, the Linux mascot: see the attribution notice in the SVG file
+import linux from "./apps/linux.svg?raw";
 import linuxPackage from "./apps/linux-package.svg?raw";
 import obtainium from "./apps/obtainium.svg?raw";
 import play from "./apps/play.svg?raw";
@@ -16,10 +18,12 @@ const icons: Record<AppIconName, string> = {
 	android,
 	apk,
 	"apk-beta": apk,
+	"appimage-beta": apk,
 	"app-store": appStore,
 	"f-droid": fdroid,
 	"google-play": googlePlay,
 	ios,
+	linux,
 	"linux-package": linuxPackage,
 	obtainium,
 	play,

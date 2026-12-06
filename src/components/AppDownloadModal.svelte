@@ -34,6 +34,7 @@ const storeLabels: Record<StoreKey, string> = {
 	"app-store": "App Store",
 	apk: "APK",
 	"apk-beta": "APK (Beta)",
+	"appimage-beta": "AppImage (Beta)",
 	"f-droid": "F-Droid",
 	"google-play": "Google Play",
 	"linux-package": "Linux Package",

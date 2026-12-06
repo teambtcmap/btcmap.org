@@ -7,6 +7,7 @@ export type StoreKey =
 	| "app-store"
 	| "apk"
 	| "apk-beta"
+	| "appimage-beta"
 	| "f-droid"
 	| "google-play"
 	| "linux-package"
@@ -37,6 +38,20 @@ export type AppConfig =
 
 export const appConfigs: AppConfig[] = [
 	{
+		id: "btcmap-web",
+		name: "BTC Map",
+		logo: "/images/logo.svg",
+		tag: "btcmap",
+		sponsor: false,
+		stores: [
+			{
+				store: "web",
+				platform: "web",
+				url: "/map",
+			},
+		],
+	},
+	{
 		id: "btcmap-android",
 		name: "BTC Map",
 		logo: "/images/logo.svg",
@@ -66,16 +81,16 @@ export const appConfigs: AppConfig[] = [
 		],
 	},
 	{
-		id: "btcmap-web",
+		id: "btcmap-linux",
 		name: "BTC Map",
 		logo: "/images/logo.svg",
 		tag: "btcmap",
 		sponsor: false,
 		stores: [
 			{
-				store: "web",
-				platform: "web",
-				url: "/map",
+				store: "appimage-beta",
+				platform: "linux",
+				url: "https://cdn.static.btcmap.org/builds/btcmap-beta.AppImage",
 			},
 		],
 	},
@@ -501,12 +516,20 @@ export const trackAppStoreClick = (
 	source: AppLinkSource,
 ) => trackEvent("app_store_click", { app: app.id, store, source });
 
+// A single-destination app leaves for its store straight from the button; the
+// others open the download modal. A beta build is the exception among the
+// single-destination apps: the modal names it before the download starts.
+export const opensDownloadModal = (app: AppConfig) =>
+	app.stores.length !== 1 ||
+	app.stores[0].store === "apk-beta" ||
+	app.stores[0].store === "appimage-beta";
+
 // An app's button was pressed. A single-store app leaves for its store
 // straight away, so that's its store click too; the others open the
 // download modal, whose links report theirs.
 export const trackAppClick = (app: AppConfig, source: AppLinkSource) => {
 	trackEvent("app_click", { app: app.id, source });
-	if (app.stores.length === 1) {
+	if (!opensDownloadModal(app)) {
 		trackAppStoreClick(app, app.stores[0].store, source);
 	}
 };

@@ -53,6 +53,25 @@ describe("trackAppClick", () => {
 			source: "home",
 		});
 	});
+
+	// The modal names a beta build before the download starts
+	it("leaves a single beta build to the download modal", () => {
+		trackAppClick(
+			app([
+				{
+					store: "appimage-beta",
+					platform: "linux",
+					url: "https://cdn.static.btcmap.org/builds/btcmap-beta.AppImage",
+				},
+			]),
+			"apps",
+		);
+
+		expect(trackEvent).toHaveBeenCalledExactlyOnceWith("app_click", {
+			app: "wallet",
+			source: "apps",
+		});
+	});
 });
 
 describe("trackAppStoreClick", () => {
