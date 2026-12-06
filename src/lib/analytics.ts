@@ -11,6 +11,7 @@ import type { VerifiedFilterYears } from "#lib/map/verifiedFilter.js";
 import type { MerchantListMode } from "#lib/merchantListStore.js";
 import type { AddEntryMethod } from "#lib/placementMode.js";
 import type { SavedItemType } from "#lib/savedItems.js";
+import type { VerifyAnswer } from "#lib/verifyLocation.js";
 
 import { dev } from "$app/env";
 
@@ -203,6 +204,10 @@ type EventPayloads = {
 	verify_location_click: { source: VerifyLocationSource };
 	verify_location_submit_failure: { status: FailureStatus };
 	verify_location_submit_success: undefined;
+	// The drawer's "still accepts bitcoin?" card on a place not verified in
+	// a year (#1620); an answer also fires verify_location_click
+	verify_prompt_answer: { answer: VerifyAnswer; source: VerifyPromptSource };
+	verify_prompt_shown: { source: VerifyPromptSource };
 	worldview_toggle: { enabled: boolean };
 };
 
@@ -229,6 +234,12 @@ export type VerifyLocationSource =
 	| "issues_row"
 	| "merchant_page"
 	| "add_place";
+
+// The drawers that ask "still accepts bitcoin?" (verify_prompt_* breakdown).
+export type VerifyPromptSource = Extract<
+	VerifyLocationSource,
+	"map_drawer" | "area_drawer"
+>;
 
 // Where the photo strip, viewer or My photos was used (funnel breakdown).
 export type PlacePhotoSource =

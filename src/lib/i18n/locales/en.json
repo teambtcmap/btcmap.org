@@ -311,6 +311,10 @@
 		"verifiedTooltip": "Verified within the last year",
 		"outdatedTooltip": "Outdated please re-verify",
 		"helpImprove": "Help improve the data for everyone",
+		"askTitle": "Been here recently?",
+		"askQuestion": "Does it still accept bitcoin?",
+		"askYes": "Yes",
+		"askNo": "No",
 		"surveyedBy": "Completed by BTC Map community members"
 	},
 	"verificationFilter": {
@@ -716,6 +720,7 @@
 		"verifyPlaceholder": "Please provide additional info here",
 		"confirmationRequired": "Tick the box, or describe what's outdated.",
 		"methodRequired": "Tell us how you verified this.",
+		"noLongerAccepts": "No longer accepts bitcoin.",
 		"successType": "Report",
 		"successMessage": "Thanks for taking the time to fill out this report. We'll review your information and update it ASAP.",
 		"submitReport": "Submit Report"

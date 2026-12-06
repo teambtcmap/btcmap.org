@@ -12,6 +12,7 @@ import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { placesError } from "#lib/store.js";
 import { theme } from "#lib/theme.js";
 import { errToast } from "#lib/utils.js";
+import { parseVerifyAnswer, verifyPrefill } from "#lib/verifyLocation.js";
 import type { VerifyInput } from "#lib/verifyValidation.js";
 import {
 	describesChanges,
@@ -28,6 +29,7 @@ import TextLink from "$components/TextLink.svelte";
 
 import type { PageProps } from "./$types";
 import { browser } from "$app/env";
+import { page } from "$app/state";
 
 let { data }: PageProps = $props();
 
@@ -142,6 +144,19 @@ $effect(() => {
 onMount(async () => {
 	if (browser) {
 		captcha.refresh();
+	}
+	// Arriving from the drawer's "still accepts bitcoin?" ask (#1620): the
+	// report starts from the answer. On mount, past the layout's locale
+	// gate, so the "no" text is in the visitor's language.
+	const prefill = verifyPrefill(
+		parseVerifyAnswer(page.url.searchParams.get("answer")),
+		get(_)("verifyLocation.noLongerAccepts"),
+	);
+	if (prefill.accurate !== undefined) {
+		form.setFieldValue("accurate", prefill.accurate, { dontValidate: true });
+	}
+	if (prefill.changes !== undefined) {
+		form.setFieldValue("changes", prefill.changes, { dontValidate: true });
 	}
 });
 </script>
