@@ -4,7 +4,7 @@ vi.mock("#lib/analytics.js", () => ({ trackEvent: vi.fn() }));
 
 import { trackEvent } from "#lib/analytics.js";
 import type { AppConfig } from "#lib/apps.js";
-import { trackAppClick, trackAppStoreClick } from "#lib/apps.js";
+import { appConfigs, trackAppClick, trackAppStoreClick } from "#lib/apps.js";
 
 const app = (stores: AppConfig["stores"]): AppConfig => ({
 	id: "wallet",
@@ -85,5 +85,22 @@ describe("trackAppStoreClick", () => {
 			store: "app-store",
 			source: "home",
 		});
+	});
+});
+
+// #1718: half the Android visitors closed the download modal without a pick
+describe("BTC Map for Android", () => {
+	const android = appConfigs.find((a) => a.id === "btcmap-android");
+
+	it("offers the APK first, which installs without another store, and the beta last", () => {
+		const stores = android?.stores.map((s) => s.store);
+
+		expect(android).toBeDefined();
+		expect(stores?.[0]).toBe("apk");
+		expect(stores?.at(-1)).toBe("apk-beta");
+	});
+
+	it("says in the modal that it isn't on Google Play", () => {
+		expect(android?.downloadNote).toBe("notOnGooglePlay");
 	});
 });

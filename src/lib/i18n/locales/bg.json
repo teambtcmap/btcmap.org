@@ -904,7 +904,8 @@
 		"comingSoon": "Очаквайте скоро",
 		"sponsor": "Спонсор",
 		"downloadAria": "Изтегли {name}",
-		"openAria": "Отвори {name}"
+		"openAria": "Отвори {name}",
+		"notOnGooglePlay": "BTC Map не е в Google Play. Изтеглете APK файла, за да инсталирате приложението директно, или използвайте F-Droid или Zapstore, които също го поддържат актуално."
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} от 5 звезди",

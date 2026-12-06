@@ -23,13 +23,18 @@ export type AppStoreEntry = {
 	url: string;
 };
 
+// A line the download modal shows above an app's store links
+export type AppDownloadNote = "notOnGooglePlay";
+
 type AppConfigBase = {
 	id: string;
 	name: string;
 	// path in /static, e.g. '/images/apps/btcmap.png'
 	logo: string;
 	tag: AppTag;
+	// In the order the download modal lists them
 	stores: AppStoreEntry[];
+	downloadNote?: AppDownloadNote;
 };
 
 export type AppConfig =
@@ -57,26 +62,30 @@ export const appConfigs: AppConfig[] = [
 		logo: "/images/logo.svg",
 		tag: "btcmap",
 		sponsor: false,
+		// Not on Google Play since May 2025 (#251). The APK comes first: it
+		// installs without another store, and most visitors have neither
+		// F-Droid nor Zapstore (#1718).
+		downloadNote: "notOnGooglePlay",
 		stores: [
-			{
-				store: "f-droid",
-				platform: "android",
-				url: "https://f-droid.org/en/packages/org.btcmap/",
-			},
 			{
 				store: "apk",
 				platform: "android",
 				url: "https://cdn.static.btcmap.org/builds/btcmap.apk",
 			},
 			{
-				store: "apk-beta",
+				store: "f-droid",
 				platform: "android",
-				url: "https://cdn.static.btcmap.org/builds/btcmap-beta.apk",
+				url: "https://f-droid.org/en/packages/org.btcmap/",
 			},
 			{
 				store: "zapstore",
 				platform: "android",
 				url: "https://zapstore.dev/apps/org.btcmap",
+			},
+			{
+				store: "apk-beta",
+				platform: "android",
+				url: "https://cdn.static.btcmap.org/builds/btcmap-beta.apk",
 			},
 		],
 	},
