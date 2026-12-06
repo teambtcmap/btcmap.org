@@ -135,6 +135,8 @@ function handleSubmit(event: SubmitEvent) {
 				id="signup-password"
 				label={$_("signup.password")}
 				type="password"
+				revealable
+				onRevealToggle={(revealed) => trackEvent("signup_password_reveal_toggle", { revealed })}
 				autocomplete="new-password"
 				minlength={PASSWORD_MIN_LENGTH}
 				maxlength={PASSWORD_MAX_LENGTH}

@@ -21,7 +21,8 @@ test.describe('Signup — inline validation', () => {
 		});
 		await page.goto('/signup');
 
-		const password = page.getByLabel('Password');
+		// Exact: the eye button's name, "Show password", contains it too
+		const password = page.getByLabel('Password', { exact: true });
 		await expect(password).toBeVisible();
 		await expect(page.locator('form:has(#signup-password)')).toHaveAttribute(
 			'novalidate',

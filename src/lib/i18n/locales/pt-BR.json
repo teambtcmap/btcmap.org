@@ -479,7 +479,9 @@
 		"address": "Endereço",
 		"captchaPlaceholder": "Por favor insira o texto do captcha.",
 		"captchaRequired": "Digite os caracteres da imagem.",
-		"cancel": "Cancelar"
+		"cancel": "Cancelar",
+		"showPasswordAria": "Mostrar senha",
+		"hidePasswordAria": "Ocultar senha"
 	},
 	"openingHours": {
 		"open247": "Aberto 24/7",

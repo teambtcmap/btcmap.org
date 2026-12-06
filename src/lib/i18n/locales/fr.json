@@ -477,7 +477,9 @@
 		"address": "Adresse",
 		"captchaPlaceholder": "Veuillez saisir le texte du captcha.",
 		"captchaRequired": "Saisissez les caractères de l'image.",
-		"cancel": "Annuler"
+		"cancel": "Annuler",
+		"showPasswordAria": "Afficher le mot de passe",
+		"hidePasswordAria": "Masquer le mot de passe"
 	},
 	"openingHours": {
 		"open247": "Ouvert 24h/24, 7j/7",

@@ -477,7 +477,9 @@
 		"address": "Адрес",
 		"captchaPlaceholder": "Пожалуйста, введите текст с капчи.",
 		"captchaRequired": "Введите символы с картинки.",
-		"cancel": "Отмена"
+		"cancel": "Отмена",
+		"showPasswordAria": "Показать пароль",
+		"hidePasswordAria": "Скрыть пароль"
 	},
 	"openingHours": {
 		"open247": "Открыто круглосуточно (24/7)",
