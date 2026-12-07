@@ -13,6 +13,7 @@ import OpenTicketSkeleton from "./components/OpenTicketSkeleton.svelte";
 // import { errToast } from '#lib/utils.js';
 
 import type { GiteaIssue, GiteaLabel } from "#lib/types.js";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 
 const ticketTypes = ["Add", "Verify", "Community"];
 let showType = "Add";
@@ -186,6 +187,7 @@ const isMaintenance = data.maintenance ?? false;
 						</p>
 					{/if}
 				{:else}
+					<LoadingStatus />
 					{#each Array(10) as _, index (index)}
 						<OpenTicketSkeleton />
 					{/each}

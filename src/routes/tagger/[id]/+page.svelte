@@ -35,6 +35,7 @@ import {
 	withoutLightningTipLinks,
 } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import ProfileStat from "$components/ProfileStat.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 import Tip from "$components/Tip.svelte";
@@ -299,6 +300,7 @@ onDestroy(() => {
 				}}
 			/>
 		{:else}
+			<LoadingStatus />
 			<Skeleton class="mx-auto h-32 w-32 rounded-full" />
 		{/if}
 
@@ -364,6 +366,7 @@ onDestroy(() => {
 					</a>
 				{/each}
 			{:else}
+				<LoadingStatus />
 				{#each Array(3) as _, i (i)}
 					<div class="mx-3 mb-6">
 						<Skeleton class="mx-auto mb-1 h-24 w-24 rounded-full" />
@@ -403,6 +406,7 @@ onDestroy(() => {
 		>
 			{#if !dataInitialized}
 				<div>
+					<LoadingStatus />
 					<Icon
 						type="fa"
 						icon="chart-pie"

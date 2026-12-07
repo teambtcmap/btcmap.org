@@ -6,6 +6,7 @@ import { fieldBorderClasses } from "#lib/fieldStyles.js";
 import { _ } from "#lib/i18n/index.js";
 import FieldError from "$components/form/FieldError.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 // The captcha block the public forms share (#1406): label, refresh, the
@@ -68,6 +69,7 @@ const errorId = $derived(`${id}-error`);
 	<div class="space-y-2">
 		<div class="flex items-center justify-center rounded-2xl border-2 border-input py-1">
 			{#if loading}
+				<LoadingStatus />
 				<Skeleton class="h-[100px] w-[275px]" />
 			{:else}
 				{@html DOMPurify.sanitize(content)}

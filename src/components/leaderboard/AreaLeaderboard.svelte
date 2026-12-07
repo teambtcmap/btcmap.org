@@ -17,6 +17,7 @@ import type {
 } from "#lib/types.js";
 import { debounce, errToast } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import AreaLeaderboardDesktopTable from "$components/leaderboard/AreaLeaderboardDesktopTable.svelte";
 import AreaLeaderboardMobileCard from "$components/leaderboard/AreaLeaderboardMobileCard.svelte";
 import LeaderboardPagination from "$components/leaderboard/LeaderboardPagination.svelte";
@@ -240,9 +241,8 @@ $effect(() => {
 			<div class="p-5">
 				<div
 					class="flex h-[572px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
-					role="status"
-					aria-live="polite"
 				>
+					<LoadingStatus label={$_('leaderboard.loadingData')} />
 					<Icon type="fa" icon="table" w="96" h="96" class="animate-pulse text-link/50" />
 				</div>
 			</div>

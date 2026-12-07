@@ -4,6 +4,7 @@ import { _ } from "svelte-i18n";
 import type { Tagger } from "#lib/types.js";
 import AreaFeed from "$components/area/AreaFeed.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 import { resolve } from "$app/paths";
@@ -60,6 +61,7 @@ let taggerDiv: HTMLDivElement;
 				{/if}
 			{:else if !taggersLoaded}
 				<div class="flex flex-wrap items-center justify-center">
+					<LoadingStatus />
 					{#each Array(5) as _, index (index)}
 						<div class="m-4 space-y-1 transition-transform hover:scale-110">
 							<Skeleton class="mx-auto h-20 w-20 rounded-full" />

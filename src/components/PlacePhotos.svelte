@@ -33,6 +33,7 @@ import { session } from "#lib/session.js";
 import { errToast, successToast, warningToast } from "#lib/utils.js";
 import HydratingAuthPrompt from "$components/auth/HydratingAuthPrompt.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 import PlacePhotoReorder from "$components/PlacePhotoReorder.svelte";
 import PlacePhotoViewer from "$components/PlacePhotoViewer.svelte";
@@ -404,13 +405,12 @@ const handleFiles = async (event: Event) => {
 <!-- Uploads in progress, where the new photos will land (uploadSpot) -->
 {#snippet uploadPlaceholders()}
 	{#each { length: uploading } as _placeholder, i (i)}
-		<!-- The status role sits inside: the list's children stay listitems -->
+		<!-- The status sits inside: the list's children stay listitems -->
 		<li class="shrink-0 snap-start" data-upload-spot={i === 0 ? '' : undefined}>
 			<div
 				class="flex size-(--tile) items-center justify-center rounded-xl bg-gray-100 dark:bg-white/5"
-				role="status"
-				aria-label={$_('placePhotos.uploading')}
 			>
+				<LoadingStatus label={$_('placePhotos.uploading')} />
 				<span class="h-6 w-6 animate-spin rounded-full border-2 border-link border-t-transparent"></span>
 			</div>
 		</li>
@@ -437,8 +437,8 @@ const handleFiles = async (event: Event) => {
 	<div
 		class="flex gap-2 overflow-hidden"
 		style:--tile="{tileHeight}px"
-		aria-hidden="true"
 	>
+		<LoadingStatus />
 		{#each [0, 1, 2] as i (i)}
 			<Skeleton class="size-(--tile) shrink-0 rounded-xl" />
 		{/each}

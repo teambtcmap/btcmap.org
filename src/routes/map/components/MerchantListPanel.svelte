@@ -21,6 +21,7 @@ import { errToast, formatNearbyPillCount } from "#lib/utils.js";
 import CollapseButton from "$components/CollapseButton.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingSpinner from "$components/LoadingSpinner.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import SearchInput from "$components/SearchInput.svelte";
 
 import MerchantListItem from "./MerchantListItem.svelte";
@@ -777,11 +778,8 @@ onDestroy(() => {
 			{#if mode === 'search'}
 				<!-- Search results -->
 				{#if isSearching}
-					<div
-						class="flex items-center justify-center py-8"
-						role="status"
-						aria-label={$_('search.searching')}
-					>
+					<div class="flex items-center justify-center py-8">
+						<LoadingStatus label={$_('search.searching')} />
 						<LoadingSpinner color="text-link dark:text-white" size="h-6 w-6" />
 					</div>
 				{:else if searchResults.length === 0}
@@ -870,11 +868,8 @@ onDestroy(() => {
 					</div>
 				</button>
 			{:else if nearbyStatus === 'loading'}
-				<div
-					class="flex items-center justify-center py-8"
-					role="status"
-					aria-label={$_('aria.loading')}
-				>
+				<div class="flex items-center justify-center py-8">
+					<LoadingStatus />
 					<LoadingSpinner color="text-link dark:text-white" size="h-6 w-6" />
 				</div>
 			{:else if nearbyStatus === 'error'}

@@ -2,6 +2,7 @@
 import { _ } from "#lib/i18n/index.js";
 import type { AreaType } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LeaderboardCountryName from "$components/leaderboard/LeaderboardCountryName.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
@@ -66,9 +67,9 @@ function handleImageError(event: Event) {
 	{/if}
 {:else}
 	<!-- Skeleton loading state -->
-	<div class="flex items-center gap-3" role="status" aria-label={$_('areaLeaderboard.loadingAreaInfo')}>
+	<div class="flex items-center gap-3">
+		<LoadingStatus label={$_('areaLeaderboard.loadingAreaInfo')} />
 		<Skeleton class="h-10 w-10 shrink-0 rounded-full" />
 		<Skeleton class="h-5 w-24 rounded" />
-		<span class="sr-only">Loading...</span>
 	</div>
 {/if}

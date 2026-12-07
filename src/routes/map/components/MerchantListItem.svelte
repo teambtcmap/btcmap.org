@@ -85,6 +85,9 @@ function handleClick() {
 				<div class="flex items-center justify-between gap-1">
 					<div class="flex items-center gap-1 min-w-0">
 						{#if showSkeleton}
+							<!-- No LoadingStatus: inside the row's button, text becomes the button's
+							     name, and a status per row would make a live region per row -->
+							<span class="sr-only">{$_('aria.loading')}</span>
 							<Skeleton as="span" class="block h-4 w-32 rounded" />
 						{:else if displayData.name}
 							<span

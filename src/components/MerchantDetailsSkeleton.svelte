@@ -1,4 +1,5 @@
 <script lang="ts">
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 // Loading stand-in for MerchantDetailsContent, shared by the map drawers
@@ -11,6 +12,7 @@ let { class: className = "" }: Props = $props();
 </script>
 
 <div class="space-y-4 {className}">
+	<LoadingStatus />
 	<!-- Title -->
 	<Skeleton class="h-7 w-3/4 rounded-lg" />
 	<!-- Address -->

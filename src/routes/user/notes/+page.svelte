@@ -8,6 +8,7 @@ import { NOTE_PARAM } from "#lib/noteCard.js";
 import { NOTE_PIN_COLOR } from "#lib/noteIcons.js";
 import { myNotes } from "#lib/notes.js";
 import { session } from "#lib/session.js";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 import NoteGlyph from "$components/notes/NoteGlyph.svelte";
 import Skeleton from "$components/Skeleton.svelte";
@@ -41,7 +42,8 @@ onMount(() => {
 	</div>
 
 	{#if $myNotes.status === "loading" || $myNotes.status === "signed-out"}
-		<div role="status" aria-label={$_("aria.loading")}>
+		<div>
+			<LoadingStatus />
 			<ul aria-hidden="true" class="space-y-3">
 				{#each { length: SKELETON_ROWS } as _row, i (i)}
 					<li class="flex gap-3 rounded-2xl border border-gray-300 p-4 dark:border-white/20 dark:bg-white/5">

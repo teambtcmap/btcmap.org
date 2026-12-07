@@ -14,6 +14,7 @@ import { fetchMyPlacePhotos, placePhotoUrl } from "#lib/placePhotos.js";
 import { session } from "#lib/session.js";
 import { placesById } from "#lib/store.js";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 import PhotoDeleteConfirm from "$components/PhotoDeleteConfirm.svelte";
 import Skeleton from "$components/Skeleton.svelte";
@@ -95,7 +96,8 @@ onMount(async () => {
 
 	{#if loading}
 		<!-- Skeleton cards shaped like the real ones, so the grid doesn't jump -->
-		<div role="status" aria-label={$_("aria.loading")}>
+		<div>
+			<LoadingStatus />
 			<ul aria-hidden="true" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
 				{#each { length: SKELETON_CARDS } as _card, i (i)}
 					<li class="overflow-hidden rounded-2xl border border-gray-300 dark:border-white/20 dark:bg-white/5">

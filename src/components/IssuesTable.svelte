@@ -19,6 +19,7 @@ import {
 } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import IssueCell from "$components/IssueCell.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LeaderboardPagination from "$components/leaderboard/LeaderboardPagination.svelte";
 import LeaderboardSearch from "$components/leaderboard/LeaderboardSearch.svelte";
 import SortableHeaderCell from "$components/leaderboard/SortableHeaderCell.svelte";
@@ -173,6 +174,7 @@ const searchDebounce = debounce((e) => handleKeyUp(e));
 				<div
 					class="flex h-[572px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
 				>
+					<LoadingStatus />
 					<Icon type="fa" icon="table" w="96" h="96" class="animate-pulse text-link/50" />
 				</div>
 			</div>
