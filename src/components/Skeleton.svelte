@@ -3,7 +3,8 @@
 // through `class`; the tint is fixed here, one for light and one for dark,
 // so every skeleton matches. Don't pass a bg-* in `class`: without
 // tailwind-merge it wouldn't reliably win.
-// aria-hidden: an empty block has nothing to say, the loading area does.
+// aria-hidden: an empty block has nothing to say, the loading area does,
+// through one LoadingStatus placed before its skeletons.
 type Props = {
 	class?: string;
 	// "span" where a div isn't valid HTML: inside a <span>, <button> or <a>.

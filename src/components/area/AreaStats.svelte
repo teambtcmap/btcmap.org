@@ -7,6 +7,7 @@ import { theme } from "#lib/theme.js";
 import type { AreaTags } from "#lib/types.js";
 import { updateChartThemes } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import ProfileStat from "$components/ProfileStat.svelte";
 import TextLink from "$components/TextLink.svelte";
 
@@ -344,6 +345,7 @@ onMount(async () => {
 	>
 		{#if chartsLoading}
 			<div>
+				<LoadingStatus />
 				<Icon
 					type="fa"
 					icon="chart-pie"
@@ -372,6 +374,7 @@ onMount(async () => {
 					<div
 						class="absolute top-0 left-0 flex h-[400px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
 					>
+						<LoadingStatus />
 						<Icon type="fa" icon="chart-area" w="96" h="96" class="animate-pulse text-link/50" />
 					</div>
 				{/if}
@@ -388,6 +391,7 @@ onMount(async () => {
 					<div
 						class="absolute top-0 left-0 flex h-[400px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
 					>
+						<LoadingStatus />
 						<Icon type="fa" icon="chart-area" w="96" h="96" class="animate-pulse text-link/50" />
 					</div>
 				{/if}

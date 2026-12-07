@@ -9,6 +9,7 @@ import type { BtcmapTableFeatures } from "#lib/tableFeatures.js";
 import { btcmapTableFeatures, resolveAriaSort } from "#lib/tableFeatures.js";
 import type { ActivityEvent } from "#lib/types.js";
 import { debounce } from "#lib/utils.js";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LeaderboardPagination from "$components/leaderboard/LeaderboardPagination.svelte";
 import LeaderboardSearch from "$components/leaderboard/LeaderboardSearch.svelte";
 import SortableHeaderCell from "$components/leaderboard/SortableHeaderCell.svelte";
@@ -119,6 +120,9 @@ const searchDebounce = debounce((e) => handleKeyUp(e));
 			<p class="w-full p-5 text-center text-primary dark:text-white">{$_('profileActivity.noResults')}</p>
 		{:else}
 			<div class="overflow-x-auto">
+				{#if loadingNames}
+					<LoadingStatus />
+				{/if}
 				<table class="w-full">
 					<thead>
 						{#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
@@ -142,7 +146,7 @@ const searchDebounce = debounce((e) => handleKeyUp(e));
 						{#if loadingNames}
 							<!-- Show loading skeleton rows while fetching names -->
 							{#each Array(pagination.pageSize) as _, i (i)}
-								<tr class="border-b border-gray-300/50 dark:border-white/50">
+								<tr aria-hidden="true" class="border-b border-gray-300/50 dark:border-white/50">
 									<td class="w-2/3 px-5 py-3">
 										<Skeleton class="h-6 rounded" />
 									</td>
@@ -200,6 +204,7 @@ const searchDebounce = debounce((e) => handleKeyUp(e));
 		{/if}
 	{:else}
 		<div class="p-5">
+			<LoadingStatus />
 			{#each Array(10) as _, i (i)}
 				<div class="mb-3">
 					<div class="flex space-x-4">

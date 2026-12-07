@@ -18,6 +18,7 @@ import { theme } from "#lib/theme.js";
 import type { ActivityEvent, Event, Place, User } from "#lib/types.js";
 import { errToast, formatElementID } from "#lib/utils.js";
 import LatestTagger from "$components/LatestTagger.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
 import TaggerSkeleton from "$components/TaggerSkeleton.svelte";
 import TextLink from "$components/TextLink.svelte";
@@ -156,6 +157,7 @@ $: latestTaggers = !!(supertaggers?.length && !elementsLoading);
 						/>
 					{/each}
 				{:else}
+					<LoadingStatus />
 					{#each Array(50) as _, index (index)}
 						<TaggerSkeleton />
 					{/each}

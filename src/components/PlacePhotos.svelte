@@ -33,6 +33,7 @@ import { session } from "#lib/session.js";
 import { errToast, successToast, warningToast } from "#lib/utils.js";
 import HydratingAuthPrompt from "$components/auth/HydratingAuthPrompt.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 import PlacePhotoReorder from "$components/PlacePhotoReorder.svelte";
 import PlacePhotoViewer from "$components/PlacePhotoViewer.svelte";
@@ -437,8 +438,8 @@ const handleFiles = async (event: Event) => {
 	<div
 		class="flex gap-2 overflow-hidden"
 		style:--tile="{tileHeight}px"
-		aria-hidden="true"
 	>
+		<LoadingStatus />
 		{#each [0, 1, 2] as i (i)}
 			<Skeleton class="size-(--tile) shrink-0 rounded-xl" />
 		{/each}

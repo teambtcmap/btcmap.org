@@ -2,6 +2,7 @@
 import { locale } from "svelte-i18n";
 
 import type { Area } from "#lib/types.js";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 
 import CountryCard from "./CountryCard.svelte";
 import CountrySkeleton from "./CountrySkeleton.svelte";
@@ -17,6 +18,7 @@ export let countries: Area[] | undefined;
 					<CountryCard id={country.id} name={country.tags.name} />
 				{/each}
 			{:else}
+				<LoadingStatus />
 				{#each Array(4) as _, index (index)}
 					<CountrySkeleton />
 				{/each}

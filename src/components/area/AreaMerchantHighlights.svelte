@@ -4,6 +4,7 @@ import { placementEntryUrl } from "#lib/placementMode.js";
 import type { Place } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
 import MerchantCard from "$components/area/MerchantCard.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 import TextLink from "$components/TextLink.svelte";
 
@@ -36,6 +37,7 @@ $: latest = filteredPlaces?.toSorted((a, b) => b.id - a.id).slice(0, 6);
 		<div class="w-full px-2 py-6 sm:px-5">
 			{#if !dataInitialized}
 				<div class="grid w-full grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+					<LoadingStatus />
 					{#each Array(3) as _, index (index)}
 						<Skeleton class="h-56 rounded-2xl" />
 					{/each}
@@ -68,6 +70,7 @@ $: latest = filteredPlaces?.toSorted((a, b) => b.id - a.id).slice(0, 6);
 		<div class="w-full px-2 py-6 sm:px-5">
 			{#if !dataInitialized}
 				<div class="grid w-full grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+					<LoadingStatus />
 					{#each Array(3) as _, index (index)}
 						<Skeleton class="h-56 rounded-2xl" />
 					{/each}

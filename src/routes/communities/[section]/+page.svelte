@@ -10,6 +10,7 @@ import { theme } from "#lib/theme.js";
 import type { Community } from "#lib/types.js";
 import { errToast } from "#lib/utils.js";
 import FormSelect from "$components/form/FormSelect.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
 import PrimaryButton from "$components/PrimaryButton.svelte";
 import Skeleton from "$components/Skeleton.svelte";
@@ -330,6 +331,7 @@ onDestroy(() => {
 	<div class="relative">
 		{#if !initialRenderComplete || !communities}
 			<div class="absolute top-0 left-0 flex h-full w-full flex-col justify-between">
+				<LoadingStatus />
 				<div class="flex flex-wrap justify-center">
 					{#each Array(6) as _, i (i)}
 						<Skeleton class="m-2 w-[94px] rounded-sm py-2" />

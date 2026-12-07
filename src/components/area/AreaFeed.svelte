@@ -8,6 +8,7 @@ import api from "#lib/axios.js";
 import ActivityCard from "$components/activity/ActivityCard.svelte";
 import ActivityTypeFilter from "$components/activity/ActivityTypeFilter.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import TaggerSkeleton from "$components/TaggerSkeleton.svelte";
 
 export let alias: string;
@@ -157,6 +158,7 @@ $: if (dataInitialized && alias) {
 					/>
 				{/if}
 			{:else if loading}
+				<LoadingStatus />
 				{#each Array(5) as _, index (index)}
 					<TaggerSkeleton />
 				{/each}

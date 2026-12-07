@@ -3,6 +3,7 @@ import { _ } from "#lib/i18n/index.js";
 import type { Place } from "#lib/types.js";
 import BoostBadge from "$components/BoostBadge.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import PaymentMethodPill from "$components/PaymentMethodPill.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
@@ -20,6 +21,10 @@ $: hasVerification = merchant.verified_at !== undefined;
 </script>
 
 <div class="space-y-3">
+	{#if isLoading}
+		<LoadingStatus />
+	{/if}
+
 	<!-- Name and status row -->
 	<div class="flex items-start justify-between gap-3">
 		<div class="min-w-0 flex-1">

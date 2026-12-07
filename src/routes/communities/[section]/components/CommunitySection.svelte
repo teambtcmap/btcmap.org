@@ -2,6 +2,7 @@
 export let communities: Area[] | undefined;
 
 import type { Area } from "#lib/types.js";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 
 import CommunityCard from "./CommunityCard.svelte";
 import CommunitySkeleton from "./CommunitySkeleton.svelte";
@@ -14,6 +15,7 @@ import CommunitySkeleton from "./CommunitySkeleton.svelte";
 				<CommunityCard id={community.id} tags={community.tags} />
 			{/each}
 		{:else}
+			<LoadingStatus />
 			{#each Array(4) as _, index (index)}
 				<CommunitySkeleton />
 			{/each}

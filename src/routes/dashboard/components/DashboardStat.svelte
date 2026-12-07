@@ -1,5 +1,6 @@
 <script lang="ts">
 import LoadingSpinner from "$components/LoadingSpinner.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 export let title: string;
@@ -42,6 +43,7 @@ export let loading: boolean;
 			{/if}
 		{:else}
 			<!-- loading skeleton -->
+			<LoadingStatus />
 			<Skeleton as="span" class="h-[48px] w-[150px] rounded-xl" />
 		{/if}
 	</div>

@@ -11,6 +11,7 @@ import { debounce } from "#lib/utils.js";
 import FormSelect from "$components/form/FormSelect.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingSpinner from "$components/LoadingSpinner.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import LeaderboardPagination from "$components/leaderboard/LeaderboardPagination.svelte";
 import LeaderboardSearch from "$components/leaderboard/LeaderboardSearch.svelte";
 import SortHeaderButton from "$components/leaderboard/SortHeaderButton.svelte";
@@ -287,10 +288,8 @@ const handlePeriodChange = async (event: Event) => {
 					<div class="p-5">
 						<div
 							class="flex h-[572px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
-							role="status"
-							aria-live="polite"
 						>
-							<span class="sr-only">{$_('leaderboard.loadingData')}</span>
+							<LoadingStatus label={$_('leaderboard.loadingData')} />
 							<Icon type="fa" icon="table" w="96" h="96" class="animate-pulse text-link/50" />
 						</div>
 					</div>

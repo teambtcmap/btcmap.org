@@ -25,6 +25,7 @@ import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
 import CommentAddButton from "$components/comments/CommentAddButton.svelte";
 import Icon from "$components/Icon.svelte";
+import LoadingStatus from "$components/LoadingStatus.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import MerchantIssuesRow from "$components/MerchantIssuesRow.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
@@ -237,6 +238,10 @@ async function fetchComments(placeId: number) {
 {/snippet}
 
 <div class="space-y-4">
+	{#if isLoading}
+		<LoadingStatus />
+	{/if}
+
 	{#if merchant.deleted_at}
 		<div class="rounded-lg bg-red-600 p-3 text-center text-sm text-white">
 			<p class="font-semibold">
@@ -508,6 +513,7 @@ async function fetchComments(placeId: number) {
 			</div>
 			{#if commentsLoading}
 				<div class="space-y-2">
+					<LoadingStatus />
 					<Skeleton class="h-12 w-full rounded" />
 					<Skeleton class="h-12 w-full rounded" />
 				</div>
