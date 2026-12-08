@@ -1,5 +1,5 @@
 <script lang="ts">
-import { getCountryName } from "#lib/countryNames.js";
+import { createCountryName } from "#lib/countryNames.svelte.js";
 import { _, locale } from "#lib/i18n/index.js";
 import type { AreaPageProps } from "#lib/types.js";
 import { buildMetaDescription } from "#lib/utils.js";
@@ -15,37 +15,19 @@ let { children } = $props();
 // Record<string, any>, so a bare read flows every field as any.
 const data = $derived(page.data as AreaPageProps);
 
-let _nameGen = 0;
-let countryDisplayName = $state((page.data as AreaPageProps).name ?? "");
-// The country the name belongs to (not state: only the effect reads it)
-let nameFor: string | undefined;
-
-// $derived can't express an async lookup, so the old reactive block's
-// generation guard is ported verbatim: bump the token, then only apply the
-// resolved name if no newer run has started (stale promises from a fast X→Y
-// area switch never clobber it). A new country starts from its OSM name; a
-// language switch keeps the current name until the new one is in, so it
-// does not flash back to English.
-$effect(() => {
-	const gen = ++_nameGen;
-	const fallback = data.name ?? "";
-	if (data.id !== nameFor) {
-		nameFor = data.id;
-		countryDisplayName = fallback;
-	}
-	getCountryName(data.id ?? "", $locale ?? "en", fallback)
-		.then((n) => {
-			if (gen === _nameGen) countryDisplayName = n;
-		})
-		.catch(() => {
-			// Keep fallback on error
-		});
-});
+// The country name in the app language: a new country starts from its OSM
+// name, a language switch keeps the current name until the new one is in, so
+// it does not flash back to English
+const countryDisplayName = createCountryName(
+	() => data.id ?? "",
+	() => data.name ?? "",
+	() => $locale ?? "en",
+);
 
 const routes = $derived([
 	{ name: $_("nav.countries"), url: "/countries" },
 	{
-		name: countryDisplayName,
+		name: countryDisplayName.current,
 		url: `/country/${encodeURIComponent(data.id)}`,
 	},
 ]);
@@ -54,7 +36,7 @@ const metaDescription = $derived(
 	buildMetaDescription(
 		data.description,
 		$_("meta.countryFallbackDescription", {
-			values: { name: countryDisplayName },
+			values: { name: countryDisplayName.current },
 		}),
 		200,
 	),
@@ -66,19 +48,19 @@ const canonicalUrl = $derived(
 </script>
 
 <svelte:head>
-	<title>{countryDisplayName || $_('meta.country')}</title>
+	<title>{countryDisplayName.current || $_('meta.country')}</title>
 	<link rel="canonical" href={canonicalUrl} />
 	<meta name="description" content={metaDescription} />
 	<meta property="og:image" content="https://btcmap.org/images/og/countries.png" />
-	<meta property="og:title" content={countryDisplayName || $_('meta.country')} />
+	<meta property="og:title" content={countryDisplayName.current || $_('meta.country')} />
 	<meta property="og:description" content={metaDescription} />
-	<meta name="twitter:title" content={countryDisplayName || $_('meta.country')} />
+	<meta name="twitter:title" content={countryDisplayName.current || $_('meta.country')} />
 	<meta name="twitter:description" content={metaDescription} />
 	<meta name="twitter:image" content="https://btcmap.org/images/og/countries.png" />
 </svelte:head>
 
 <Breadcrumbs {routes} />
 <!-- The header and the section titles show the same name -->
-<AreaLayout type="country" name={countryDisplayName}>
+<AreaLayout type="country" name={countryDisplayName.current}>
 	{@render children()}
 </AreaLayout>
