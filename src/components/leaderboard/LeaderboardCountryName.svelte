@@ -1,14 +1,23 @@
 <script lang="ts">
-import { locale } from "svelte-i18n";
+import type { Snippet } from "svelte";
+import { untrack } from "svelte";
 
 import { getCountryName } from "#lib/countryNames.js";
+import { locale } from "#lib/i18n/index.js";
 
-export let countryCode: string;
-export let name: string;
+type Props = {
+	countryCode: string;
+	name: string;
+	children: Snippet<[string]>;
+};
+
+let { countryCode, name, children }: Props = $props();
 
 let _nameGen = 0;
-let localizedName = name || "Unknown";
-$: {
+let localizedName = $state(untrack(() => name) || "Unknown");
+// $effect.pre keeps the timing of the legacy $: block: the name is set
+// before the first render
+$effect.pre(() => {
 	const gen = ++_nameGen;
 	const fallback = name || "Unknown";
 	localizedName = fallback;
@@ -19,7 +28,7 @@ $: {
 			})
 			.catch(() => {});
 	}
-}
+});
 </script>
 
-<slot {localizedName}></slot>
+{@render children(localizedName)}

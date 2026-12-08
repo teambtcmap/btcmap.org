@@ -31,27 +31,29 @@ function handleImageError(event: Event) {
 
 {#if name}
 	{#if type === "country" && countryCode}
-		<LeaderboardCountryName {countryCode} {name} let:localizedName>
-			<div class="flex items-center gap-3">
-				<img
-					src={avatarSrc}
-					alt="{localizedName} avatar"
-					class="h-10 w-10 shrink-0 rounded-full object-cover"
-					onerror={handleImageError}
-					loading="lazy"
-				/>
-				<a
-					href={`/${type}/${encodeURIComponent(id)}`}
-					class="font-medium text-link transition-colors hover:text-hover {localizedName?.match(
-						/[^ ]{21}/
-					)
-						? 'break-all'
-						: ''}"
-					aria-label={$_('areaLeaderboard.viewDetails', { values: { name: localizedName } })}
-				>
-					{localizedName}
-				</a>
-			</div>
+		<LeaderboardCountryName {countryCode} {name}>
+			{#snippet children(localizedName)}
+				<div class="flex items-center gap-3">
+					<img
+						src={avatarSrc}
+						alt="{localizedName} avatar"
+						class="h-10 w-10 shrink-0 rounded-full object-cover"
+						onerror={handleImageError}
+						loading="lazy"
+					/>
+					<a
+						href={`/${type}/${encodeURIComponent(id)}`}
+						class="font-medium text-link transition-colors hover:text-hover {localizedName?.match(
+							/[^ ]{21}/
+						)
+							? 'break-all'
+							: ''}"
+						aria-label={$_('areaLeaderboard.viewDetails', { values: { name: localizedName } })}
+					>
+						{localizedName}
+					</a>
+				</div>
+			{/snippet}
 		</LeaderboardCountryName>
 	{:else}
 		<div class="flex items-center gap-3">
