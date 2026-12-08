@@ -1,18 +1,25 @@
 <script lang="ts">
-import { locale } from "svelte-i18n";
+import { untrack } from "svelte";
 
 import { getCountryName } from "#lib/countryNames.js";
+import { locale } from "#lib/i18n/index.js";
 import TextLink from "$components/TextLink.svelte";
 
 import { resolve } from "$app/paths";
 
-export let id: string;
-export let name: string;
+type Props = {
+	id: string;
+	name: string;
+};
 
-let localizedName = name;
+let { id, name }: Props = $props();
+
+let localizedName = $state(untrack(() => name));
 let nameRequestId = 0;
-$: currentLocale = $locale ?? "en";
-$: {
+const currentLocale = $derived($locale ?? "en");
+// $effect.pre keeps the timing of the legacy $: block: the name is set
+// before the first render
+$effect.pre(() => {
 	const requestId = ++nameRequestId;
 	localizedName = name;
 	getCountryName(id, currentLocale, name)
@@ -22,6 +29,10 @@ $: {
 		.catch(() => {
 			if (requestId === nameRequestId) localizedName = name;
 		});
+});
+
+function showFallbackImage(event: Event) {
+	(event.currentTarget as HTMLImageElement).src = "/images/bitcoin.svg";
 }
 </script>
 
@@ -37,9 +48,7 @@ $: {
 				src={`https://static.btcmap.org/images/countries/${id}.svg`}
 				alt={localizedName}
 				class="mx-auto h-20 w-20 rounded-full object-cover"
-				on:error={function () {
-					this.src = '/images/bitcoin.svg';
-				}}
+				onerror={showFallbackImage}
 			/>
 
 			<span

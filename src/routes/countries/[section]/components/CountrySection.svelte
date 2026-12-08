@@ -1,13 +1,16 @@
 <script lang="ts">
-import { locale } from "svelte-i18n";
-
+import { locale } from "#lib/i18n/index.js";
 import type { Area } from "#lib/types.js";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 
 import CountryCard from "./CountryCard.svelte";
 import CountrySkeleton from "./CountrySkeleton.svelte";
 
-export let countries: Area[] | undefined;
+type Props = {
+	countries: Area[] | undefined;
+};
+
+let { countries }: Props = $props();
 </script>
 
 <section>
