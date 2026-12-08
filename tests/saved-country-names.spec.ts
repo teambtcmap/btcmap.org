@@ -1,18 +1,17 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, saveLanguage, signedInWithSavedAreas } from './helpers';
+import {
+	expectNotRemounted,
+	saveLanguage,
+	signedInWithSavedAreas,
+	switchLanguage
+} from './helpers';
 
 declare global {
 	interface Window {
 		savedNamesSeen?: string[];
 	}
 }
-
-const switchLanguage = async (page: Page, from: string, to: RegExp) => {
-	await page.getByRole('button', { name: locale(from).footer.language }).click();
-	await page.getByRole('dialog').getByRole('button', { name: to }).click();
-};
 
 // A saved country has the name of its own page, in the app language; a
 // community keeps its name

@@ -316,14 +316,21 @@ export const locale = (language: string): typeof en =>
 export const saveLanguage = (page: Page, language: string) =>
 	page.addInitScript((code) => localStorage.setItem('language', code), language);
 
-// Switches the open page from another language to English with the language
-// picker. English is loaded already, as the fallback, so the switch does not
-// remount the page. The section is marked before it: check with
-// expectNotRemounted, after the new texts are in, that it is still the same one.
+// Switches the open page from one language to another with the language
+// picker. A language the page has not loaded yet remounts the page if its
+// texts take longer than svelte-i18n's loadingDelay (200 ms).
+export async function switchLanguage(page: Page, from: string, to: RegExp) {
+	await page.getByRole('button', { name: locale(from).footer.language }).click();
+	await page.getByRole('dialog').getByRole('button', { name: to }).click();
+}
+
+// Switches the open page from another language to English. English is loaded
+// already, as the fallback, so the switch does not remount the page. The
+// section is marked before it: check with expectNotRemounted, after the new
+// texts are in, that it is still the same one.
 export async function switchToEnglish(page: Page, from: string, section: Locator) {
 	await section.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
-	await page.getByRole('button', { name: locale(from).footer.language }).click();
-	await page.getByRole('dialog').getByRole('button', { name: /^English/ }).click();
+	await switchLanguage(page, from, /^English/);
 }
 
 export async function expectNotRemounted(section: Locator) {
