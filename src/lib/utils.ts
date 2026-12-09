@@ -158,7 +158,8 @@ const GRADE_RANGES: { grade: Grade; from: number; to: number }[] = [
 
 // The grade table of the info buttons next to the stars (both leaderboards,
 // the area pages), as HTML for tippy, in the language of `t`. A grade shows
-// as stars, with the label GradeDisplay gives its stars.
+// as stars, with the label GradeDisplay gives its stars. The range keeps a
+// gap to the stars whatever the width of the translated header above it.
 export const gradeTable = (t: Translate): string => `<table>
 <thead>
     <tr>
@@ -169,7 +170,7 @@ export const gradeTable = (t: Translate): string => `<table>
 <tbody>
 ${GRADE_RANGES.map(
 	({ grade, from, to }) => `    <tr>
-        <td>${from}-${to}%</td>
+        <td class='pr-3'>${from}-${to}%</td>
         <td><span role="img" aria-label="${escapeHtml(t("gradeDisplay.ariaLabel", { values: { grade } }))}">${"★".repeat(grade)}${"☆".repeat(5 - grade)}</span></td>
     </tr>`,
 ).join("\n")}
