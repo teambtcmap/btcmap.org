@@ -113,3 +113,47 @@ test.describe('Saved country names', () => {
 		await expect(options.filter({ hasText: 'Germany' })).toHaveCount(0);
 	});
 });
+
+// The texts around the names follow the app language too (#1099)
+test.describe('Account pages in the app language', () => {
+	test('/user/saved and the user menu are in German', async ({ page }) => {
+		await signedInWithSavedAreas(page);
+		await saveLanguage(page, 'de');
+		await page.goto('/user/saved');
+		const de = locale('de');
+
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(de.saved.title, {
+			timeout: 30000
+		});
+		await expect(page.getByRole('heading', { level: 2, name: de.saved.areas })).toBeVisible();
+		await expect(
+			page.locator('a[href$="/country/de/merchants"]').locator('xpath=..').getByRole('button')
+		).toHaveAttribute('aria-label', de.saved.removeNamed.replace('{name}', 'Deutschland'));
+
+		await page.locator('#user-menu-desktop-trigger').click();
+		await expect(page.getByRole('link', { name: de.nav.mySaved })).toBeVisible();
+		await expect(page.getByRole('link', { name: de.nav.myActivity })).toBeVisible();
+		await expect(page.getByRole('button', { name: de.nav.logout })).toBeVisible();
+	});
+
+	test('/user/activity is in German', async ({ page }) => {
+		await signedInWithSavedAreas(page);
+		await saveLanguage(page, 'de');
+		await page.goto('/user/activity');
+		const de = locale('de').userActivity;
+
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(de.title, { timeout: 30000 });
+		await expect(page.getByRole('combobox', { name: de.filterLabel })).toBeVisible();
+		// timeWindow is an ICU plural: the German "other" form, for 30 days
+		await expect(page.getByText('Zeige Aktivität der letzten 30 Tage')).toBeVisible();
+		for (const type of [
+			de.typeAdded,
+			de.typeUpdated,
+			de.typeDeleted,
+			de.typeCommented,
+			de.typeBoosted
+		]) {
+			await expect(page.getByRole('button', { name: new RegExp(`^${type}`) })).toBeVisible();
+		}
+	});
+});
