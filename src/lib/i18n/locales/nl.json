@@ -1075,6 +1075,9 @@
 		"ariaLabelWithPercentage": "{grade} van 5 sterren, {percentage}% up-to-date",
 		"upToDate": "{percentage}% up-to-date"
 	},
+	"gradeTable": {
+		"upToDate": "Up-to-date"
+	},
 	"badges": {
 		"title": "Badges",
 		"intro": "Verdien badges voor je bijdragen aan BTC Map. Je ziet ze terug op je profiel. Heb je een leuk idee voor een badge? Laat het ons weten!",

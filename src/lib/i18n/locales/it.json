@@ -1075,6 +1075,9 @@
 		"ariaLabelWithPercentage": "{grade} su 5 stelle, {percentage}% aggiornato",
 		"upToDate": "{percentage}% aggiornato"
 	},
+	"gradeTable": {
+		"upToDate": "Aggiornato"
+	},
 	"badges": {
 		"title": "Badge",
 		"intro": "Puoi guadagnare badge per i tuoi contributi a BTC Map che verranno visualizzati sul tuo profilo. Hai un'idea per un badge? Faccelo sapere!",

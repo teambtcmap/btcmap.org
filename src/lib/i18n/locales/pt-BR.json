@@ -901,6 +901,9 @@
 		"ariaLabelWithPercentage": "{grade} de 5 estrelas, {percentage}% atualizado",
 		"upToDate": "{percentage}% atualizado"
 	},
+	"gradeTable": {
+		"upToDate": "Atualizado"
+	},
 	"badges": {
 		"title": "Emblemas",
 		"intro": "Você pode ganhar emblemas por suas contribuições ao BTC Map que serão exibidos no seu perfil. Tem uma ideia de emblema? Avise-nos!",
