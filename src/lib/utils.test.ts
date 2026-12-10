@@ -618,23 +618,6 @@ describe("gradeTable", () => {
 		]);
 	});
 
-	// Each row starts where getGrade starts giving its grade and ends where
-	// the row above starts
-	it("has the bounds of getGrade", () => {
-		const rows = tableIn("en").rows.map(([range, stars]) => {
-			const [from, to] = String(range).slice(0, -1).split("-").map(Number);
-			return { from, to, grade: String(stars).split("★").length - 1 };
-		});
-		expect(rows.map(({ grade }) => grade)).toEqual([5, 4, 3, 2, 1]);
-		expect(rows[0].to).toBe(100);
-		expect(rows[4].from).toBe(0);
-		for (const [i, { from, to, grade }] of rows.entries()) {
-			expect(getGrade(from)).toBe(grade);
-			if (from > 0) expect(getGrade(from - 1)).toBe(grade - 1);
-			if (i > 0) expect(to).toBe(rows[i - 1].from);
-		}
-	});
-
 	it("keeps a translated text as text", () => {
 		const { headers, rows } = tableIn("xx");
 		expect(headers[0]).toBe('Up <to> "date" & more');

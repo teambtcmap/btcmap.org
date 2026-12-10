@@ -128,26 +128,8 @@ export const formatElementID = (id: string) => {
 	return elementIdFormatted;
 };
 
-export const getGrade = (upToDatePercent: number): Grade => {
-	switch (true) {
-		case upToDatePercent >= 95:
-			return 5;
-		case upToDatePercent >= 75:
-			return 4;
-		case upToDatePercent >= 50:
-			return 3;
-		case upToDatePercent >= 25:
-			return 2;
-		default:
-			return 1;
-	}
-};
-
-// The translate function, as the $_ store gives it out
-type Translate = typeof _ extends Readable<infer T> ? T : never;
-
-// The share of up-to-date places each grade needs, best first: the bounds
-// of getGrade
+// The share of up-to-date places each grade needs, best first. getGrade
+// and the grade table both read it.
 const GRADE_RANGES: { grade: Grade; from: number; to: number }[] = [
 	{ grade: 5, from: 95, to: 100 },
 	{ grade: 4, from: 75, to: 95 },
@@ -155,6 +137,12 @@ const GRADE_RANGES: { grade: Grade; from: number; to: number }[] = [
 	{ grade: 2, from: 25, to: 50 },
 	{ grade: 1, from: 0, to: 25 },
 ];
+
+export const getGrade = (upToDatePercent: number): Grade =>
+	GRADE_RANGES.find(({ from }) => upToDatePercent >= from)?.grade ?? 1;
+
+// The translate function, as the $_ store gives it out
+type Translate = typeof _ extends Readable<infer T> ? T : never;
 
 // The grade table of the info buttons next to the stars (both leaderboards,
 // the area pages), as HTML for tippy, in the language of `t`. A grade shows
