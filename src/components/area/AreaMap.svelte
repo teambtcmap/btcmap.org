@@ -531,7 +531,7 @@ $effect(() => {
 				</div>
 			{/if}
 
-			<button bind:this={gradeTooltip}>
+			<button bind:this={gradeTooltip} aria-label={$_('areaLeaderboard.gradeTooltipInfo')}>
 				<Icon type="fa" icon="circle-info" w="14" h="14" class="text-sm" />
 			</button>
 		</div>

@@ -165,10 +165,12 @@ test.describe('Country name in the app language', () => {
 
 		const mapTitle = page.locator('#map-section h3');
 		const gradeInfo = mapTitle.getByRole('button');
+		await expect(gradeInfo).toHaveAccessibleName('Informationen über Bewertungs-Metrik');
 		await expectGradeTable(page, gradeInfo, 'de');
 
 		await switchToEnglish(page, 'de', mapTitle);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('South Africa');
+		await expect(gradeInfo).toHaveAccessibleName('Information about Grade metric');
 		await expectGradeTable(page, gradeInfo, 'en');
 		await expectNotRemounted(mapTitle);
 	});
