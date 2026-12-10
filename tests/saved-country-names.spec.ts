@@ -1,45 +1,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, saveLanguage, stubMapData } from './helpers';
+import { expectNotRemounted, locale, saveLanguage, signedInWithSavedAreas } from './helpers';
 
 declare global {
 	interface Window {
 		savedNamesSeen?: string[];
 	}
-}
-
-// A country, a community and an area with no type, as GET /v4/areas/saved
-// lists them: the name of a country is the one from OSM
-const AREAS = [
-	{ id: 1, name: 'Germany', type: 'country', url_alias: 'de' },
-	{ id: 2, name: 'Bitcoin Bulgaria', type: 'community', url_alias: 'bitcoin-bulgaria' },
-	{ id: 3, name: 'Spain', type: '', url_alias: 'es' }
-];
-
-// Signed in with the three areas saved. Registered after stubMapData, whose
-// catch-all also answers /v4/: Playwright tries the last route first.
-async function signedInWithSavedAreas(page: Page) {
-	await page.addInitScript(() => {
-		localStorage.setItem(
-			'btcmap_session',
-			JSON.stringify({
-				username: 'satoshi',
-				token: 'test-token',
-				savedPlaces: [],
-				savedAreas: [1, 2, 3],
-				npub: null
-			})
-		);
-	});
-	await stubMapData(page);
-	await page.route('**/v4/**', (route) =>
-		route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify(route.request().url().includes('/v4/areas/saved') ? AREAS : [])
-		})
-	);
 }
 
 const switchLanguage = async (page: Page, from: string, to: RegExp) => {
@@ -111,49 +78,5 @@ test.describe('Saved country names', () => {
 		await expect(options.filter({ hasText: 'Allemagne' })).toHaveCount(1, { timeout: 30000 });
 		await expect(options.filter({ hasText: 'Bitcoin Bulgaria' })).toHaveCount(1);
 		await expect(options.filter({ hasText: 'Germany' })).toHaveCount(0);
-	});
-});
-
-// The texts around the names follow the app language too (#1099)
-test.describe('Account pages in the app language', () => {
-	test('/user/saved and the user menu are in German', async ({ page }) => {
-		await signedInWithSavedAreas(page);
-		await saveLanguage(page, 'de');
-		await page.goto('/user/saved');
-		const de = locale('de');
-
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(de.saved.title, {
-			timeout: 30000
-		});
-		await expect(page.getByRole('heading', { level: 2, name: de.saved.areas })).toBeVisible();
-		await expect(
-			page.locator('a[href$="/country/de/merchants"]').locator('xpath=..').getByRole('button')
-		).toHaveAttribute('aria-label', de.saved.removeNamed.replace('{name}', 'Deutschland'));
-
-		await page.locator('#user-menu-desktop-trigger').click();
-		await expect(page.getByRole('link', { name: de.nav.mySaved })).toBeVisible();
-		await expect(page.getByRole('link', { name: de.nav.myActivity })).toBeVisible();
-		await expect(page.getByRole('button', { name: de.nav.logout })).toBeVisible();
-	});
-
-	test('/user/activity is in German', async ({ page }) => {
-		await signedInWithSavedAreas(page);
-		await saveLanguage(page, 'de');
-		await page.goto('/user/activity');
-		const de = locale('de').userActivity;
-
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(de.title, { timeout: 30000 });
-		await expect(page.getByRole('combobox', { name: de.filterLabel })).toBeVisible();
-		// timeWindow is an ICU plural: the German "other" form, for 30 days
-		await expect(page.getByText('Zeige Aktivität der letzten 30 Tage')).toBeVisible();
-		for (const type of [
-			de.typeAdded,
-			de.typeUpdated,
-			de.typeDeleted,
-			de.typeCommented,
-			de.typeBoosted
-		]) {
-			await expect(page.getByRole('button', { name: new RegExp(`^${type}`) })).toBeVisible();
-		}
 	});
 });

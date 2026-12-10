@@ -70,6 +70,39 @@ export async function stubMapData(page: Page, places: unknown[] = STUB_PLACES) {
 	);
 }
 
+// A country, a community and an area with no type, as GET /v4/areas/saved
+// lists them: the name of a country is the one from OSM
+const SAVED_AREAS = [
+	{ id: 1, name: 'Germany', type: 'country', url_alias: 'de' },
+	{ id: 2, name: 'Bitcoin Bulgaria', type: 'community', url_alias: 'bitcoin-bulgaria' },
+	{ id: 3, name: 'Spain', type: '', url_alias: 'es' }
+];
+
+// Signed in with the three areas saved. Registered after stubMapData, whose
+// catch-all also answers /v4/: Playwright tries the last route first.
+export async function signedInWithSavedAreas(page: Page) {
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			'btcmap_session',
+			JSON.stringify({
+				username: 'satoshi',
+				token: 'test-token',
+				savedPlaces: [],
+				savedAreas: [1, 2, 3],
+				npub: null
+			})
+		);
+	});
+	await stubMapData(page);
+	await page.route('**/v4/**', (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify(route.request().url().includes('/v4/areas/saved') ? SAVED_AREAS : [])
+		})
+	);
+}
+
 // Wait for places API response and markers to render on the map.
 // MapLibre draws pins on a WebGL canvas (no DOM markers like Leaflet had),
 // so DOM-count probes won't work. Use querySourceFeatures on the
