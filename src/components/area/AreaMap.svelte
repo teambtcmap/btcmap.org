@@ -8,9 +8,11 @@ import type {
 	Map as MapLibreMap,
 } from "maplibre-gl";
 import { onDestroy, untrack } from "svelte";
+import type { Instance } from "tippy.js";
 import tippy from "tippy.js";
 
-import { CLUSTERING_DISABLED_ZOOM, GradeTable } from "#lib/constants.js";
+import { CLUSTERING_DISABLED_ZOOM } from "#lib/constants.js";
+import { _ } from "#lib/i18n/index.js";
 import { computeBbox } from "#lib/map/bbox.js";
 import type { BtcmapMapHandle } from "#lib/map/createMap.js";
 import { createBtcmapMap } from "#lib/map/createMap.js";
@@ -20,7 +22,7 @@ import {
 } from "#lib/map/maplibreSprites.js";
 import { theme } from "#lib/theme.js";
 import type { Grade, Place } from "#lib/types.js";
-import { getGrade, isBoosted } from "#lib/utils.js";
+import { getGrade, gradeTable, isBoosted } from "#lib/utils.js";
 import AreaMerchantDrawer from "$components/area/AreaMerchantDrawer.svelte";
 import Icon from "$components/Icon.svelte";
 import MapLoadingEmbed from "$components/MapLoadingEmbed.svelte";
@@ -94,13 +96,14 @@ const grade: Grade | undefined = $derived(
 );
 
 let gradeTooltip = $state<HTMLButtonElement>();
+let gradeTippy: Instance | undefined;
 
+// The grade table, created once; its text follows the app language
 $effect(() => {
-	if (gradeTooltip)
-		tippy([gradeTooltip], {
-			content: GradeTable,
-			allowHTML: true,
-		});
+	if (!gradeTooltip) return;
+	const content = gradeTable($_);
+	if (gradeTippy) gradeTippy.setContent(content);
+	else gradeTippy = tippy(gradeTooltip, { content, allowHTML: true });
 });
 
 let mapContainer = $state<HTMLDivElement>();
@@ -396,6 +399,7 @@ let webglUnsupported = $state(false);
 
 onDestroy(() => {
 	destroyed = true;
+	gradeTippy?.destroy();
 	mapHandle?.destroy();
 	mapHandle = undefined;
 	map = undefined;
@@ -509,19 +513,19 @@ $effect(() => {
 		<div class="flex items-center space-x-1 text-link">
 			{#if dataInitialized && mapLoaded && grade !== undefined}
 				<div class="flex items-center space-x-1">
-					{#each Array(grade) as _, index (index)}
+					{#each Array(grade) as _star, index (index)}
 						<Icon type="fa" icon="star" w="16" h="16" />
 					{/each}
 				</div>
 
 				<div class="flex items-center space-x-1">
-					{#each Array(5 - grade) as _, index (index)}
+					{#each Array(5 - grade) as _star, index (index)}
 						<Icon type="fa" icon="star" w="16" h="16" class="opacity-25" />
 					{/each}
 				</div>
 			{:else}
 				<div class="flex items-center space-x-1">
-					{#each Array(5) as _, index (index)}
+					{#each Array(5) as _star, index (index)}
 						<Icon type="fa" icon="star" w="16" h="16" class="animate-pulse text-link/50" />
 					{/each}
 				</div>

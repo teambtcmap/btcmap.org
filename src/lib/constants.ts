@@ -85,34 +85,3 @@ export const MAP_DEBOUNCE_DELAY = 300;
 export const DEFAULT_MAP_LAT = 12.11209;
 export const DEFAULT_MAP_LNG = -68.91119;
 export const DEFAULT_MAP_ZOOM = 15;
-
-export const GradeTable = `<table>
-<thead>
-    <tr>
-        <th class='mr-1 inline-block'>Up-To-Date</th>
-        <th>Grade</th>
-    </tr>
-</thead>
-<tbody>
-    <tr>
-        <td>95-100%</td>
-        <td>5 Star</td>
-    </tr>
-    <tr>
-        <td>75-95%</td>
-        <td>4 Star</td>
-    </tr>
-    <tr>
-        <td>50-75%</td>
-        <td>3 Star</td>
-    </tr>
-    <tr>
-        <td>25-50%</td>
-        <td>2 Star</td>
-    </tr>
-    <tr>
-        <td>0-25%</td>
-        <td>1 Star</td>
-    </tr>
-</tbody>
-</table>`;

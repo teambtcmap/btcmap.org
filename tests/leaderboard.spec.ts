@@ -2,7 +2,14 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import type { ApiLeaderboardArea } from '#lib/types.js';
-import { expectNotRemounted, locale, saveLanguage, stubMapData, switchToEnglish } from './helpers';
+import {
+	expectGradeTable,
+	expectNotRemounted,
+	locale,
+	saveLanguage,
+	stubMapData,
+	switchToEnglish
+} from './helpers';
 
 test.describe('Leaderboard pages', () => {
 	test('communities leaderboard loads data when accessed directly', async ({ page }) => {
@@ -77,26 +84,9 @@ async function expectGradeTexts(page: Page, language: string) {
 	}
 }
 
-// The grade table of the "Grade" column, opened by its info button: the
-// column headers, and each grade as stars with a label (#1705)
-async function expectGradeTable(page: Page, language: string) {
-	const texts = locale(language);
-	await page.getByRole('button', { name: texts.areaLeaderboard.gradeTooltipInfo }).hover();
-	const table = page.getByRole('tooltip').getByRole('table');
-	await expect(table.getByRole('columnheader')).toHaveText([
-		texts.gradeTable.upToDate,
-		texts.areaLeaderboard.grade
-	]);
-	const stars = table.getByRole('img');
-	await expect(stars).toHaveText(['★★★★★', '★★★★☆', '★★★☆☆', '★★☆☆☆', '★☆☆☆☆']);
-	for (const [i, grade] of ['5', '4', '3', '2', '1'].entries()) {
-		await expect(stars.nth(i)).toHaveAccessibleName(
-			texts.gradeDisplay.ariaLabel.replace('{grade}', grade)
-		);
-	}
-	await page.mouse.move(0, 0);
-	await expect(page.getByRole('tooltip')).toHaveCount(0);
-}
+// The info button of the "Grade" column, which opens the grade table
+const gradeInfo = (page: Page, language: string) =>
+	page.getByRole('button', { name: locale(language).areaLeaderboard.gradeTooltipInfo });
 
 test.describe('Grades on the leaderboards', () => {
 	// The prod build's service worker hides the data requests from page.route
@@ -141,12 +131,12 @@ test.describe('Grades on the leaderboards', () => {
 			await page.goto(`/${areas}/leaderboard`);
 			await expect(starsOf(page, GRADES[0].stars)).toBeVisible({ timeout: 30000 });
 
-			await expectGradeTable(page, 'de');
+			await expectGradeTable(page, gradeInfo(page, 'de'), 'de');
 
 			const table = page.getByRole('table');
 			await switchToEnglish(page, 'de', table);
 
-			await expectGradeTable(page, 'en');
+			await expectGradeTable(page, gradeInfo(page, 'en'), 'en');
 			await expectNotRemounted(table);
 		});
 	}

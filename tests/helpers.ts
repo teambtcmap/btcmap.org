@@ -296,3 +296,25 @@ export async function switchToEnglish(page: Page, from: string, section: Locator
 export async function expectNotRemounted(section: Locator) {
 	await expect(section).toHaveAttribute('data-test-mark', 'before-switch');
 }
+
+// The grade table an info button opens (#1705): the column headers, and each
+// grade as stars with a label, in the language given. Moves the mouse away
+// after, so the table closes.
+export async function expectGradeTable(page: Page, button: Locator, language: string) {
+	const texts = locale(language);
+	await button.hover();
+	const table = page.getByRole('tooltip').getByRole('table');
+	await expect(table.getByRole('columnheader')).toHaveText([
+		texts.gradeTable.upToDate,
+		texts.areaLeaderboard.grade
+	]);
+	const stars = table.getByRole('img');
+	await expect(stars).toHaveText(['★★★★★', '★★★★☆', '★★★☆☆', '★★☆☆☆', '★☆☆☆☆']);
+	for (const [i, grade] of ['5', '4', '3', '2', '1'].entries()) {
+		await expect(stars.nth(i)).toHaveAccessibleName(
+			texts.gradeDisplay.ariaLabel.replace('{grade}', grade)
+		);
+	}
+	await page.mouse.move(0, 0);
+	await expect(page.getByRole('tooltip')).toHaveCount(0);
+}

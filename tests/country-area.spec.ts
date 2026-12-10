@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, saveLanguage } from './helpers';
+import {
+	expectGradeTable,
+	expectNotRemounted,
+	locale,
+	saveLanguage,
+	switchToEnglish
+} from './helpers';
 
 declare global {
 	interface Window {
@@ -144,6 +150,27 @@ test.describe('Country name in the app language', () => {
 		await expectNotRemounted(heading);
 		const seen = (await page.evaluate(() => window.countryNamesSeen)) ?? [];
 		expect(seen.filter((text) => text.includes('South Africa'))).toEqual([]);
+	});
+
+	// The info button next to the stars of the map opens the grade table
+	test('the grade table of the map is in the app language, also after a switch', async ({
+		page
+	}) => {
+		test.setTimeout(90000);
+		await saveLanguage(page, 'de');
+		await page.goto('/country/za/merchants');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Südafrika', {
+			timeout: 30000
+		});
+
+		const mapTitle = page.locator('#map-section h3');
+		const gradeInfo = mapTitle.getByRole('button');
+		await expectGradeTable(page, gradeInfo, 'de');
+
+		await switchToEnglish(page, 'de', mapTitle);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('South Africa');
+		await expectGradeTable(page, gradeInfo, 'en');
+		await expectNotRemounted(mapTitle);
 	});
 
 	test('a move to another country without a reload shows its name', async ({ page }) => {
