@@ -1,45 +1,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, saveLanguage, stubMapData } from './helpers';
+import { expectNotRemounted, locale, saveLanguage, signedInWithSavedAreas } from './helpers';
 
 declare global {
 	interface Window {
 		savedNamesSeen?: string[];
 	}
-}
-
-// A country, a community and an area with no type, as GET /v4/areas/saved
-// lists them: the name of a country is the one from OSM
-const AREAS = [
-	{ id: 1, name: 'Germany', type: 'country', url_alias: 'de' },
-	{ id: 2, name: 'Bitcoin Bulgaria', type: 'community', url_alias: 'bitcoin-bulgaria' },
-	{ id: 3, name: 'Spain', type: '', url_alias: 'es' }
-];
-
-// Signed in with the three areas saved. Registered after stubMapData, whose
-// catch-all also answers /v4/: Playwright tries the last route first.
-async function signedInWithSavedAreas(page: Page) {
-	await page.addInitScript(() => {
-		localStorage.setItem(
-			'btcmap_session',
-			JSON.stringify({
-				username: 'satoshi',
-				token: 'test-token',
-				savedPlaces: [],
-				savedAreas: [1, 2, 3],
-				npub: null
-			})
-		);
-	});
-	await stubMapData(page);
-	await page.route('**/v4/**', (route) =>
-		route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify(route.request().url().includes('/v4/areas/saved') ? AREAS : [])
-		})
-	);
 }
 
 const switchLanguage = async (page: Page, from: string, to: RegExp) => {
