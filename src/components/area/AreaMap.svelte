@@ -285,8 +285,17 @@ const addPlacesLayers = (m: MapLibreMap) => {
 const syncPlacesSource = (m: MapLibreMap, list: Place[]) => {
 	const source = m.getSource("places") as GeoJSONSource | undefined;
 	if (!source) return;
-	source.setData(buildFeatureCollection(list));
+	const collection = buildFeatureCollection(list);
+	source.setData(collection);
 	ensureSpritesForPlaces(m, list);
+	// E2E test hook, same idea as /map's __mapPlacesCount: the pins are on a
+	// WebGL canvas, so the area specs read how many places this area's map
+	// got. No-op outside tests.
+	if (typeof window !== "undefined") {
+		(
+			window as unknown as { __areaMapPlaces?: { name: string; count: number } }
+		).__areaMapPlaces = { name, count: collection.features.length };
+	}
 };
 
 // Register sprites + sources + layers + interaction handlers once per style.
