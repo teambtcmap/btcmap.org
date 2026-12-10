@@ -1,11 +1,10 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
 	expectGradeTable,
 	expectNotRemounted,
-	locale,
 	saveLanguage,
+	switchLanguage,
 	switchToEnglish
 } from './helpers';
 
@@ -110,11 +109,6 @@ test.describe('Country Area Pages', () => {
 // The page shows one name for the country: the one the breadcrumb has, in the
 // app language. The name from OSM is English.
 test.describe('Country name in the app language', () => {
-	const switchLanguage = async (page: Page, from: string, to: RegExp) => {
-		await page.getByRole('button', { name: locale(from).footer.language }).click();
-		await page.getByRole('dialog').getByRole('button', { name: to }).click();
-	};
-
 	test('a language switch keeps the name until the new one is in', async ({ page }) => {
 		test.setTimeout(90000);
 		await saveLanguage(page, 'de');
