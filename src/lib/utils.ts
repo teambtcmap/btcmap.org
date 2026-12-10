@@ -141,6 +141,11 @@ const GRADE_RANGES: { grade: Grade; from: number; to: number }[] = [
 export const getGrade = (upToDatePercent: number): Grade =>
 	GRADE_RANGES.find(({ from }) => upToDatePercent >= from)?.grade ?? 1;
 
+// A grade as five stars, the full ones first: the grade table and
+// GradeDisplay show it so
+export const gradeStars = (grade: number): string =>
+	"★".repeat(grade) + "☆".repeat(5 - grade);
+
 // The translate function, as the $_ store gives it out
 type Translate = typeof _ extends Readable<infer T> ? T : never;
 
@@ -159,7 +164,7 @@ export const gradeTable = (t: Translate): string => `<table>
 ${GRADE_RANGES.map(
 	({ grade, from, to }) => `    <tr>
         <td class='pr-3'>${from}-${to}%</td>
-        <td><span role="img" aria-label="${escapeHtml(t("gradeDisplay.ariaLabel", { values: { grade } }))}">${"★".repeat(grade)}${"☆".repeat(5 - grade)}</span></td>
+        <td><span role="img" aria-label="${escapeHtml(t("gradeDisplay.ariaLabel", { values: { grade } }))}">${gradeStars(grade)}</span></td>
     </tr>`,
 ).join("\n")}
 </tbody>

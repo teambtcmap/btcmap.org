@@ -25,6 +25,7 @@ import {
 	formatVerifiedHuman,
 	getCommunitiesAtCoordinates,
 	getGrade,
+	gradeStars,
 	gradeTable,
 	isValidLatitude,
 	isValidLightningTip,
@@ -561,6 +562,14 @@ describe("getGrade", () => {
 		expect(getGrade(25)).toBe(2);
 		expect(getGrade(24)).toBe(1);
 		expect(getGrade(0)).toBe(1);
+	});
+});
+
+describe("gradeStars", () => {
+	it("shows a grade as five stars, the full ones first", () => {
+		expect(gradeStars(5)).toBe("★★★★★");
+		expect(gradeStars(3)).toBe("★★★☆☆");
+		expect(gradeStars(1)).toBe("★☆☆☆☆");
 	});
 });
 
