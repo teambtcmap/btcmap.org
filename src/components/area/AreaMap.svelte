@@ -7,10 +7,12 @@ import type {
 	MapLayerMouseEvent,
 	Map as MapLibreMap,
 } from "maplibre-gl";
-import { onDestroy, onMount } from "svelte";
+import { onDestroy, untrack } from "svelte";
+import type { Instance } from "tippy.js";
 import tippy from "tippy.js";
 
-import { CLUSTERING_DISABLED_ZOOM, GradeTable } from "#lib/constants.js";
+import { CLUSTERING_DISABLED_ZOOM } from "#lib/constants.js";
+import { _ } from "#lib/i18n/index.js";
 import { computeBbox } from "#lib/map/bbox.js";
 import type { BtcmapMapHandle } from "#lib/map/createMap.js";
 import { createBtcmapMap } from "#lib/map/createMap.js";
@@ -20,7 +22,7 @@ import {
 } from "#lib/map/maplibreSprites.js";
 import { theme } from "#lib/theme.js";
 import type { Grade, Place } from "#lib/types.js";
-import { getGrade, isBoosted } from "#lib/utils.js";
+import { getGrade, gradeTable, isBoosted } from "#lib/utils.js";
 import AreaMerchantDrawer from "$components/area/AreaMerchantDrawer.svelte";
 import Icon from "$components/Icon.svelte";
 import MapLoadingEmbed from "$components/MapLoadingEmbed.svelte";
@@ -28,19 +30,27 @@ import MapUnsupportedFallback from "$components/MapUnsupportedFallback.svelte";
 import ShowTags from "$components/ShowTags.svelte";
 import TaggingIssues from "$components/TaggingIssues.svelte";
 
-import { browser } from "$app/env";
+type Props = {
+	name: string;
+	geoJSON: GeoJSON;
+	filteredPlaces: Place[];
+	// Latest report's up_to_date_percent for this area (same source AreaStats
+	// renders); undefined when the area has no report rows, or when the reports
+	// fetch failed — the stars stay in their loading state rather than
+	// fabricating a grade.
+	upToDatePercent?: number | undefined;
+	// Validated box:* camera hint from the SSR bundle (see areaSectionLoad).
+	// Camera-only, never containment; null falls back to fitting the polygon.
+	cameraBbox?: [number, number, number, number] | null;
+};
 
-export let name: string;
-export let geoJSON: GeoJSON;
-export let filteredPlaces: Place[];
-// Latest report's up_to_date_percent for this area (same source AreaStats
-// renders); undefined when the area has no report rows, or when the reports
-// fetch failed — the stars stay in their loading state rather than
-// fabricating a grade.
-export let upToDatePercent: number | undefined = undefined;
-// Validated box:* camera hint from the SSR bundle (see areaSectionLoad).
-// Camera-only, never containment; null falls back to fitting the polygon.
-export let cameraBbox: [number, number, number, number] | null = null;
+let {
+	name,
+	geoJSON,
+	filteredPlaces,
+	upToDatePercent = undefined,
+	cameraBbox = null,
+}: Props = $props();
 
 type PlaceFeature = {
 	type: "Feature";
@@ -66,7 +76,7 @@ const EMPTY_COLLECTION: PlaceFeatureCollection = {
 const AREA_OUTLINE_COLOR = "#0E95AF";
 
 // Local drawer state — mirrors the legacy Leaflet AreaMap component.
-let selectedMerchantId: number | null = null;
+let selectedMerchantId = $state<number | null>(null);
 
 const openDrawer = (id: number) => {
 	selectedMerchantId = id;
@@ -76,28 +86,32 @@ const closeDrawer = () => {
 	selectedMerchantId = null;
 };
 
-let grade: Grade | undefined;
 // Round before grading so the stars agree with AreaStats, which displays the
 // same value via toFixed(0) — a fractional 94.6 must not show "95%" in Stats
 // while the header grades it below the 95% five-star boundary.
-$: grade =
+const grade: Grade | undefined = $derived(
 	upToDatePercent === undefined
 		? undefined
-		: getGrade(Math.round(upToDatePercent));
+		: getGrade(Math.round(upToDatePercent)),
+);
 
-let gradeTooltip: HTMLButtonElement;
+let gradeTooltip = $state<HTMLButtonElement>();
+let gradeTippy: Instance | undefined;
 
-$: gradeTooltip &&
-	tippy([gradeTooltip], {
-		content: GradeTable,
-		allowHTML: true,
-	});
+// The grade table, created once; its text follows the app language
+$effect(() => {
+	if (!gradeTooltip) return;
+	const content = gradeTable($_);
+	if (gradeTippy) gradeTippy.setContent(content);
+	else gradeTippy = tippy(gradeTooltip, { content, allowHTML: true });
+});
 
-let mapContainer: HTMLDivElement;
-let map: MapLibreMap | undefined;
+let mapContainer = $state<HTMLDivElement>();
+// The MapLibre map goes to its own code as is: raw, not a proxy
+let map = $state.raw<MapLibreMap>();
 let mapHandle: BtcmapMapHandle | undefined;
-let mapLoaded = false;
-let styleLoaded = false;
+let mapLoaded = $state(false);
+let styleLoaded = $state(false);
 // Track last-applied props by reference so the area-change reactive only
 // fires on genuine prop turnover, not on theme-swap styleLoaded toggles.
 let lastAppliedGeoJSON: GeoJSON | undefined;
@@ -285,8 +299,17 @@ const addPlacesLayers = (m: MapLibreMap) => {
 const syncPlacesSource = (m: MapLibreMap, list: Place[]) => {
 	const source = m.getSource("places") as GeoJSONSource | undefined;
 	if (!source) return;
-	source.setData(buildFeatureCollection(list));
+	const collection = buildFeatureCollection(list);
+	source.setData(collection);
 	ensureSpritesForPlaces(m, list);
+	// E2E test hook, same idea as /map's __mapPlacesCount: the pins are on a
+	// WebGL canvas, so the area specs read how many places this area's map
+	// got. No-op outside tests.
+	if (typeof window !== "undefined") {
+		(
+			window as unknown as { __areaMapPlaces?: { name: string; count: number } }
+		).__areaMapPlaces = { name, count: collection.features.length };
+	}
 };
 
 // Register sprites + sources + layers + interaction handlers once per style.
@@ -370,19 +393,13 @@ const attachInteractions = (m: MapLibreMap) => {
 	});
 };
 
-let initialRenderComplete = false;
-let dataInitialized = false;
+let dataInitialized = $state(false);
 let destroyed = false;
-let webglUnsupported = false;
-
-onMount(() => {
-	if (browser) {
-		initialRenderComplete = true;
-	}
-});
+let webglUnsupported = $state(false);
 
 onDestroy(() => {
 	destroyed = true;
+	gradeTippy?.destroy();
 	mapHandle?.destroy();
 	mapHandle = undefined;
 	map = undefined;
@@ -394,7 +411,8 @@ onDestroy(() => {
 // cache evicts resolved promises on completion, so any sprites that didn't
 // survive a theme swap regenerate lazily against the new style.
 const initializeMap = async () => {
-	if (dataInitialized) return;
+	// The container is bound before the first effect runs
+	if (dataInitialized || !mapContainer) return;
 	dataInitialized = true;
 
 	const outcome = await createBtcmapMap({
@@ -430,9 +448,11 @@ const initializeMap = async () => {
 	map = outcome.handle.map;
 };
 
-$: if (initialRenderComplete && geoJSON && filteredPlaces && !dataInitialized) {
-	initializeMap();
-}
+// Effects run in the browser only, after the first render
+$effect(() => {
+	if (geoJSON && filteredPlaces && !dataInitialized)
+		untrack(() => initializeMap());
+});
 
 // The merchants section page (community/[area]/merchants,
 // country/[area]/merchants) reuses this AreaMap instance across
@@ -445,33 +465,43 @@ $: if (initialRenderComplete && geoJSON && filteredPlaces && !dataInitialized) {
 // Compare references (not identity-equality) so that theme-swap-driven
 // styleLoaded toggles don't trigger spurious rebuilds — only true prop
 // changes do.
-$: if (
-	map &&
-	styleLoaded &&
-	dataInitialized &&
-	(geoJSON !== lastAppliedGeoJSON ||
-		filteredPlaces !== lastAppliedFilteredPlaces)
-) {
-	lastAppliedGeoJSON = geoJSON;
-	lastAppliedFilteredPlaces = filteredPlaces;
-	const areaSource = map.getSource("area") as GeoJSONSource | undefined;
-	areaSource?.setData(geoJSON);
-	syncPlacesSource(map, filteredPlaces);
-	// Drawer pinned to a merchant that the new area doesn't contain →
-	// close it so the user isn't staring at details for a place that's
-	// no longer on the map. MultiPlaceMap has the same guard.
+$effect(() => {
+	// Both props are read on every run, before the guard, as the $: block
+	// depended on both: should the new places of another area come after
+	// its outline, the effect has to run again for them.
+	const currentGeoJSON = geoJSON;
+	const currentPlaces = filteredPlaces;
 	if (
-		selectedMerchantId !== null &&
-		!filteredPlaces.some((p) => p.id === selectedMerchantId)
+		map &&
+		styleLoaded &&
+		dataInitialized &&
+		(currentGeoJSON !== lastAppliedGeoJSON ||
+			currentPlaces !== lastAppliedFilteredPlaces)
 	) {
-		closeDrawer();
+		const m = map;
+		untrack(() => {
+			lastAppliedGeoJSON = currentGeoJSON;
+			lastAppliedFilteredPlaces = currentPlaces;
+			const areaSource = m.getSource("area") as GeoJSONSource | undefined;
+			areaSource?.setData(currentGeoJSON);
+			syncPlacesSource(m, currentPlaces);
+			// Drawer pinned to a merchant that the new area doesn't contain →
+			// close it so the user isn't staring at details for a place that's
+			// no longer on the map. MultiPlaceMap has the same guard.
+			if (
+				selectedMerchantId !== null &&
+				!currentPlaces.some((p) => p.id === selectedMerchantId)
+			) {
+				closeDrawer();
+			}
+			fitToArea(m, true);
+		});
 	}
-	fitToArea(map, true);
-}
+});
 
-$: if (map && styleLoaded) {
-	mapHandle?.setTheme($theme);
-}
+$effect(() => {
+	if (map && styleLoaded) mapHandle?.setTheme($theme);
+});
 </script>
 
 <section id="map-section">
@@ -483,25 +513,25 @@ $: if (map && styleLoaded) {
 		<div class="flex items-center space-x-1 text-link">
 			{#if dataInitialized && mapLoaded && grade !== undefined}
 				<div class="flex items-center space-x-1">
-					{#each Array(grade) as _, index (index)}
+					{#each Array(grade) as _star, index (index)}
 						<Icon type="fa" icon="star" w="16" h="16" />
 					{/each}
 				</div>
 
 				<div class="flex items-center space-x-1">
-					{#each Array(5 - grade) as _, index (index)}
+					{#each Array(5 - grade) as _star, index (index)}
 						<Icon type="fa" icon="star" w="16" h="16" class="opacity-25" />
 					{/each}
 				</div>
 			{:else}
 				<div class="flex items-center space-x-1">
-					{#each Array(5) as _, index (index)}
+					{#each Array(5) as _star, index (index)}
 						<Icon type="fa" icon="star" w="16" h="16" class="animate-pulse text-link/50" />
 					{/each}
 				</div>
 			{/if}
 
-			<button bind:this={gradeTooltip}>
+			<button bind:this={gradeTooltip} aria-label={$_('areaLeaderboard.gradeTooltipInfo')}>
 				<Icon type="fa" icon="circle-info" w="14" h="14" class="text-sm" />
 			</button>
 		</div>

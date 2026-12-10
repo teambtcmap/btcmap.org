@@ -6,7 +6,6 @@ import { _, locale } from "svelte-i18n";
 import tippy from "tippy.js";
 
 import { API_BASE } from "#lib/api-base.js";
-import { GradeTable } from "#lib/constants.js";
 import type { BtcmapTableFeatures } from "#lib/tableFeatures.js";
 import { btcmapTableFeatures } from "#lib/tableFeatures.js";
 import { theme } from "#lib/theme.js";
@@ -15,7 +14,7 @@ import type {
 	AreaLeaderboardRow,
 	AreaType,
 } from "#lib/types.js";
-import { debounce, errToast } from "#lib/utils.js";
+import { debounce, errToast, gradeTable } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import AreaLeaderboardDesktopTable from "$components/leaderboard/AreaLeaderboardDesktopTable.svelte";
@@ -201,7 +200,7 @@ const setHeaderTooltips = () => {
 	if (gradeTooltip) {
 		tippyInstances.push(
 			tippy(gradeTooltip, {
-				content: GradeTable,
+				content: gradeTable($_),
 				allowHTML: true,
 			}),
 		);

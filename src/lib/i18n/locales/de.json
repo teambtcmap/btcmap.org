@@ -950,6 +950,9 @@
 		"ariaLabelWithPercentage": "{grade} von 5 Sternen, {percentage}% aktuell",
 		"upToDate": "{percentage}% aktuell"
 	},
+	"gradeTable": {
+		"upToDate": "Aktuell"
+	},
 	"badges": {
 		"title": "Abzeichen",
 		"intro": "Du kannst Abzeichen für deine BTC Map-Beiträge verdienen, die auf deinem Profil angezeigt werden. Eine Idee für ein Abzeichen? Lass es uns wissen!",

@@ -2,7 +2,14 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import type { ApiLeaderboardArea } from '#lib/types.js';
-import { expectNotRemounted, locale, saveLanguage, stubMapData, switchToEnglish } from './helpers';
+import {
+	expectGradeTable,
+	expectNotRemounted,
+	locale,
+	saveLanguage,
+	stubMapData,
+	switchToEnglish
+} from './helpers';
 
 test.describe('Leaderboard pages', () => {
 	test('communities leaderboard loads data when accessed directly', async ({ page }) => {
@@ -77,6 +84,10 @@ async function expectGradeTexts(page: Page, language: string) {
 	}
 }
 
+// The info button of the "Grade" column, which opens the grade table
+const gradeInfo = (page: Page, language: string) =>
+	page.getByRole('button', { name: locale(language).areaLeaderboard.gradeTooltipInfo });
+
 test.describe('Grades on the leaderboards', () => {
 	// The prod build's service worker hides the data requests from page.route
 	test.use({ serviceWorkers: 'block' });
@@ -103,6 +114,30 @@ test.describe('Grades on the leaderboards', () => {
 
 			await expectGradeTexts(page, 'en');
 			await expectNotRemounted(stars);
+		});
+
+		test(`the grade table of the ${areas} is in the app language, also after a switch`, async ({
+			page
+		}) => {
+			await stubMapData(page);
+			await page.route(`https://api.btcmap.org/v4/${areas}/top`, (route) =>
+				route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify(AREAS)
+				})
+			);
+			await saveLanguage(page, 'de');
+			await page.goto(`/${areas}/leaderboard`);
+			await expect(starsOf(page, GRADES[0].stars)).toBeVisible({ timeout: 30000 });
+
+			await expectGradeTable(page, gradeInfo(page, 'de'), 'de');
+
+			const table = page.getByRole('table');
+			await switchToEnglish(page, 'de', table);
+
+			await expectGradeTable(page, gradeInfo(page, 'en'), 'en');
+			await expectNotRemounted(table);
 		});
 	}
 });

@@ -919,6 +919,9 @@
 		"ariaLabelWithPercentage": "{grade} от 5 звезди, {percentage}% актуално",
 		"upToDate": "{percentage}% актуално"
 	},
+	"gradeTable": {
+		"upToDate": "Актуалност"
+	},
 	"badges": {
 		"title": "Значки",
 		"intro": "Можете да печелите значки за приносите си в BTC Map, които ще се показват в профила ви. Имате идея за значка? Кажете ни!",

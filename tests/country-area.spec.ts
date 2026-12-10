@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, saveLanguage } from './helpers';
+import {
+	expectGradeTable,
+	expectNotRemounted,
+	locale,
+	saveLanguage,
+	switchToEnglish
+} from './helpers';
 
 declare global {
 	interface Window {
@@ -54,6 +60,51 @@ test.describe('Country Area Pages', () => {
 			await page.waitForLoadState('domcontentloaded');
 		}
 	});
+
+	// The map is a WebGL canvas: AreaMap tells how many places it got
+	// (window.__areaMapPlaces). The same AreaMap stays on a move to another
+	// country without a reload, and its area-change effect has to give the
+	// map the new country's places.
+	test('a move to another country without a reload brings its places to the map', async ({
+		page
+	}) => {
+		// the ~29k places come from the CDN before the containment sweep
+		test.setTimeout(240000);
+		const placesOnMap = () =>
+			page.evaluate(
+				() =>
+					(window as unknown as { __areaMapPlaces?: { name: string; count: number } })
+						.__areaMapPlaces
+			);
+		await page.goto('/country/za/merchants');
+		await expect
+			.poll(async () => (await placesOnMap())?.count ?? 0, { timeout: 120000 })
+			.toBeGreaterThan(0);
+		const before = await placesOnMap();
+
+		// A link the router handles, so the same AreaMap stays
+		await page.evaluate(() => {
+			window.sameDocument = true;
+			const link = document.createElement('a');
+			link.href = '/country/de/merchants';
+			link.id = 'test-country-link';
+			link.textContent = 'next country';
+			document.querySelector('main')?.append(link);
+		});
+		await page.locator('#test-country-link').click();
+		await expect(page).toHaveURL(/\/country\/de\/merchants$/, { timeout: 30000 });
+
+		await expect
+			.poll(
+				async () => {
+					const now = await placesOnMap();
+					return now && now.name !== before?.name ? now.count : 0;
+				},
+				{ timeout: 60000 }
+			)
+			.toBeGreaterThan(0);
+		expect(await page.evaluate(() => window.sameDocument)).toBe(true);
+	});
 });
 
 // The page shows one name for the country: the one the breadcrumb has, in the
@@ -99,6 +150,29 @@ test.describe('Country name in the app language', () => {
 		await expectNotRemounted(heading);
 		const seen = (await page.evaluate(() => window.countryNamesSeen)) ?? [];
 		expect(seen.filter((text) => text.includes('South Africa'))).toEqual([]);
+	});
+
+	// The info button next to the stars of the map opens the grade table
+	test('the grade table of the map is in the app language, also after a switch', async ({
+		page
+	}) => {
+		test.setTimeout(90000);
+		await saveLanguage(page, 'de');
+		await page.goto('/country/za/merchants');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Südafrika', {
+			timeout: 30000
+		});
+
+		const mapTitle = page.locator('#map-section h3');
+		const gradeInfo = mapTitle.getByRole('button');
+		await expect(gradeInfo).toHaveAccessibleName('Informationen über Bewertungs-Metrik');
+		await expectGradeTable(page, gradeInfo, 'de');
+
+		await switchToEnglish(page, 'de', mapTitle);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('South Africa');
+		await expect(gradeInfo).toHaveAccessibleName('Information about Grade metric');
+		await expectGradeTable(page, gradeInfo, 'en');
+		await expectNotRemounted(mapTitle);
 	});
 
 	test('a move to another country without a reload shows its name', async ({ page }) => {

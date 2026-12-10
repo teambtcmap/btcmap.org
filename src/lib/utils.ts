@@ -7,12 +7,14 @@ import { isThisYear } from "date-fns/isThisYear";
 import { isToday } from "date-fns/isToday";
 import { parseISO } from "date-fns/parseISO";
 import { subDays } from "date-fns/subDays";
+import type { Readable } from "svelte/store";
 import { get } from "svelte/store";
 import { toast } from "svelte-sonner";
 
 import { API_BASE } from "#lib/api-base.js";
 import api from "#lib/axios.js";
 import { MERCHANT_LIST_MAX_ITEMS } from "#lib/constants.js";
+import type { _ } from "#lib/i18n/index.js";
 import { completePlaceUrl, getPlaceDetails } from "#lib/placeDetails.js";
 import { areas } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
@@ -126,20 +128,47 @@ export const formatElementID = (id: string) => {
 	return elementIdFormatted;
 };
 
-export const getGrade = (upToDatePercent: number): Grade => {
-	switch (true) {
-		case upToDatePercent >= 95:
-			return 5;
-		case upToDatePercent >= 75:
-			return 4;
-		case upToDatePercent >= 50:
-			return 3;
-		case upToDatePercent >= 25:
-			return 2;
-		default:
-			return 1;
-	}
-};
+// The share of up-to-date places each grade needs, best first. getGrade
+// and the grade table both read it.
+const GRADE_RANGES: { grade: Grade; from: number; to: number }[] = [
+	{ grade: 5, from: 95, to: 100 },
+	{ grade: 4, from: 75, to: 95 },
+	{ grade: 3, from: 50, to: 75 },
+	{ grade: 2, from: 25, to: 50 },
+	{ grade: 1, from: 0, to: 25 },
+];
+
+export const getGrade = (upToDatePercent: number): Grade =>
+	GRADE_RANGES.find(({ from }) => upToDatePercent >= from)?.grade ?? 1;
+
+// A grade as five stars, the full ones first: the grade table and
+// GradeDisplay show it so
+export const gradeStars = (grade: number): string =>
+	"★".repeat(grade) + "☆".repeat(5 - grade);
+
+// The translate function, as the $_ store gives it out
+type Translate = typeof _ extends Readable<infer T> ? T : never;
+
+// The grade table of the info buttons next to the stars (both leaderboards,
+// the area pages), as HTML for tippy, in the language of `t`. A grade shows
+// as stars, with the label GradeDisplay gives its stars. The range keeps a
+// gap to the stars whatever the width of the translated header above it.
+export const gradeTable = (t: Translate): string => `<table>
+<thead>
+    <tr>
+        <th class='mr-1 inline-block'>${escapeHtml(t("gradeTable.upToDate"))}</th>
+        <th>${escapeHtml(t("areaLeaderboard.grade"))}</th>
+    </tr>
+</thead>
+<tbody>
+${GRADE_RANGES.map(
+	({ grade, from, to }) => `    <tr>
+        <td class='pr-3'>${from}-${to}%</td>
+        <td><span role="img" aria-label="${escapeHtml(t("gradeDisplay.ariaLabel", { values: { grade } }))}">${gradeStars(grade)}</span></td>
+    </tr>`,
+).join("\n")}
+</tbody>
+</table>`;
 
 export const getIssueIcon = (issue_code: string): IssueIcon => {
 	if (issue_code.startsWith("invalid_tag_value")) {

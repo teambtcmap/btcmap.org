@@ -1,7 +1,19 @@
+import { get } from "svelte/store";
+import { _, addMessages, init, locale } from "svelte-i18n";
 import { toast } from "svelte-sonner";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from "vitest";
 
 import { MERCHANT_LIST_MAX_ITEMS } from "#lib/constants.js";
+import de from "#lib/i18n/locales/de.json";
+import en from "#lib/i18n/locales/en.json";
 import type { Area } from "#lib/types.js";
 
 import {
@@ -13,6 +25,8 @@ import {
 	formatVerifiedHuman,
 	getCommunitiesAtCoordinates,
 	getGrade,
+	gradeStars,
+	gradeTable,
 	isValidLatitude,
 	isValidLightningTip,
 	isValidLongitude,
@@ -548,6 +562,76 @@ describe("getGrade", () => {
 		expect(getGrade(25)).toBe(2);
 		expect(getGrade(24)).toBe(1);
 		expect(getGrade(0)).toBe(1);
+	});
+});
+
+describe("gradeStars", () => {
+	it("shows a grade as five stars, the full ones first", () => {
+		expect(gradeStars(5)).toBe("★★★★★");
+		expect(gradeStars(3)).toBe("★★★☆☆");
+		expect(gradeStars(1)).toBe("★☆☆☆☆");
+	});
+});
+
+describe("gradeTable", () => {
+	beforeAll(() => {
+		addMessages("en", en);
+		addMessages("de", de);
+		// Texts with the characters HTML gives a meaning to
+		addMessages("xx", {
+			...en,
+			gradeTable: { upToDate: 'Up <to> "date" & more' },
+			gradeDisplay: { ...en.gradeDisplay, ariaLabel: '{grade} "stars" <b>' },
+		});
+		init({ fallbackLocale: "en", initialLocale: "en" });
+	});
+
+	// The table as the browser reads it, in a language of the app
+	const tableIn = (language: string) => {
+		locale.set(language);
+		const table = new DOMParser().parseFromString(
+			gradeTable(get(_)),
+			"text/html",
+		);
+		return {
+			headers: [...table.querySelectorAll("th")].map((th) => th.textContent),
+			rows: [...table.querySelectorAll("tbody tr")].map((row) => {
+				const [range, grade] = row.querySelectorAll("td");
+				const stars = grade.querySelector('[role="img"]');
+				return [
+					range.textContent,
+					stars?.textContent,
+					stars?.getAttribute("aria-label"),
+				];
+			}),
+		};
+	};
+
+	it("names the columns in the app language", () => {
+		expect(tableIn("de").headers).toEqual(["Aktuell", "Bewertung"]);
+		expect(tableIn("en").headers).toEqual(["Up-To-Date", "Grade"]);
+	});
+
+	it("shows each grade as stars, labelled in the app language", () => {
+		expect(tableIn("de").rows).toEqual([
+			["95-100%", "★★★★★", "5 von 5 Sternen"],
+			["75-95%", "★★★★☆", "4 von 5 Sternen"],
+			["50-75%", "★★★☆☆", "3 von 5 Sternen"],
+			["25-50%", "★★☆☆☆", "2 von 5 Sternen"],
+			["0-25%", "★☆☆☆☆", "1 von 5 Sternen"],
+		]);
+		expect(tableIn("en").rows[0]).toEqual([
+			"95-100%",
+			"★★★★★",
+			"5 out of 5 stars",
+		]);
+	});
+
+	it("keeps a translated text as text", () => {
+		const { headers, rows } = tableIn("xx");
+		expect(headers[0]).toBe('Up <to> "date" & more');
+		expect(rows[0][2]).toBe('5 "stars" <b>');
+		expect(rows[0][1]).toBe("★★★★★");
 	});
 });
 

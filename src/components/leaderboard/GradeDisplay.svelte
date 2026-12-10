@@ -2,6 +2,7 @@
 import tippy from "tippy.js";
 
 import { _ } from "#lib/i18n/index.js";
+import { gradeStars } from "#lib/utils.js";
 
 type Props = {
 	grade?: number;
@@ -51,7 +52,7 @@ $effect(() => {
 			? $_("gradeDisplay.ariaLabelWithPercentage", { values: { grade, percentage: percent } })
 			: $_("gradeDisplay.ariaLabel", { values: { grade } })}
 	>
-		{'★'.repeat(grade)}{'☆'.repeat(5 - grade)}
+		{gradeStars(grade)}
 	</div>
 {:else}
 	<span class="text-primary dark:text-white {sizeClasses[size]}">N/A</span>
