@@ -54,7 +54,7 @@
 		"taggingIssues": "Problèmes de marquage",
 		"communities": "Communautés",
 		"countries": "Pays",
-		"mySaved": "Mes enregistrements",
+		"mySaved": "Enregistrés",
 		"myActivity": "Mon activité",
 		"account": "Compte",
 		"login": "Se connecter",
@@ -64,7 +64,7 @@
 		"myNotes": "Mes notes"
 	},
 	"saved": {
-		"title": "Mes enregistrements",
+		"title": "Enregistrés",
 		"places": "Lieux",
 		"areas": "Zones",
 		"empty": "Enregistrez des lieux et des zones pour les retrouver ici.",

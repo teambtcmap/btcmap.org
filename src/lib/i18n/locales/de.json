@@ -81,7 +81,7 @@
 		"filterAreas": "Gebiete",
 		"placeFallback": "Ort {id}",
 		"areaFallback": "Gebiet {id}",
-		"timeWindow": "{days, plural, one {Zeige Aktivität des letzten Tages} other {Zeige Aktivität der letzten # Tage}}",
+		"timeWindow": "{days, plural, one {Aktivität des letzten Tages} other {Aktivität der letzten # Tage}}",
 		"typeAdded": "Hinzugefügt",
 		"typeUpdated": "Aktualisiert",
 		"typeDeleted": "Gelöscht",
@@ -89,7 +89,7 @@
 		"typeBoosted": "Geboostet",
 		"noTypesSelected": "Wähle oben mindestens eine Aktivitätsart aus",
 		"noMatchingTypes": "Keine Aktivität passt zu den gewählten Arten.",
-		"newSinceLastVisit": "{count} neu seit deinem letzten Besuch"
+		"newSinceLastVisit": "{count, plural, one {# neuer Eintrag seit deinem letzten Besuch} other {# neue Einträge seit deinem letzten Besuch}}"
 	},
 	"search": {
 		"placeholderPlaces": "Orte suchen...",

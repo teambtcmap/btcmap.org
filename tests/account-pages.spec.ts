@@ -44,9 +44,7 @@ test.describe('Account pages in the app language', () => {
 			})
 		).toBeVisible();
 		// timeWindow is an ICU plural: the German "other" form, for 30 days
-		await expect(
-			page.getByText('Zeige Aktivität der letzten 30 Tage', { exact: true })
-		).toBeVisible();
+		await expect(page.getByText('Aktivität der letzten 30 Tage', { exact: true })).toBeVisible();
 		for (const type of ['Hinzugefügt', 'Aktualisiert', 'Gelöscht', 'Kommentiert', 'Geboostet']) {
 			await expect(page.getByRole('button', { name: new RegExp(`^${type}`) })).toBeVisible();
 		}
