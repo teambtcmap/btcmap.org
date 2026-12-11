@@ -453,7 +453,7 @@
 		"hours": "Openingstijden",
 		"noActivity": "Geen activiteit om weer te geven.",
 		"loadMore": "Laad meer",
-		"viewOnMainMap": "Bekijk op hoofdkaart"
+		"openMap": "Kaart openen"
 	},
 	"comments": {
 		"title": "Reacties",

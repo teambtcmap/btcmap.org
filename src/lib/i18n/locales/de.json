@@ -373,7 +373,7 @@
 		"hours": "Öffnungszeiten",
 		"noActivity": "Keine Aktivität anzuzeigen.",
 		"loadMore": "Mehr laden",
-		"viewOnMainMap": "Auf Hauptkarte anzeigen"
+		"openMap": "Karte öffnen"
 	},
 	"comments": {
 		"title": "Kommentare",

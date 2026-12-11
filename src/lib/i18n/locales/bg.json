@@ -469,7 +469,7 @@
 		"hours": "Часове",
 		"loadMore": "Зареди още",
 		"noActivity": "Няма активност за показване.",
-		"viewOnMainMap": "Преглед на основната карта"
+		"openMap": "Отвори карта"
 	},
 	"leaderboard": {
 		"created": "Създадени",

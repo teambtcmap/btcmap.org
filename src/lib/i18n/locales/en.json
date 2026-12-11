@@ -453,7 +453,7 @@
 		"hours": "Hours",
 		"noActivity": "No activity to display.",
 		"loadMore": "Load More",
-		"viewOnMainMap": "View on main map"
+		"openMap": "Open map"
 	},
 	"comments": {
 		"title": "Comments",
