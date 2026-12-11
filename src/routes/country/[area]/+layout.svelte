@@ -18,11 +18,11 @@ const data = $derived(page.data as AreaPageProps);
 // The country name in the app language: a new country starts from its OSM
 // name, a language switch keeps the current name until the new one is in, so
 // it does not flash back to English
-const countryDisplayName = createCountryName(
-	() => data.id ?? "",
-	() => data.name ?? "",
-	() => $locale ?? "en",
-);
+const countryDisplayName = createCountryName({
+	code: () => data.id ?? "",
+	osmName: () => data.name ?? "",
+	locale: () => $locale ?? "en",
+});
 
 const routes = $derived([
 	{ name: $_("nav.countries"), url: "/countries" },

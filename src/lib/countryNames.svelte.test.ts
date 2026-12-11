@@ -167,11 +167,11 @@ async function setupName(firstOsmName = "Germany") {
 	let locale = $state("de");
 	let name: ReturnType<typeof createCountryName> | undefined;
 	const destroy = $effect.root(() => {
-		name = createCountryName(
-			() => code,
-			() => osmName,
-			() => locale,
-		);
+		name = createCountryName({
+			code: () => code,
+			osmName: () => osmName,
+			locale: () => locale,
+		});
 	});
 	onTestFinished(destroy);
 	await flush();

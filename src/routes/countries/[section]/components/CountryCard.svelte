@@ -13,11 +13,11 @@ type Props = {
 let { id, name }: Props = $props();
 
 // The name in the app language; the OSM name until it is in
-const localizedName = createCountryName(
-	() => id,
-	() => name,
-	() => $locale ?? "en",
-);
+const localizedName = createCountryName({
+	code: () => id,
+	osmName: () => name,
+	locale: () => $locale ?? "en",
+});
 
 function showFallbackImage(event: Event) {
 	(event.currentTarget as HTMLImageElement).src = "/images/bitcoin.svg";

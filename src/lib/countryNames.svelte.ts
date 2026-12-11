@@ -36,11 +36,16 @@ export const createSavedAreaNames = (
 // has replaced is dropped. $effect.pre, so a new country shows its own name
 // from its first render, not the name of the one before.
 // Call it while the component is set up: the lookup runs in an $effect.
-export const createCountryName = (
-	code: () => string,
-	osmName: () => string,
-	locale: () => string,
-) => {
+// The values come by name, as three strings in a row are easy to swap.
+export const createCountryName = ({
+	code,
+	osmName,
+	locale,
+}: {
+	code: () => string;
+	osmName: () => string;
+	locale: () => string;
+}) => {
 	let name = $state(untrack(osmName));
 	// The country the name belongs to (not state: only the effect reads it)
 	let nameFor = untrack(code);
