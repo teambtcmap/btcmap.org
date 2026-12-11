@@ -53,6 +53,20 @@ describe("detectDirectionsPlatform", () => {
 			10,
 			"other",
 		],
+		// Chrome on a large Android tablet asks for desktop sites by default
+		// and drops "Android" from its user agent
+		[
+			"Chrome on an Android tablet in desktop mode",
+			"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+			5,
+			"android",
+		],
+		[
+			"Chrome on a ChromeOS touchscreen",
+			"Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+			10,
+			"other",
+		],
 		[
 			"Firefox on Linux",
 			"Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
@@ -91,7 +105,7 @@ describe("directionsLink", () => {
 	it("hands Android a geo: link with a labelled pin, for the system's app picker", () => {
 		expect(directionsLink(place, "android")).toEqual({
 			href: "geo:0,0?q=47.3769,8.5417(Caf%C3%A9%20Gr%C3%BCezi)",
-			external: false,
+			newTab: false,
 		});
 	});
 
@@ -110,21 +124,21 @@ describe("directionsLink", () => {
 	it("hands iPhones and iPads directions in Apple Maps, which the system opens in the app", () => {
 		expect(directionsLink(place, "ios")).toEqual({
 			href: "https://maps.apple.com/?daddr=47.3769,8.5417",
-			external: false,
+			newTab: false,
 		});
 	});
 
 	it("opens Apple Maps directions in a new tab on a Mac, where other browsers show the web version", () => {
 		expect(directionsLink(place, "mac")).toEqual({
 			href: "https://maps.apple.com/?daddr=47.3769,8.5417",
-			external: true,
+			newTab: true,
 		});
 	});
 
 	it("opens OpenStreetMap directions in a new tab everywhere else", () => {
 		expect(directionsLink(place, "other")).toEqual({
 			href: "https://www.openstreetmap.org/directions?to=47.3769,8.5417",
-			external: true,
+			newTab: true,
 		});
 	});
 });
