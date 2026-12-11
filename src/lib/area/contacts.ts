@@ -16,8 +16,8 @@ export const extractContacts = (tags: AreaTags): AreaContacts => {
 	return contacts;
 };
 
-const LNURL = /^lnurl1[a-z0-9]+$/i;
-const LIGHTNING_ADDRESS = /^[^@\s/:]+@[^@\s/:]+\.[^@\s/:]+$/;
+const LNURL_PATTERN = /^lnurl1[a-z0-9]+$/i;
+const LIGHTNING_ADDRESS_PATTERN = /^[^@\s/:]+@[^@\s/:]+\.[^@\s/:]+$/;
 
 type AreaTip = { destination: string; type: TipType };
 
@@ -29,11 +29,9 @@ type AreaTip = { destination: string; type: TipType };
 const readTip = (value: string | undefined): AreaTip | undefined => {
 	if (!value) return undefined;
 	const bare = value.replace(/^lightning:/i, "");
-	if (LNURL.test(bare) || LIGHTNING_ADDRESS.test(bare)) {
+	if (LNURL_PATTERN.test(bare) || LIGHTNING_ADDRESS_PATTERN.test(bare)) {
 		return { type: TipType.Address, destination: bare };
 	}
-	// A lightning: URI with nothing a wallet can pay again
-	if (bare !== value) return undefined;
 	// Only http(s): Tip opens a URL tip in a new tab
 	const url = safeHttpUrl(value);
 	return url ? { type: TipType.Url, destination: url } : undefined;

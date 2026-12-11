@@ -36,7 +36,7 @@ const sponsor = $derived(area.sponsor);
 const hasContact = $derived(Object.keys(data.contacts).length > 0);
 const verifiedDate = $derived(data.verifiedDate || area["verified:date"]);
 const isVerifiedDateStale = $derived(!isRecentlyVerified(verifiedDate));
-const lightning = $derived(extractTip(area));
+const tip = $derived(extractTip(area));
 </script>
 
 <section id="profile" class="space-y-8">
@@ -133,8 +133,8 @@ const lightning = $derived(extractTip(area));
 			<Socials contacts={data.contacts} />
 		{/if}
 
-		{#if lightning}
-			<Tip destination={lightning.destination} type={lightning.type} user={name} />
+		{#if tip}
+			<Tip destination={tip.destination} type={tip.type} user={name} />
 		{/if}
 	{/if}
 </section>
