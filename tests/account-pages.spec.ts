@@ -43,19 +43,24 @@ const ACTIVITY: ActivityItem[] = [
 	}
 ];
 
-// The feed answers with the events, or fails when there are none. Registered
-// after signedInWithSaved, so it is tried first.
-const stubActivity = (page: Page, events?: ActivityItem[]) =>
+// The feed answers with these events. Registered after signedInWithSaved, so
+// it is tried first.
+const stubActivity = (page: Page, events: ActivityItem[]) =>
 	page.route(
 		(url) => url.pathname === '/v4/activity',
 		(route) =>
-			events
-				? route.fulfill({
-						status: 200,
-						contentType: 'application/json',
-						body: JSON.stringify(events)
-					})
-				: route.fulfill({ status: 500 })
+			route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify(events)
+			})
+	);
+
+// The feed fails to load
+const stubActivityFailure = (page: Page) =>
+	page.route(
+		(url) => url.pathname === '/v4/activity',
+		(route) => route.fulfill({ status: 500 })
 	);
 
 // The user menu, /user/saved, /user/activity and the prompt to save without an
@@ -145,7 +150,7 @@ test.describe('Account pages in the app language', () => {
 
 	test('the activity that fails to load says so in German', async ({ page }) => {
 		await signedInWithSaved(page);
-		await stubActivity(page);
+		await stubActivityFailure(page);
 		await saveLanguage(page, 'de');
 		await page.goto('/user/activity');
 
