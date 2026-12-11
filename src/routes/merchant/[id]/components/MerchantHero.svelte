@@ -1,6 +1,7 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
 import { buildMerchantMapHref } from "#lib/merchantDrawerHash.js";
+import type { MerchantPageData } from "#lib/types.js";
 import Icon from "$components/Icon.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 import StaticMapPreview from "$components/StaticMapPreview.svelte";
@@ -8,7 +9,7 @@ import StaticMapPreview from "$components/StaticMapPreview.svelte";
 // Compact identity hero: a non-interactive map preview with Save +
 // "View on main map" overlaid on top and the name/address on a scrim below.
 type Props = {
-	id: string | number;
+	id: MerchantPageData["id"];
 	name: string;
 	address?: string;
 	// Already-resolved Material icon name for the category marker.
@@ -22,7 +23,7 @@ type Props = {
 let {
 	id,
 	name,
-	address = undefined,
+	address,
 	icon,
 	lat,
 	long,
