@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import type en from '#lib/i18n/locales/en.json';
+import type { Session } from '#lib/session.js';
 
 export const MARKER_LOAD_TIMEOUT = 60000;
 
@@ -78,21 +79,25 @@ const SAVED_AREAS = [
 	{ id: 3, name: 'Spain', type: '', url_alias: 'es' }
 ];
 
-// Signed in with the three areas saved. Registered after stubMapData, whose
-// catch-all also answers /v4/: Playwright tries the last route first.
-export async function signedInWithSavedAreas(page: Page) {
-	await page.addInitScript(() => {
+// Signed in with the three areas saved, and the places given. Registered
+// after stubMapData, whose catch-all also answers /v4/: Playwright tries the
+// last route first.
+export async function signedInWithSaved(
+	page: Page,
+	savedPlaces: Session['savedPlaces'] = []
+) {
+	await page.addInitScript((places) => {
 		localStorage.setItem(
 			'btcmap_session',
 			JSON.stringify({
 				username: 'satoshi',
 				token: 'test-token',
-				savedPlaces: [],
+				savedPlaces: places,
 				savedAreas: [1, 2, 3],
 				npub: null
 			})
 		);
-	});
+	}, savedPlaces);
 	await stubMapData(page);
 	await page.route('**/v4/**', (route) =>
 		route.fulfill({

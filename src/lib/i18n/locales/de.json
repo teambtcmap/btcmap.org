@@ -192,6 +192,9 @@
 		"navigate": "Navigieren",
 		"edit": "Bearbeiten",
 		"share": "Teilen",
+		"save": "Speichern",
+		"unsave": "Entfernen",
+		"saveFailed": "Speichern fehlgeschlagen",
 		"call": "Anrufen",
 		"email": "E-Mail",
 		"website": "Webseite",
@@ -378,6 +381,7 @@
 	"comments": {
 		"title": "Kommentare",
 		"add": "Kommentar hinzufügen",
+		"adding": "Kommentieren...",
 		"none": "Noch keine Kommentare."
 	},
 	"errorPage": {
@@ -457,7 +461,9 @@
 		"merchant": "Händler",
 		"country": "Land",
 		"community": "Community",
-		"supertagger": "Supertagger"
+		"supertagger": "Supertagger",
+		"communityFallbackDescription": "{name}: Finde Orte, an denen du mit Bitcoin bezahlen kannst. Sieh dir Händler und Community-Statistiken an und vernetze dich mit lokalen Kontakten.",
+		"countryFallbackDescription": "{name}: Finde Orte, an denen du mit Bitcoin bezahlen kannst. Sieh dir Händler und Länderstatistiken an und entdecke lokale Communities."
 	},
 	"communityMap": {
 		"viewCommunity": "Community anzeigen",
@@ -847,6 +853,16 @@
 		"supertaggersError": "Couldn't load top editors. Please try again later.",
 		"activity": "Aktivität",
 		"noActivity": "Keine Aktivität anzuzeigen.",
+		"loadError": "Aktivität konnte nicht geladen werden.",
+		"retry": "Erneut versuchen",
+		"was": "—",
+		"created": "erstellt",
+		"updated": "aktualisiert",
+		"deleted": "gelöscht",
+		"by": "von",
+		"boosted": "geboostet",
+		"forDays": "für {days, plural, one {# Tag} other {# Tage}}",
+		"commented": "—",
 		"atomFeeds": "Atom Feeds",
 		"newPlaces": "Neue Orte",
 		"newComments": "Neue Kommentare"
@@ -1328,6 +1344,14 @@
 		"usernameTaken": "Dieser Benutzername ist bereits vergeben. Versuche einen anderen.",
 		"haveAccount": "Du hast bereits ein Konto?",
 		"signIn": "Mit Passwort oder Nostr anmelden"
+	},
+	"save": {
+		"prompt": {
+			"titlePlace": "Diesen Ort speichern",
+			"titleArea": "Dieses Gebiet speichern",
+			"descriptionPlace": "Melde dich bei deinem bestehenden Konto an oder erstelle ein neues, um deine gespeicherten Orte zu behalten.",
+			"descriptionArea": "Melde dich bei deinem bestehenden Konto an oder erstelle ein neues, um deine gespeicherten Gebiete zu behalten."
+		}
 	},
 	"placePhotos": {
 		"title": "Fotos",

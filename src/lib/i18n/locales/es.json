@@ -192,6 +192,9 @@
 		"navigate": "Navegar",
 		"edit": "Editar",
 		"share": "Compartir",
+		"save": "Guardar",
+		"unsave": "Quitar",
+		"saveFailed": "Error al guardar",
 		"call": "Llamar",
 		"email": "Correo",
 		"website": "Sitio web",
@@ -378,6 +381,7 @@
 	"comments": {
 		"title": "Comentarios",
 		"add": "Agregar Comentario",
+		"adding": "Comentando...",
 		"none": "Aún no hay comentarios."
 	},
 	"errorPage": {
@@ -457,7 +461,9 @@
 		"merchant": "Comercio",
 		"country": "País",
 		"community": "Comunidad",
-		"supertagger": "Supertagger"
+		"supertagger": "Supertagger",
+		"communityFallbackDescription": "{name}: encuentra lugares para gastar bitcoin. Explora los comercios, consulta las estadísticas de la comunidad y conecta con contactos locales.",
+		"countryFallbackDescription": "{name}: encuentra lugares para gastar bitcoin. Explora los comercios, consulta las estadísticas del país y descubre comunidades locales."
 	},
 	"communityMap": {
 		"viewCommunity": "Ver Comunidad",
@@ -847,6 +853,16 @@
 		"supertaggersError": "Couldn't load top editors. Please try again later.",
 		"activity": "Actividad",
 		"noActivity": "No hay actividad para mostrar.",
+		"loadError": "No se pudo cargar la actividad.",
+		"retry": "Intentar de nuevo",
+		"was": "fue",
+		"created": "creado",
+		"updated": "actualizado",
+		"deleted": "eliminado",
+		"by": "por",
+		"boosted": "impulsado",
+		"forDays": "durante {days, plural, one {# día} other {# días}}",
+		"commented": "—",
 		"atomFeeds": "Feeds Atom",
 		"newPlaces": "Nuevos Lugares",
 		"newComments": "Nuevos Comentarios"
@@ -1328,6 +1344,14 @@
 		"usernameTaken": "Ese nombre de usuario ya está en uso. Prueba con otro.",
 		"haveAccount": "¿Ya tienes una cuenta?",
 		"signIn": "Iniciar sesión con contraseña o Nostr"
+	},
+	"save": {
+		"prompt": {
+			"titlePlace": "Guardar este lugar",
+			"titleArea": "Guardar esta área",
+			"descriptionPlace": "Inicia sesión en tu cuenta existente o crea una nueva para conservar tus lugares guardados.",
+			"descriptionArea": "Inicia sesión en tu cuenta existente o crea una nueva para conservar tus áreas guardadas."
+		}
 	},
 	"placePhotos": {
 		"title": "Fotos",

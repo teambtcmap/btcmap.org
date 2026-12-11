@@ -192,6 +192,9 @@
 		"navigate": "Itinéraire",
 		"edit": "Modifier",
 		"share": "Partager",
+		"save": "Enregistrer",
+		"unsave": "Retirer",
+		"saveFailed": "Échec de l'enregistrement",
 		"call": "Appeler",
 		"email": "E-mail",
 		"website": "Site web",
@@ -378,6 +381,7 @@
 	"comments": {
 		"title": "Commentaires",
 		"add": "Ajouter un commentaire",
+		"adding": "Commentaire en cours...",
 		"none": "Aucun commentaire pour le moment."
 	},
 	"errorPage": {
@@ -457,7 +461,9 @@
 		"merchant": "Commerce",
 		"country": "Pays",
 		"community": "Communauté",
-		"supertagger": "Supertagger"
+		"supertagger": "Supertagger",
+		"communityFallbackDescription": "{name} : trouvez des lieux où payer en bitcoin. Parcourez les commerces, consultez les statistiques de la communauté et entrez en contact avec ses membres.",
+		"countryFallbackDescription": "{name} : trouvez des lieux où payer en bitcoin. Parcourez les commerces, consultez les statistiques du pays et découvrez les communautés locales."
 	},
 	"communityMap": {
 		"viewCommunity": "Voir la communauté",
@@ -847,6 +853,16 @@
 		"supertaggersError": "Couldn't load top editors. Please try again later.",
 		"activity": "Activité",
 		"noActivity": "Aucune activité à afficher.",
+		"loadError": "Impossible de charger l'activité.",
+		"retry": "Réessayer",
+		"was": "a été",
+		"created": "créé",
+		"updated": "mis à jour",
+		"deleted": "supprimé",
+		"by": "par",
+		"boosted": "boosté",
+		"forDays": "pour {days, plural, one {# jour} other {# jours}}",
+		"commented": "—",
 		"atomFeeds": "Flux Atom",
 		"newPlaces": "Nouveaux lieux",
 		"newComments": "Nouveaux commentaires"
@@ -1328,6 +1344,14 @@
 		"usernameTaken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
 		"haveAccount": "Vous avez déjà un compte ?",
 		"signIn": "Se connecter avec un mot de passe ou Nostr"
+	},
+	"save": {
+		"prompt": {
+			"titlePlace": "Enregistrer ce lieu",
+			"titleArea": "Enregistrer cette zone",
+			"descriptionPlace": "Connectez-vous à votre compte existant ou créez-en un nouveau pour conserver vos lieux enregistrés.",
+			"descriptionArea": "Connectez-vous à votre compte existant ou créez-en un nouveau pour conserver vos zones enregistrées."
+		}
 	},
 	"placePhotos": {
 		"title": "Photos",
