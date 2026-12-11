@@ -1,8 +1,8 @@
 <script lang="ts">
 import { _, locale } from "svelte-i18n";
 
+import { extractTip } from "#lib/area/contacts.js";
 import type { AreaPageProps } from "#lib/types.js";
-import { TipType } from "#lib/types.js";
 import { areaIconSrc, formatVerifiedHuman } from "#lib/utils.js";
 import { isRecentlyVerified } from "#lib/verification.js";
 import Icon from "$components/Icon.svelte";
@@ -36,13 +36,7 @@ const sponsor = $derived(area.sponsor);
 const hasContact = $derived(Object.keys(data.contacts).length > 0);
 const verifiedDate = $derived(data.verifiedDate || area["verified:date"]);
 const isVerifiedDateStale = $derived(!isRecentlyVerified(verifiedDate));
-const lightning = $derived(
-	area["tips:lightning_address"]
-		? { destination: area["tips:lightning_address"], type: TipType.Address }
-		: area["tips:url"]
-			? { destination: area["tips:url"], type: TipType.Url }
-			: undefined,
-);
+const tip = $derived(extractTip(area));
 </script>
 
 <section id="profile" class="space-y-8">
@@ -139,8 +133,8 @@ const lightning = $derived(
 			<Socials contacts={data.contacts} />
 		{/if}
 
-		{#if lightning}
-			<Tip destination={lightning.destination} type={lightning.type} user={name} />
+		{#if tip}
+			<Tip destination={tip.destination} type={tip.type} user={name} />
 		{/if}
 	{/if}
 </section>
