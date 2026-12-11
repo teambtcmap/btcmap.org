@@ -1,6 +1,5 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
-import { safePaymentHref } from "#lib/safeUrl.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc, formatOpeningHours } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
@@ -9,6 +8,30 @@ import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
 
 export let data: MerchantPageData;
+
+// payment:uri comes from a free-form OSM tag, so it can contain anything
+// — including a javascript: / data: / vbscript: URL that would execute
+// on click. Only render it when the scheme is on a small allowlist of
+// payment-shaped URIs.
+const SAFE_PAYMENT_SCHEMES = new Set([
+	"http:",
+	"https:",
+	"lightning:",
+	"bitcoin:",
+	"mailto:",
+]);
+
+const safePaymentHref = (raw: string | undefined): string | undefined => {
+	if (!raw) return undefined;
+	try {
+		const parsed = new URL(raw);
+		return SAFE_PAYMENT_SCHEMES.has(parsed.protocol.toLowerCase())
+			? raw
+			: undefined;
+	} catch {
+		return undefined;
+	}
+};
 
 $: payHref =
 	data.payment?.type === "uri"

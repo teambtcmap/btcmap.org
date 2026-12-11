@@ -30,6 +30,11 @@ describe("extractTip", () => {
 		],
 		// The value decides, not the key (#1733)
 		[
+			"a Lightning address in tips:url",
+			{ "tips:url": ADDRESS },
+			{ type: TipType.Address, destination: ADDRESS },
+		],
+		[
 			"an LNURL in tips:url",
 			{ "tips:url": LNURL },
 			{ type: TipType.Address, destination: LNURL },
@@ -59,6 +64,12 @@ describe("extractTip", () => {
 			{ "tips:lightning_address": `lightning:${INVOICE}` },
 		],
 		["a javascript: URL", { "tips:url": "javascript:alert(1)" }],
+		// Only http(s) becomes a web link: Tip opens it in a new tab
+		[
+			"a bitcoin: URI carrying an invoice",
+			{ "tips:url": `bitcoin:bc1qexampleaddress?lightning=${INVOICE}` },
+		],
+		["a mailto: link", { "tips:url": "mailto:tips@example.com" }],
 		["a URL without a scheme", { "tips:url": "geyser.fund/project/btcmap" }],
 		["free text as address", { "tips:lightning_address": "ask at the bar" }],
 		[

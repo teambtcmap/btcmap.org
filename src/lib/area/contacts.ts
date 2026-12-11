@@ -1,4 +1,4 @@
-import { safePaymentHref } from "#lib/safeUrl.js";
+import { safeHttpUrl } from "#lib/safeUrl.js";
 import type { AreaContacts, AreaTags } from "#lib/types.js";
 import { AREA_CONTACT_KEYS, TipType } from "#lib/types.js";
 
@@ -34,7 +34,8 @@ const readTip = (value: string | undefined): AreaTip | undefined => {
 	}
 	// A lightning: URI with nothing a wallet can pay again
 	if (bare !== value) return undefined;
-	const url = safePaymentHref(value);
+	// Only http(s): Tip opens a URL tip in a new tab
+	const url = safeHttpUrl(value);
 	return url ? { type: TipType.Url, destination: url } : undefined;
 };
 
