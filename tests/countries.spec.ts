@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+import { switchLanguage } from './helpers';
+
 test.describe('Countries', () => {
 	test('redirects to Africa section by default', async ({ page }) => {
 		await page.goto('/countries');
@@ -66,10 +68,8 @@ test.describe('Countries', () => {
 		const englishName = (await southAfricaCard.textContent()) ?? '';
 		expect(englishName.length).toBeGreaterThan(0);
 
-		// Open language modal then click PT
-		await page.getByRole('button', { name: /^Language$/i }).click();
-		const ptButton = page.getByRole('button', { name: /Português/i });
-		await ptButton.click();
+		// Open the language modal and pick PT
+		await switchLanguage(page, 'en', /^Português/);
 
 		// Wait until South Africa card text changes from English to Portuguese
 		await expect(southAfricaCard).not.toHaveText(englishName, { timeout: 10000 });
