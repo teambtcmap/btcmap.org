@@ -192,6 +192,9 @@
 		"navigate": "Navegar",
 		"edit": "Editar",
 		"share": "Compartilhar",
+		"save": "Salvar",
+		"unsave": "Remover",
+		"saveFailed": "Falha ao salvar",
 		"call": "Ligar",
 		"email": "E-mail",
 		"website": "Site",
@@ -374,6 +377,7 @@
 	"comments": {
 		"title": "Comentários",
 		"add": "Adicionar Comentário",
+		"adding": "Comentando...",
 		"none": "Ainda sem comentários."
 	},
 	"errorPage": {
@@ -446,7 +450,9 @@
 		"merchant": "Comerciante",
 		"country": "País",
 		"community": "Comunidade",
-		"supertagger": "Supertagger"
+		"supertagger": "Supertagger",
+		"communityFallbackDescription": "{name}: encontre lugares para gastar bitcoin. Explore os comerciantes, veja as estatísticas da comunidade e conecte-se com contatos locais.",
+		"countryFallbackDescription": "{name}: encontre lugares para gastar bitcoin. Explore os comerciantes, veja as estatísticas do país e conheça comunidades locais."
 	},
 	"communityMap": {
 		"viewCommunity": "Ver Comunidade",
@@ -840,6 +846,16 @@
 		"supertaggersError": "Couldn't load top editors. Please try again later.",
 		"activity": "Atividade",
 		"noActivity": "Nenhuma atividade para exibir.",
+		"loadError": "Não foi possível carregar a atividade.",
+		"retry": "Tente novamente",
+		"was": "foi",
+		"created": "criado",
+		"updated": "atualizado",
+		"deleted": "excluído",
+		"by": "por",
+		"boosted": "impulsionado",
+		"forDays": "por {days, plural, one {# dia} other {# dias}}",
+		"commented": "—",
 		"atomFeeds": "Feeds Atom",
 		"newPlaces": "Novos Locais",
 		"newComments": "Novos Comentários"
@@ -1302,6 +1318,14 @@
 		"usernameTaken": "Esse nome de usuário já está em uso. Tente outro.",
 		"haveAccount": "Já tem uma conta?",
 		"signIn": "Entrar com senha ou Nostr"
+	},
+	"save": {
+		"prompt": {
+			"titlePlace": "Salvar este local",
+			"titleArea": "Salvar esta área",
+			"descriptionPlace": "Entre na sua conta existente ou crie uma nova para manter seus locais salvos.",
+			"descriptionArea": "Entre na sua conta existente ou crie uma nova para manter suas áreas salvas."
+		}
 	},
 	"placePhotos": {
 		"title": "Fotos",

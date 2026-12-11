@@ -938,8 +938,8 @@
 		"deleted": "verwijderd",
 		"by": "door",
 		"boosted": "geboost",
-		"forDays": "{days} dagen geleden",
-		"commented": " ",
+		"forDays": "voor {days, plural, one {# dag} other {# dagen}}",
+		"commented": "—",
 		"atomFeeds": "Atom-feeds",
 		"newPlaces": "Nieuwe locaties",
 		"newComments": "Nieuwe reacties"
@@ -1283,7 +1283,7 @@
 			"heading": "Individuele supporters",
 			"description": "BTC Map wordt gedragen door de community. Individuele supporters helpen het project onafhankelijk en open te houden, en in handen van de mensen die het gebruiken.",
 			"cta": "Word supporter",
-			"poweredBy": "Mogelijk gemaakt door"
+			"poweredBy": "Via"
 		},
 		"sponsors": {
 			"description": "BTC Map wordt erkend als een belangrijk onderdeel van de bredere Bitcoin-infrastructuur. Elke onderstaande sponsor steunt ons in onze missie om van Bitcoin een dagelijks betaalmiddel te maken."
