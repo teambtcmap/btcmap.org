@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onDestroy } from "svelte";
 
+import type { DirectionsPlace } from "#lib/directions.js";
 import { _ } from "#lib/i18n/index.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { shareMerchant } from "#lib/utils.js";
@@ -11,15 +12,13 @@ import NavigateLink from "$components/NavigateLink.svelte";
 // actions (socials, pay) and tagger tools live in the Details tab instead.
 type Props = {
 	merchantId: MerchantPageData["id"];
-	lat: number;
-	long: number;
-	// Labels the pin in the Android map app
-	name?: string;
+	// Where Navigate leads; its name labels the pin in the Android map app
+	place: DirectionsPlace;
 	phone?: string;
 	osmEditUrl?: string;
 };
 
-let { merchantId, lat, long, name, phone, osmEditUrl }: Props = $props();
+let { merchantId, place, phone, osmEditUrl }: Props = $props();
 
 let shareConfirm = $state(false);
 let shareTimeout: ReturnType<typeof setTimeout>;
@@ -38,7 +37,7 @@ const chip =
 </script>
 
 <div class="flex gap-2">
-	<NavigateLink place={{ lat, lon: long, name }} source="merchant_page" class={chip}>
+	<NavigateLink {place} source="merchant_page" class={chip}>
 		<Icon w="22" h="22" icon="explore" type="material" />
 		<span class="text-xs font-semibold">{$_('merchant.navigate')}</span>
 	</NavigateLink>
