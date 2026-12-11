@@ -6,6 +6,7 @@ import type { PasswordChange } from "#lib/account.js";
 import type { FailureStatus } from "#lib/apiError.js";
 import { failureStatus } from "#lib/apiError.js";
 import type { AppConfig, StoreKey } from "#lib/apps.js";
+import type { DirectionsPlatform } from "#lib/directions.js";
 import type { BasemapId } from "#lib/map/basemaps.js";
 import type { VerifiedFilterYears } from "#lib/map/verifiedFilter.js";
 import type { MerchantListMode } from "#lib/merchantListStore.js";
@@ -122,6 +123,7 @@ type EventPayloads = {
 	my_photos_click: undefined;
 	my_photos_tile_click: { link: "photo" | "place" };
 	nav_menu_open: { variant: "main" | "communities" };
+	navigate_click: { source: NavigateSource; platform: DirectionsPlatform };
 	note_add_click: { method: NoteAddMethod };
 	note_add_failure: { method: NoteAddMethod; status: FailureStatus };
 	note_add_success: { method: NoteAddMethod; icon: string; public: boolean };
@@ -226,6 +228,14 @@ export type NoteAddMethod = "menu" | "right_click" | "long_press";
 
 // Where the comment flow was opened from (funnel breakdown).
 export type CommentSource = "map_drawer" | "area_drawer" | "merchant_page";
+
+// Which Navigate link was tapped (navigate_click breakdown); area_card is the
+// address link on the area page's merchant highlights
+export type NavigateSource =
+	| "map_drawer"
+	| "area_drawer"
+	| "merchant_page"
+	| "area_card";
 
 // Which link opened /verify-location (verify_location_click breakdown).
 // Arrivals without a click (Android app, shared links, the PWA shortcut)

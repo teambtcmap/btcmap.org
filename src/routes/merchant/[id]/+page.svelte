@@ -64,7 +64,9 @@ $: long = data.lon;
 $: merchantEvents = data.activity;
 $: name = data.name;
 
-$: displayName = localizedName || name || "BTC Map Merchant";
+// The place's own name in the app language, without the generic fallback
+$: placeName = localizedName || name;
+$: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
 $: heroIcon = deletedAt
 	? "skull"
@@ -140,10 +142,10 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 </script>
 
 <svelte:head>
-	<title>{localizedName || name ? (localizedName || name) + ' - ' : ''}BTC Map - {$_('meta.merchant')}</title>
+	<title>{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}</title>
 	<meta property="og:image" content={ogImage} />
-	<meta property="og:title" content="{localizedName || name ? (localizedName || name) + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
-	<meta name="twitter:title" content="{localizedName || name ? (localizedName || name) + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
+	<meta property="og:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
+	<meta name="twitter:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
 	<meta name="twitter:image" content={ogImage} />
 </svelte:head>
 
@@ -199,8 +201,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 			<MerchantActionChips
 				merchantId={data.id}
-				{lat}
-				{long}
+				place={{ lat, lon: long, name: placeName }}
 				{phone}
 				osmEditUrl={data.osmEditUrl}
 			/>
