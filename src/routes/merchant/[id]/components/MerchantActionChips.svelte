@@ -2,18 +2,23 @@
 import { onDestroy } from "svelte";
 
 import { _ } from "#lib/i18n/index.js";
+import type { MerchantPageData } from "#lib/types.js";
 import { shareMerchant } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 
 // Primary traveller actions, rendered as an equal-width chip row. Secondary
 // actions (socials, pay) and tagger tools live in the Details tab instead.
-export let merchantId: string | number;
-export let lat: number;
-export let long: number;
-export let phone: string | undefined = undefined;
-export let osmEditUrl: string | undefined = undefined;
+type Props = {
+	merchantId: MerchantPageData["id"];
+	lat: number;
+	long: number;
+	phone?: string;
+	osmEditUrl?: string;
+};
 
-let shareConfirm = false;
+let { merchantId, lat, long, phone, osmEditUrl }: Props = $props();
+
+let shareConfirm = $state(false);
 let shareTimeout: ReturnType<typeof setTimeout>;
 
 const share = () => {
@@ -42,7 +47,7 @@ const chip =
 		</a>
 	{/if}
 
-	<button type="button" on:click={share} class={chip}>
+	<button type="button" onclick={share} class={chip}>
 		<Icon w="22" h="22" icon={shareConfirm ? 'check_circle' : 'share'} type="material" />
 		<span class="text-xs font-semibold">{$_('merchant.share')}</span>
 	</button>
