@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import type { ActivityItem } from '#lib/activity.js';
 
-import { saveLanguage, signedInWithSavedAreas } from './helpers';
+import { saveLanguage, signedInWithSaved } from './helpers';
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3600000).toISOString();
 
@@ -44,7 +44,7 @@ const ACTIVITY: ActivityItem[] = [
 ];
 
 // The feed answers with the events, or fails when there are none. Registered
-// after signedInWithSavedAreas, so it is tried first.
+// after signedInWithSaved, so it is tried first.
 const stubActivity = (page: Page, events?: ActivityItem[]) =>
 	page.route(
 		(url) => url.pathname === '/v4/activity',
@@ -65,7 +65,7 @@ test.describe('Account pages in the app language', () => {
 	test.use({ serviceWorkers: 'block' });
 
 	test('/user/saved and the user menu are in German', async ({ page }) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await saveLanguage(page, 'de');
 		await page.goto('/user/saved');
 
@@ -86,7 +86,7 @@ test.describe('Account pages in the app language', () => {
 	});
 
 	test('/user/activity is in German', async ({ page }) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await saveLanguage(page, 'de');
 		await page.goto('/user/activity');
 
@@ -107,7 +107,7 @@ test.describe('Account pages in the app language', () => {
 	});
 
 	test('the activity cards and their save buttons are in German', async ({ page }) => {
-		await signedInWithSavedAreas(page, [20]);
+		await signedInWithSaved(page, [20]);
 		await stubActivity(page, ACTIVITY);
 		// Saving fails; the page's own GET of the saved places goes on as before
 		let saves = 0;
@@ -144,7 +144,7 @@ test.describe('Account pages in the app language', () => {
 	});
 
 	test('the activity that fails to load says so in German', async ({ page }) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await stubActivity(page);
 		await saveLanguage(page, 'de');
 		await page.goto('/user/activity');
@@ -158,7 +158,7 @@ test.describe('Account pages in the app language', () => {
 
 	// nl said "30 dagen geleden" ("30 days ago") for how long a boost lasts
 	test('a boost lasts "voor 30 dagen" in Dutch', async ({ page }) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await stubActivity(page, ACTIVITY);
 		await saveLanguage(page, 'nl');
 		await page.goto('/user/activity');

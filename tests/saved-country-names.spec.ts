@@ -4,7 +4,7 @@ import {
 	expectNotRemounted,
 	recordTexts,
 	saveLanguage,
-	signedInWithSavedAreas,
+	signedInWithSaved,
 	switchLanguage,
 	textsSeen
 } from './helpers';
@@ -13,7 +13,7 @@ import {
 // community keeps its name
 test.describe('Saved country names', () => {
 	test('/user/saved names a saved country in the app language', async ({ page }) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await saveLanguage(page, 'fr');
 		await page.goto('/user/saved');
 
@@ -33,7 +33,7 @@ test.describe('Saved country names', () => {
 	test('/user/saved keeps the name on a language switch until the new one is in', async ({
 		page
 	}) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await saveLanguage(page, 'de');
 		await page.goto('/user/saved');
 
@@ -57,7 +57,7 @@ test.describe('Saved country names', () => {
 	});
 
 	test('/user/activity names a saved country in the filter', async ({ page }) => {
-		await signedInWithSavedAreas(page);
+		await signedInWithSaved(page);
 		await saveLanguage(page, 'fr');
 		await page.goto('/user/activity');
 

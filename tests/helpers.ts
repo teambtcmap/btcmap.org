@@ -82,7 +82,7 @@ const SAVED_AREAS = [
 // Signed in with the three areas saved, and the places given. Registered
 // after stubMapData, whose catch-all also answers /v4/: Playwright tries the
 // last route first.
-export async function signedInWithSavedAreas(
+export async function signedInWithSaved(
 	page: Page,
 	savedPlaces: Session['savedPlaces'] = []
 ) {
