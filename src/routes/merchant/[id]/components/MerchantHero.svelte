@@ -7,15 +7,28 @@ import StaticMapPreview from "$components/StaticMapPreview.svelte";
 
 // Compact identity hero: a non-interactive map preview with Save +
 // "View on main map" overlaid on top and the name/address on a scrim below.
-export let id: string | number;
-export let name: string;
-export let address: string | undefined = undefined;
-// Already-resolved Material icon name for the category marker.
-export let icon: string;
-export let lat: number;
-export let long: number;
-export let boosted = false;
-export let deleted = false;
+type Props = {
+	id: string | number;
+	name: string;
+	address?: string;
+	// Already-resolved Material icon name for the category marker.
+	icon: string;
+	lat: number;
+	long: number;
+	boosted?: boolean;
+	deleted?: boolean;
+};
+
+let {
+	id,
+	name,
+	address = undefined,
+	icon,
+	lat,
+	long,
+	boosted = false,
+	deleted = false,
+}: Props = $props();
 </script>
 
 <!-- Composited WebGL canvases escape ancestor rounded clipping: `isolate`
