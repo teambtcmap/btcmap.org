@@ -7,7 +7,7 @@ import SaveButton from "$components/SaveButton.svelte";
 import StaticMapPreview from "$components/StaticMapPreview.svelte";
 
 // Compact identity hero: a non-interactive map preview with Save +
-// "View on main map" overlaid on top and the name/address on a scrim below.
+// "Open map" overlaid on top and the name/address on a scrim below.
 type Props = {
 	id: MerchantPageData["id"];
 	name: string;
@@ -69,9 +69,9 @@ let {
 
 			<a
 				href={buildMerchantMapHref(id, lat, long)}
-				class="ml-auto inline-flex min-w-0 items-center gap-1 rounded-lg border border-gray-300 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-primary shadow-sm backdrop-blur transition-colors hover:text-link dark:border-white/20 dark:bg-black/40 dark:text-white"
+				class="ml-auto inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-primary shadow-sm backdrop-blur transition-colors hover:text-link dark:border-white/20 dark:bg-black/40 dark:text-white"
 			>
-				{$_('info.viewOnMainMap')}
+				{$_('info.openMap')}
 				<svg class="w-3 shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<path d="M3 13L13 3M13 3H5.5M13 3V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
 				</svg>

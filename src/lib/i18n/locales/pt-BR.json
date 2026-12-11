@@ -369,7 +369,7 @@
 		"hours": "Horário",
 		"noActivity": "Nenhuma atividade para exibir.",
 		"loadMore": "Carregar Mais",
-		"viewOnMainMap": "Ver no mapa principal"
+		"openMap": "Abrir mapa"
 	},
 	"comments": {
 		"title": "Comentários",

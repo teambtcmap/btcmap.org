@@ -21,7 +21,7 @@ const ARROW_WIDTH = 12;
 async function openHero(page: Page, language: string, place: number) {
 	await saveLanguage(page, language);
 	await page.goto(`/merchant/${place}`);
-	const link = page.getByRole('link', { name: locale(language).info.viewOnMainMap, exact: true });
+	const link = page.getByRole('link', { name: locale(language).info.openMap, exact: true });
 	await expect(link).toBeVisible({ timeout: 30000 });
 	const hero = link.locator('xpath=ancestor::section[1]');
 	return { hero, link, save: hero.locator('button[aria-pressed]') };
