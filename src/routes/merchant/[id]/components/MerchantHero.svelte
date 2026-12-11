@@ -57,21 +57,25 @@ let {
 			</svg>
 		</div>
 
-		{#if !deleted}
-			<div class="absolute top-3 left-3 z-10">
-				<SaveButton id={Number(id)} type="place" class="!mx-0 !w-auto shadow-md" />
-			</div>
-		{/if}
+		<!-- Save and the map link share one row: Save keeps its width and the
+		     link wraps in the rest, so a long label does not cover Save -->
+		<div class="absolute inset-x-3 top-3 z-10 flex items-start gap-2">
+			{#if !deleted}
+				<div class="shrink-0">
+					<SaveButton id={Number(id)} type="place" class="!mx-0 !w-auto shadow-md" />
+				</div>
+			{/if}
 
-		<a
-			href={buildMerchantMapHref(id, lat, long)}
-			class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-primary shadow-sm backdrop-blur transition-colors hover:text-link dark:border-white/20 dark:bg-black/40 dark:text-white"
-		>
-			{$_('info.viewOnMainMap')}
-			<svg class="w-3" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path d="M3 13L13 3M13 3H5.5M13 3V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-			</svg>
-		</a>
+			<a
+				href={buildMerchantMapHref(id, lat, long)}
+				class="ml-auto inline-flex min-w-0 items-center gap-1 rounded-lg border border-gray-300 bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-primary shadow-sm backdrop-blur transition-colors hover:text-link dark:border-white/20 dark:bg-black/40 dark:text-white"
+			>
+				{$_('info.viewOnMainMap')}
+				<svg class="w-3 shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<path d="M3 13L13 3M13 3H5.5M13 3V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</a>
+		</div>
 
 		<div
 			class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-3 bg-gradient-to-t from-white via-white/85 to-transparent px-4 pt-12 pb-4 dark:from-[#0f0f10] dark:via-[#0f0f10]/70"
