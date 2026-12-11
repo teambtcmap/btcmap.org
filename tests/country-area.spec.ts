@@ -1,17 +1,17 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
 	expectGradeTable,
 	expectNotRemounted,
-	locale,
+	recordTexts,
 	saveLanguage,
-	switchToEnglish
+	switchLanguage,
+	switchToEnglish,
+	textsSeen
 } from './helpers';
 
 declare global {
 	interface Window {
-		countryNamesSeen?: string[];
 		sameDocument?: boolean;
 	}
 }
@@ -110,11 +110,6 @@ test.describe('Country Area Pages', () => {
 // The page shows one name for the country: the one the breadcrumb has, in the
 // app language. The name from OSM is English.
 test.describe('Country name in the app language', () => {
-	const switchLanguage = async (page: Page, from: string, to: RegExp) => {
-		await page.getByRole('button', { name: locale(from).footer.language }).click();
-		await page.getByRole('dialog').getByRole('button', { name: to }).click();
-	};
-
 	test('a language switch keeps the name until the new one is in', async ({ page }) => {
 		test.setTimeout(90000);
 		await saveLanguage(page, 'de');
@@ -130,25 +125,15 @@ test.describe('Country name in the app language', () => {
 		await expect(heading).toHaveText('Afrique du Sud');
 
 		// Every text the heading and the map title show during the switch
-		await page.evaluate(() => {
-			const seen: string[] = [];
-			window.countryNamesSeen = seen;
-			for (const element of document.querySelectorAll('#profile h1, #map-section h3')) {
-				new MutationObserver(() => seen.push(element.textContent?.trim() ?? '')).observe(element, {
-					childList: true,
-					characterData: true,
-					subtree: true
-				});
-			}
-		});
-		await heading.evaluate((element) => element.setAttribute('data-test-mark', 'before-switch'));
+		await recordTexts(page.locator('#profile h1, #map-section h3'));
 		await switchLanguage(page, 'fr', /^Deutsch/);
 
 		await expect(heading).toHaveText('Südafrika');
 		await expect(mapTitle).toContainText('Südafrika');
 		await expect(page.getByRole('link', { name: 'Südafrika', exact: true })).toBeVisible();
 		await expectNotRemounted(heading);
-		const seen = (await page.evaluate(() => window.countryNamesSeen)) ?? [];
+		const seen = await textsSeen(page);
+		expect(seen).toContain('Südafrika');
 		expect(seen.filter((text) => text.includes('South Africa'))).toEqual([]);
 	});
 

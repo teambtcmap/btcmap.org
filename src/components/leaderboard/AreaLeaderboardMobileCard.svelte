@@ -39,38 +39,39 @@ let { table, type }: Props = $props();
 				<LeaderboardCountryName
 					countryCode={area.alias}
 					name={area.name || 'Unknown'}
-					let:localizedName
 				>
-					<!-- Row 1: Larger Avatar -->
-					<div class="flex justify-center">
-						<img
-							src={area.icon || `https://static.btcmap.org/images/countries/${area.alias}.svg`}
-							alt="{localizedName} avatar"
-							class="h-16 w-16 rounded-full object-cover"
-							onerror={(e) => {
-								const target = e.target;
-								if (target instanceof HTMLImageElement) {
-									target.src = '/images/bitcoin.svg';
-								}
-							}}
-							loading="lazy"
-						/>
-					</div>
+					{#snippet children(localizedName)}
+						<!-- Row 1: Larger Avatar -->
+						<div class="flex justify-center">
+							<img
+								src={area.icon || `https://static.btcmap.org/images/countries/${area.alias}.svg`}
+								alt="{localizedName} avatar"
+								class="h-16 w-16 rounded-full object-cover"
+								onerror={(e) => {
+									const target = e.target;
+									if (target instanceof HTMLImageElement) {
+										target.src = '/images/bitcoin.svg';
+									}
+								}}
+								loading="lazy"
+							/>
+						</div>
 
-					<!-- Row 2: Name (centered and prominent) -->
-					<div class="text-center">
-						<a
-							href={`/${type}/${encodeURIComponent(area.alias || String(area.id) || '')}`}
-							class="text-lg font-semibold text-link transition-colors hover:text-hover {localizedName?.match(
-								/[^ ]{21}/
-							)
-								? 'break-all'
-								: ''}"
-							aria-label={$_('areaLeaderboard.viewDetails', { values: { name: localizedName } })}
-						>
-							{localizedName}
-						</a>
-					</div>
+						<!-- Row 2: Name (centered and prominent) -->
+						<div class="text-center">
+							<a
+								href={`/${type}/${encodeURIComponent(area.alias || String(area.id) || '')}`}
+								class="text-lg font-semibold text-link transition-colors hover:text-hover {localizedName?.match(
+									/[^ ]{21}/
+								)
+									? 'break-all'
+									: ''}"
+								aria-label={$_('areaLeaderboard.viewDetails', { values: { name: localizedName } })}
+							>
+								{localizedName}
+							</a>
+						</div>
+					{/snippet}
 				</LeaderboardCountryName>
 			{:else}
 				<!-- Row 1: Larger Avatar -->

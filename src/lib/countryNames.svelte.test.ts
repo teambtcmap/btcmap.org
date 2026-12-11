@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { savedAreaNames } from "#lib/countryNames.js";
+import { getCountryName, savedAreaNames } from "#lib/countryNames.js";
 import type { SavedArea } from "#lib/savedItems.js";
 
-import { createSavedAreaNames } from "./countryNames.svelte";
+import { createCountryName, createSavedAreaNames } from "./countryNames.svelte";
 
-vi.mock("#lib/countryNames.js", () => ({ savedAreaNames: vi.fn() }));
+vi.mock("#lib/countryNames.js", () => ({
+	getCountryName: vi.fn(),
+	savedAreaNames: vi.fn(),
+}));
 
 type Names = Awaited<ReturnType<typeof savedAreaNames>>;
 
@@ -29,6 +32,12 @@ const lookups: {
 	locale: string;
 	answer: (names: Names) => Promise<void>;
 }[] = [];
+const nameLookups: {
+	code: string;
+	locale: string;
+	fallback: string;
+	answer: (name: string) => Promise<void>;
+}[] = [];
 
 // Effects run once the microtasks are done. Not flushSync(): without the
 // browser condition in vitest.config.ts, "svelte" is the server build, where
@@ -37,6 +46,21 @@ const flush = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 beforeEach(() => {
 	lookups.length = 0;
+	nameLookups.length = 0;
+	vi.mocked(getCountryName).mockImplementation(
+		(code, locale, fallback) =>
+			new Promise((resolve) => {
+				nameLookups.push({
+					code,
+					locale,
+					fallback,
+					answer: (name) => {
+						resolve(name);
+						return flush();
+					},
+				});
+			}),
+	);
 	vi.mocked(savedAreaNames).mockImplementation(
 		(areas, locale) =>
 			new Promise((resolve) => {
@@ -132,5 +156,108 @@ describe("createSavedAreaNames", () => {
 
 		await lookups[0].answer(new Map([[1, "Deutschland"]]));
 		expect(names.current.get(1)).toBe("Allemagne");
+	});
+});
+
+// The helper as a component sets it up, with the country and the language
+// the test changes
+async function setupName(firstOsmName = "Germany") {
+	let code = $state("de");
+	let osmName = $state(firstOsmName);
+	let locale = $state("de");
+	let name: ReturnType<typeof createCountryName> | undefined;
+	const destroy = $effect.root(() => {
+		name = createCountryName({
+			code: () => code,
+			osmName: () => osmName,
+			locale: () => locale,
+		});
+	});
+	onTestFinished(destroy);
+	await flush();
+	if (!name) throw new Error("the helper was not set up");
+	return {
+		name,
+		setCountry: (nextCode: string, nextOsmName: string) => {
+			code = nextCode;
+			osmName = nextOsmName;
+			return flush();
+		},
+		setLocale: (next: string) => {
+			locale = next;
+			return flush();
+		},
+	};
+}
+
+describe("createCountryName", () => {
+	it("shows the OSM name until the name in the app language is in", async () => {
+		const { name } = await setupName();
+		expect(nameLookups).toHaveLength(1);
+		expect(nameLookups[0]).toMatchObject({
+			code: "de",
+			locale: "de",
+			fallback: "Germany",
+		});
+		expect(name.current).toBe("Germany");
+
+		await nameLookups[0].answer("Deutschland");
+		expect(name.current).toBe("Deutschland");
+	});
+
+	it("keeps the old name on a language switch until the new one is in", async () => {
+		const { name, setLocale } = await setupName();
+		await nameLookups[0].answer("Deutschland");
+
+		await setLocale("fr");
+		expect(nameLookups).toHaveLength(2);
+		expect(nameLookups[1].locale).toBe("fr");
+		expect(name.current).toBe("Deutschland");
+
+		await nameLookups[1].answer("Allemagne");
+		expect(name.current).toBe("Allemagne");
+	});
+
+	it("starts a new country from its OSM name, not the name of the one before", async () => {
+		const { name, setCountry } = await setupName();
+		await nameLookups[0].answer("Deutschland");
+
+		await setCountry("at", "Austria");
+		expect(nameLookups).toHaveLength(2);
+		expect(nameLookups[1]).toMatchObject({
+			code: "at",
+			locale: "de",
+			fallback: "Austria",
+		});
+		expect(name.current).toBe("Austria");
+
+		await nameLookups[1].answer("Österreich");
+		expect(name.current).toBe("Österreich");
+	});
+
+	// The leaderboard names a country without an OSM name "Unknown": two of
+	// them differ only in their code
+	it("looks the name up again for a new country with the same OSM name", async () => {
+		const { name, setCountry } = await setupName("Unknown");
+		await nameLookups[0].answer("Deutschland");
+
+		await setCountry("at", "Unknown");
+		expect(nameLookups).toHaveLength(2);
+		expect(nameLookups[1].code).toBe("at");
+		expect(name.current).toBe("Unknown");
+
+		await nameLookups[1].answer("Österreich");
+		expect(name.current).toBe("Österreich");
+	});
+
+	// German loads slower than French here: its late answer must not undo
+	// the switch
+	it("drops the answer of a lookup a newer one has replaced", async () => {
+		const { name, setLocale } = await setupName();
+		await setLocale("fr");
+		await nameLookups[1].answer("Allemagne");
+
+		await nameLookups[0].answer("Deutschland");
+		expect(name.current).toBe("Allemagne");
 	});
 });

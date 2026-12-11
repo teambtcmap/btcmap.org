@@ -1,27 +1,26 @@
 <script lang="ts">
-import { locale } from "svelte-i18n";
-
-import { getCountryName } from "#lib/countryNames.js";
+import { createCountryName } from "#lib/countryNames.svelte.js";
+import { locale } from "#lib/i18n/index.js";
 import TextLink from "$components/TextLink.svelte";
 
 import { resolve } from "$app/paths";
 
-export let id: string;
-export let name: string;
+type Props = {
+	id: string;
+	name: string;
+};
 
-let localizedName = name;
-let nameRequestId = 0;
-$: currentLocale = $locale ?? "en";
-$: {
-	const requestId = ++nameRequestId;
-	localizedName = name;
-	getCountryName(id, currentLocale, name)
-		.then((n) => {
-			if (requestId === nameRequestId) localizedName = n;
-		})
-		.catch(() => {
-			if (requestId === nameRequestId) localizedName = name;
-		});
+let { id, name }: Props = $props();
+
+// The name in the app language; the OSM name until it is in
+const localizedName = createCountryName({
+	code: () => id,
+	osmName: () => name,
+	locale: () => $locale ?? "en",
+});
+
+function showFallbackImage(event: Event) {
+	(event.currentTarget as HTMLImageElement).src = "/images/bitcoin.svg";
 }
 </script>
 
@@ -35,17 +34,15 @@ $: {
 		>
 			<img
 				src={`https://static.btcmap.org/images/countries/${id}.svg`}
-				alt={localizedName}
+				alt={localizedName.current}
 				class="mx-auto h-20 w-20 rounded-full object-cover"
-				on:error={function () {
-					this.src = '/images/bitcoin.svg';
-				}}
+				onerror={showFallbackImage}
 			/>
 
 			<span
 				data-testid="country-name"
 				class="block text-center text-lg font-semibold"
-				>{localizedName}</span
+				>{localizedName.current}</span
 			>
 		</TextLink>
 	</div>

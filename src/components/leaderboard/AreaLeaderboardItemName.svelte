@@ -6,16 +6,22 @@ import LoadingStatus from "$components/LoadingStatus.svelte";
 import LeaderboardCountryName from "$components/leaderboard/LeaderboardCountryName.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
-export let type: AreaType;
-export let avatar: string;
-export let name: string;
-export let id: string;
-export let countryCode: string | undefined = undefined;
+type Props = {
+	type: AreaType;
+	avatar: string;
+	name: string;
+	id: string;
+	countryCode?: string;
+};
 
-$: avatarSrc = type === "community" ? areaIconSrc(id, avatar) : avatar;
+let { type, avatar, name, id, countryCode }: Props = $props();
 
-$: displayName = name || "Unknown";
-$: hasLongName = displayName?.match(/[^ ]{21}/);
+const avatarSrc = $derived(
+	type === "community" ? areaIconSrc(id, avatar) : avatar,
+);
+
+const displayName = $derived(name || "Unknown");
+const hasLongName = $derived(displayName?.match(/[^ ]{21}/));
 
 function handleImageError(event: Event) {
 	const img = event.target as HTMLImageElement;
@@ -25,27 +31,29 @@ function handleImageError(event: Event) {
 
 {#if name}
 	{#if type === "country" && countryCode}
-		<LeaderboardCountryName {countryCode} {name} let:localizedName>
-			<div class="flex items-center gap-3">
-				<img
-					src={avatarSrc}
-					alt="{localizedName} avatar"
-					class="h-10 w-10 shrink-0 rounded-full object-cover"
-					on:error={handleImageError}
-					loading="lazy"
-				/>
-				<a
-					href={`/${type}/${encodeURIComponent(id)}`}
-					class="font-medium text-link transition-colors hover:text-hover {localizedName?.match(
-						/[^ ]{21}/
-					)
-						? 'break-all'
-						: ''}"
-					aria-label={$_('areaLeaderboard.viewDetails', { values: { name: localizedName } })}
-				>
-					{localizedName}
-				</a>
-			</div>
+		<LeaderboardCountryName {countryCode} {name}>
+			{#snippet children(localizedName)}
+				<div class="flex items-center gap-3">
+					<img
+						src={avatarSrc}
+						alt="{localizedName} avatar"
+						class="h-10 w-10 shrink-0 rounded-full object-cover"
+						onerror={handleImageError}
+						loading="lazy"
+					/>
+					<a
+						href={`/${type}/${encodeURIComponent(id)}`}
+						class="font-medium text-link transition-colors hover:text-hover {localizedName?.match(
+							/[^ ]{21}/
+						)
+							? 'break-all'
+							: ''}"
+						aria-label={$_('areaLeaderboard.viewDetails', { values: { name: localizedName } })}
+					>
+						{localizedName}
+					</a>
+				</div>
+			{/snippet}
 		</LeaderboardCountryName>
 	{:else}
 		<div class="flex items-center gap-3">
@@ -53,7 +61,7 @@ function handleImageError(event: Event) {
 				src={avatarSrc}
 				alt="{displayName} avatar"
 				class="h-10 w-10 shrink-0 rounded-full object-cover"
-				on:error={handleImageError}
+				onerror={handleImageError}
 				loading="lazy"
 			/>
 			<a

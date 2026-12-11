@@ -1,18 +1,13 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { expectNotRemounted, locale, saveLanguage, signedInWithSavedAreas } from './helpers';
-
-declare global {
-	interface Window {
-		savedNamesSeen?: string[];
-	}
-}
-
-const switchLanguage = async (page: Page, from: string, to: RegExp) => {
-	await page.getByRole('button', { name: locale(from).footer.language }).click();
-	await page.getByRole('dialog').getByRole('button', { name: to }).click();
-};
+import {
+	expectNotRemounted,
+	recordTexts,
+	saveLanguage,
+	signedInWithSavedAreas,
+	switchLanguage,
+	textsSeen
+} from './helpers';
 
 // A saved country has the name of its own page, in the app language; a
 // community keeps its name
@@ -51,21 +46,13 @@ test.describe('Saved country names', () => {
 		await expect(country).toHaveText('Allemagne');
 
 		// Every text the card shows during the switch back
-		await country.evaluate((element) => {
-			const seen: string[] = [];
-			window.savedNamesSeen = seen;
-			new MutationObserver(() => seen.push(element.textContent?.trim() ?? '')).observe(element, {
-				childList: true,
-				characterData: true,
-				subtree: true
-			});
-			element.setAttribute('data-test-mark', 'before-switch');
-		});
+		await recordTexts(country);
 		await switchLanguage(page, 'fr', /^Deutsch/);
 
 		await expect(country).toHaveText('Deutschland');
 		await expectNotRemounted(country);
-		const seen = (await page.evaluate(() => window.savedNamesSeen)) ?? [];
+		const seen = await textsSeen(page);
+		expect(seen).toContain('Deutschland');
 		expect(seen.filter((text) => text.includes('Germany'))).toEqual([]);
 	});
 

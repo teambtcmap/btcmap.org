@@ -1,25 +1,23 @@
 <script lang="ts">
-import { locale } from "svelte-i18n";
+import type { Snippet } from "svelte";
 
-import { getCountryName } from "#lib/countryNames.js";
+import { createCountryName } from "#lib/countryNames.svelte.js";
+import { locale } from "#lib/i18n/index.js";
 
-export let countryCode: string;
-export let name: string;
+type Props = {
+	countryCode: string;
+	name: string;
+	children: Snippet<[string]>;
+};
 
-let _nameGen = 0;
-let localizedName = name || "Unknown";
-$: {
-	const gen = ++_nameGen;
-	const fallback = name || "Unknown";
-	localizedName = fallback;
-	if (countryCode) {
-		getCountryName(countryCode, $locale ?? "en", fallback)
-			.then((n) => {
-				if (gen === _nameGen) localizedName = n;
-			})
-			.catch(() => {});
-	}
-}
+let { countryCode, name, children }: Props = $props();
+
+// The name in the app language; the OSM name until it is in
+const localizedName = createCountryName({
+	code: () => countryCode,
+	osmName: () => name || "Unknown",
+	locale: () => $locale ?? "en",
+});
 </script>
 
-<slot {localizedName}></slot>
+{@render children(localizedName.current)}
