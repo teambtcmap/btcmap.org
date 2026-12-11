@@ -2,13 +2,15 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import type { ApiLeaderboardArea, Area } from '#lib/types.js';
-import { expectNotRemounted, locale, saveLanguage, stubMapData, switchLanguage } from './helpers';
-
-declare global {
-	interface Window {
-		countryNamesSeen?: string[];
-	}
-}
+import {
+	expectNotRemounted,
+	locale,
+	recordTexts,
+	saveLanguage,
+	stubMapData,
+	switchLanguage,
+	textsSeen
+} from './helpers';
 
 // Germany and Austria as the leaderboard and the areas sync list them: the
 // names are the OSM ones
@@ -105,24 +107,10 @@ async function switchToFrenchWithNamesHeldBack(page: Page, name: Locator) {
 	await switchLanguage(page, 'fr', /^Deutsch/);
 	await expect(name).toHaveText('Deutschland', { timeout: 30000 });
 
-	await name.evaluate((element) => {
-		const seen: string[] = [];
-		window.countryNamesSeen = seen;
-		new MutationObserver(() => seen.push(element.textContent?.trim() ?? '')).observe(element, {
-			childList: true,
-			characterData: true,
-			subtree: true
-		});
-		element.setAttribute('data-test-mark', 'before-switch');
-	});
+	await recordTexts(name);
 	await switchLanguage(page, 'de', /^Français/);
 	await expect(page.getByRole('button', { name: locale('fr').footer.language })).toBeVisible();
 }
-
-const englishSeen = async (page: Page) =>
-	((await page.evaluate(() => window.countryNamesSeen)) ?? []).filter((text) =>
-		text.includes('Germany')
-	);
 
 // On a switch to a language whose country names are still on their way, a
 // country keeps its old name until the new one is in, as on its own page:
@@ -169,7 +157,9 @@ test.describe('Country names on a language switch', () => {
 			release();
 			await expect(name).toHaveText('Allemagne', { timeout: 10000 });
 			await expectNotRemounted(name);
-			expect(await englishSeen(page)).toEqual([]);
+			const seen = await textsSeen(page);
+			expect(seen).toContain('Allemagne');
+			expect(seen.filter((text) => text.includes('Germany'))).toEqual([]);
 		});
 	}
 });
