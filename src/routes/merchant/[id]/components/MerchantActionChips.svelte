@@ -5,6 +5,7 @@ import { _ } from "#lib/i18n/index.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { shareMerchant } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
+import NavigateLink from "$components/NavigateLink.svelte";
 
 // Primary traveller actions, rendered as an equal-width chip row. Secondary
 // actions (socials, pay) and tagger tools live in the Details tab instead.
@@ -12,11 +13,13 @@ type Props = {
 	merchantId: MerchantPageData["id"];
 	lat: number;
 	long: number;
+	// Labels the pin in the Android map app
+	name?: string;
 	phone?: string;
 	osmEditUrl?: string;
 };
 
-let { merchantId, lat, long, phone, osmEditUrl }: Props = $props();
+let { merchantId, lat, long, name, phone, osmEditUrl }: Props = $props();
 
 let shareConfirm = $state(false);
 let shareTimeout: ReturnType<typeof setTimeout>;
@@ -35,10 +38,10 @@ const chip =
 </script>
 
 <div class="flex gap-2">
-	<a href={`geo:${lat},${long}`} class={chip}>
+	<NavigateLink place={{ lat, lon: long, name }} source="merchant_page" class={chip}>
 		<Icon w="22" h="22" icon="explore" type="material" />
 		<span class="text-xs font-semibold">{$_('merchant.navigate')}</span>
-	</a>
+	</NavigateLink>
 
 	{#if phone}
 		<a href={`tel:${phone}`} class={chip}>

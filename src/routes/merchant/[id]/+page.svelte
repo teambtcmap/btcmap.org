@@ -201,6 +201,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 				merchantId={data.id}
 				{lat}
 				{long}
+				name={localizedName || name}
 				{phone}
 				osmEditUrl={data.osmEditUrl}
 			/>

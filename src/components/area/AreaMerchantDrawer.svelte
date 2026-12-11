@@ -127,6 +127,7 @@ function handleKeydown(event: KeyboardEvent) {
 						photoSource="area_drawer"
 						commentSource="area_drawer"
 						verifySource="area_drawer"
+						navigateSource="area_drawer"
 						{isUpToDate}
 						{isBoosted}
 						{boostLoading}
