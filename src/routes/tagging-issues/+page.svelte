@@ -1,9 +1,11 @@
 <script lang="ts">
+import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import { theme } from "#lib/theme.js";
 import type { PlaceIssue } from "#lib/types.js";
 import IssuesTable from "$components/IssuesTable.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
+import PrimaryButton from "$components/PrimaryButton.svelte";
 import TextLink from "$components/TextLink.svelte";
 
 import type { PageProps } from "./$types";
@@ -43,5 +45,15 @@ const issues: PlaceIssue[] = $derived(data.result?.requested_issues ?? []);
 			link="https://wiki.btcmap.org/Tagging-Merchants">{$_("taggingIssues.linkText")}</TextLink
 		>{$_("taggingIssues.descriptionPart2")}
 	</p>
+	<!-- Full reload on purpose (data-sveltekit-reload), as in the map menu:
+		/map reads ?issues once, while its page script first runs. -->
+	<PrimaryButton
+		style="w-full rounded-xl px-6 py-3 md:mx-auto md:w-fit lg:mx-0"
+		link="/map?issues"
+		data-sveltekit-reload
+		onclick={() => trackEvent("issues_map_click", { source: "tagging_issues" })}
+	>
+		{$_("taggingIssues.viewMap")}
+	</PrimaryButton>
 	<IssuesTable title={$_("taggingIssues.tableTitle")} {issues} loading={false} initialPageSize={50} />
 </div>

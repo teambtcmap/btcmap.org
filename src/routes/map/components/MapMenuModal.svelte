@@ -87,7 +87,7 @@ const iconClass = "h-5 w-5 flex-none dark:invert";
 				href="/map?issues"
 				data-sveltekit-reload
 				class={rowClass}
-				onclick={() => trackEvent("issues_map_click")}
+				onclick={() => trackEvent("issues_map_click", { source: "map_menu" })}
 			>
 				<img src="/icons/warning.svg" alt="" class={iconClass} />
 				<span>{$_("mapControls.issuesMap")}</span>
