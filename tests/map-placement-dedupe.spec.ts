@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { stubMapData, stubReverseGeocode, waitForMarkersToLoad } from './helpers';
+import { fulfillJson, stubMapData, stubReverseGeocode, waitForMarkersToLoad } from './helpers';
 
 // Step 3 of the add-location redesign (#1134): confirming a placement pin
 // near existing places interrupts with a duplicate check before the form.
@@ -39,11 +39,7 @@ test.describe('Placement dedupe interrupt', () => {
 		// routes in reverse registration order) and supplies the candidate name
 		// the interrupt fetches at show time.
 		await page.route('**/v4/places/search/**', (route) =>
-			route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify([{ id: 1, name: 'Stub Cafe' }])
-			})
+			fulfillJson(route, [{ id: 1, name: 'Stub Cafe' }])
 		);
 		await startPlacement(page);
 

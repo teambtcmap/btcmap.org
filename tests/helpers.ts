@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
 
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, Route } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import type en from '#lib/i18n/locales/en.json';
 import type { Session } from '#lib/session.js';
 
 export const MARKER_LOAD_TIMEOUT = 60000;
+
+// Answers a stubbed request with JSON, 200 unless another status is given
+export const fulfillJson = (route: Route, body: unknown, status = 200) =>
+	route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
 // Deterministic bulk-feed fixture for hermetic map specs (#1185). Fields are
 // exactly what the pipeline reads: places.ts wants a non-empty array;
@@ -45,8 +49,7 @@ export async function stubMapData(page: Page, places: unknown[] = STUB_PLACES) {
 		(u) =>
 			(u.hostname === 'api.btcmap.org' || u.hostname === 'cdn.static.btcmap.org') &&
 			(u.pathname.startsWith('/v4/') || u.pathname.startsWith('/api/v4/')),
-		(route) =>
-			route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+		(route) => fulfillJson(route, [])
 	);
 	await page.route('https://cdn.static.btcmap.org/api/v4/places.json', async (route) => {
 		if (route.request().method() === 'HEAD') {
@@ -58,16 +61,11 @@ export async function stubMapData(page: Page, places: unknown[] = STUB_PLACES) {
 			});
 			return;
 		}
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify(places)
-		});
+		await fulfillJson(route, places);
 	});
 	await page.route(
 		(u) => u.hostname === 'api.btcmap.org' && u.pathname.startsWith('/v4/places'),
-		(route) =>
-			route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+		(route) => fulfillJson(route, [])
 	);
 }
 
@@ -100,11 +98,7 @@ export async function signedInWithSaved(
 	}, savedPlaces);
 	await stubMapData(page);
 	await page.route('**/v4/**', (route) =>
-		route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify(route.request().url().includes('/v4/areas/saved') ? SAVED_AREAS : [])
-		})
+		fulfillJson(route, route.request().url().includes('/v4/areas/saved') ? SAVED_AREAS : [])
 	);
 }
 
@@ -169,12 +163,7 @@ export async function stubReverseGeocode(
 ) {
 	await page.route(
 		(u) => u.hostname === 'nominatim.openstreetmap.org',
-		(route) =>
-			route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify(result ?? { error: 'Unable to geocode' })
-			})
+		(route) => fulfillJson(route, result ?? { error: 'Unable to geocode' })
 	);
 }
 
@@ -212,13 +201,9 @@ export async function descriptionAtFocus(page: Page) {
 // A form's captcha, answering with a fixed secret.
 export async function stubCaptcha(page: Page, secret = 'test-captcha-secret') {
 	await page.route('**/captcha', async (route) => {
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({
-				captcha: '<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
-				captchaSecret: secret
-			})
+		await fulfillJson(route, {
+			captcha: '<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
+			captchaSecret: secret
 		});
 	});
 }
@@ -275,36 +260,24 @@ export async function mockBoostInvoiceAPI(page: Page) {
 
 		// Validate request - return error for missing parameters
 		if (!postData.place_id || !postData.days) {
-			await route.fulfill({
-				status: 400,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					message: 'Missing required parameters: place_id, days'
-				})
-			});
+			await fulfillJson(route, { message: 'Missing required parameters: place_id, days' }, 400);
 			return;
 		}
 
 		// Validate request - return error for invalid days
 		if (postData.days <= 0) {
-			await route.fulfill({
-				status: 400,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					message: 'Invalid days parameter: must be a positive integer (30, 90, or 365)'
-				})
-			});
+			await fulfillJson(
+				route,
+				{ message: 'Invalid days parameter: must be a positive integer (30, 90, or 365)' },
+				400
+			);
 			return;
 		}
 
 		// Return mock successful response with static invoice data
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({
-				invoice: 'lnbc50000n1pj9x7xzpp5mock1nv01c3t3stm0ck3xam3pl3test1nv01c3x',
-				invoice_id: '12345678-1234-1234-1234-123456789abc'
-			})
+		await fulfillJson(route, {
+			invoice: 'lnbc50000n1pj9x7xzpp5mock1nv01c3t3stm0ck3xam3pl3test1nv01c3x',
+			invoice_id: '12345678-1234-1234-1234-123456789abc'
 		});
 	});
 }

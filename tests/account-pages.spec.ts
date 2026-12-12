@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import type { ActivityItem } from '#lib/activity.js';
 
-import { saveLanguage, signedInWithSaved } from './helpers';
+import { fulfillJson, saveLanguage, signedInWithSaved } from './helpers';
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3600000).toISOString();
 
@@ -48,12 +48,7 @@ const ACTIVITY: ActivityItem[] = [
 const stubActivity = (page: Page, events: ActivityItem[]) =>
 	page.route(
 		(url) => url.pathname === '/v4/activity',
-		(route) =>
-			route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify(events)
-			})
+		(route) => fulfillJson(route, events)
 	);
 
 // The feed fails to load

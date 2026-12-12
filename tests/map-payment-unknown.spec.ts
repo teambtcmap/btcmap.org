@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, stubMapData, waitForMarkersToLoad } from './helpers';
+import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, waitForMarkersToLoad } from './helpers';
 
 // An OSM payment tag is yes, no, or absent, and the filter used to read
 // absent as a refusal — so places nobody has tagged vanished from every
@@ -47,12 +47,7 @@ test.describe('Map payment filter — unknown tags', () => {
 				u.hostname === 'api.btcmap.org' &&
 				u.pathname === '/v4/places' &&
 				(u.searchParams.get('fields') ?? '').startsWith('id,osm:payment'),
-			(route) =>
-				route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify(rows)
-				})
+			(route) => fulfillJson(route, rows)
 		);
 		await page.setViewportSize({ width: 1280, height: 720 });
 		await page.goto(`/map${params}#17/42.2762511/42.7024218`, { waitUntil: 'load' });
