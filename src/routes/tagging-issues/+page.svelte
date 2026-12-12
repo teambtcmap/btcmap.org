@@ -6,8 +6,10 @@ import IssuesTable from "$components/IssuesTable.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
 import TextLink from "$components/TextLink.svelte";
 
-export let data;
-let issues: PlaceIssue[] = data.result?.requested_issues ?? [];
+import type { PageProps } from "./$types";
+
+let { data }: PageProps = $props();
+const issues: PlaceIssue[] = $derived(data.result?.requested_issues ?? []);
 </script>
 
 <svelte:head>
