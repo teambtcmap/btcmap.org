@@ -7,7 +7,11 @@ import Icon from "$components/Icon.svelte";
 import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
 
-export let data: MerchantPageData;
+type Props = {
+	data: MerchantPageData;
+};
+
+let { data }: Props = $props();
 
 // payment:uri comes from a free-form OSM tag, so it can contain anything
 // — including a javascript: / data: / vbscript: URL that would execute
@@ -33,22 +37,25 @@ const safePaymentHref = (raw: string | undefined): string | undefined => {
 	}
 };
 
-$: payHref =
+const payHref = $derived(
 	data.payment?.type === "uri"
 		? safePaymentHref(data.payment.url)
 		: data.payment?.type === "pouch" && data.payment.username
 			? `https://app.pouch.ph/${encodeURIComponent(data.payment.username)}`
 			: data.payment?.type === "coinos" && data.payment.username
 				? `https://coinos.io/${encodeURIComponent(data.payment.username)}`
-				: undefined;
+				: undefined,
+);
 
-$: hasLinks = !!(
-	data.website ||
-	data.instagram ||
-	data.facebook ||
-	data.twitter ||
-	data.email ||
-	payHref
+const hasLinks = $derived(
+	!!(
+		data.website ||
+		data.instagram ||
+		data.facebook ||
+		data.twitter ||
+		data.email ||
+		payHref
+	),
 );
 
 const labelClass =
@@ -150,8 +157,11 @@ const withProtocol = (value: string, base: string): string =>
 							alt={$_('aria.logoAlt')}
 							loading="lazy"
 							class="h-16 w-16 rounded-full object-cover"
-							on:error={function () {
-								this.src = '/images/bitcoin.svg';
+							onerror={(event) => {
+								const target = event.target;
+								if (target instanceof HTMLImageElement) {
+									target.src = '/images/bitcoin.svg';
+								}
 							}}
 						/>
 						<span class="text-center text-xs font-semibold text-body dark:text-white/80">
