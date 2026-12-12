@@ -2,6 +2,8 @@
 import { _ } from "#lib/i18n/index.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc, formatOpeningHours } from "#lib/utils.js";
+import { websiteLink } from "#lib/websiteLink.js";
+import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 
 import TaggerTools from "./TaggerTools.svelte";
@@ -47,9 +49,13 @@ const payHref = $derived(
 				: undefined,
 );
 
+// The chip names the site, like the map drawer: a generic "Website" says
+// nothing about where the link goes
+const website = $derived(websiteLink(data.website));
+
 const hasLinks = $derived(
 	!!(
-		data.website ||
+		website ||
 		data.instagram ||
 		data.facebook ||
 		data.twitter ||
@@ -102,10 +108,10 @@ const withProtocol = (value: string, base: string): string =>
 		<div class="space-y-3">
 			<h4 class={labelClass}>{$_('merchant.links')}</h4>
 			<div class="flex flex-wrap gap-2">
-				{#if data.website}
-					<a href={withProtocol(data.website, 'https://')} target="_blank" rel="noopener noreferrer" class={chip}>
-						<Icon w="16" h="16" icon="language" type="material" />
-						{$_('merchant.website')}
+				{#if website}
+					<a href={website.href} target="_blank" rel="noopener noreferrer" class="{chip} max-w-full">
+						<Icon w="16" h="16" icon="language" type="material" class="shrink-0" />
+						<HostLabel host={website.host} />
 					</a>
 				{/if}
 				{#if data.instagram}

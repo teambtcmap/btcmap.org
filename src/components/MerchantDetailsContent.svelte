@@ -16,14 +16,16 @@ import {
 import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import type { Place } from "#lib/types.js";
-import { formatVerifiedHuman, sanitizeUrl, shareMerchant } from "#lib/utils.js";
+import { formatVerifiedHuman, shareMerchant } from "#lib/utils.js";
 import { markVerifyAskShown, shouldAskVerify } from "#lib/verifyAsk.js";
 import type { VerifyAnswer } from "#lib/verifyLocation.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
+import { websiteLink } from "#lib/websiteLink.js";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
 import CommentAddButton from "$components/comments/CommentAddButton.svelte";
+import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
@@ -108,19 +110,9 @@ const companionAppUrl = $derived(
 );
 
 const phone = $derived(merchant.phone || merchant["osm:contact:phone"]);
-const websiteRaw = $derived(
-	merchant.website || merchant["osm:contact:website"],
+const website = $derived(
+	websiteLink(merchant.website || merchant["osm:contact:website"]),
 );
-const websiteUrl = $derived(sanitizeUrl(websiteRaw));
-const websiteDisplay = $derived.by(() => {
-	if (!websiteUrl) return null;
-	try {
-		const hostname = new URL(websiteUrl).hostname.replace(/^www\./, "");
-		return hostname || null;
-	} catch {
-		return null;
-	}
-});
 
 const osmEditUrl = $derived(
 	merchant.osm_edit_url ||
@@ -329,7 +321,7 @@ async function fetchComments(placeId: number) {
 		</div>
 	{/if}
 
-	{#if websiteUrl && websiteDisplay}
+	{#if website}
 		<div class="flex items-center gap-2">
 			<Icon
 				w="16"
@@ -339,12 +331,12 @@ async function fetchComments(placeId: number) {
 				type="material"
 			/>
 			<a
-				href={websiteUrl}
+				href={website.href}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="truncate text-sm text-link transition-colors hover:text-hover"
+				class="min-w-0 text-sm text-link transition-colors hover:text-hover"
 			>
-				{websiteDisplay}
+				<HostLabel host={website.host} />
 			</a>
 		</div>
 	{/if}
