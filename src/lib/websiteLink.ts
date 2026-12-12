@@ -24,8 +24,11 @@ export const websiteLink = (raw: string | undefined): WebsiteLink | null => {
 // register below (pisa.it, gouv.fr, govt.nz): there the front of the real
 // domain may be cut, while the ending still shows. An IPv4 address stays
 // whole; URL parsing writes IPv6 in hex, so it has no dot to split at.
+// A final dot (the DNS root, kept by URL parsing) is not a label: it stays on
+// the domain, so `evil.com.` is kept whole rather than only `com.`.
 export const splitHost = (host: string): { prefix: string; domain: string } => {
-	const labels = host.split(".");
+	const root = host.endsWith(".") ? "." : "";
+	const labels = (root ? host.slice(0, -1) : host).split(".");
 	const isIp = labels.every((l) => /^\d+$/.test(l));
 	const tld = labels.at(-1) ?? "";
 	const secondLevel = labels.at(-2) ?? "";
@@ -33,6 +36,6 @@ export const splitHost = (host: string): { prefix: string; domain: string } => {
 		labels.length >= 3 && tld.length === 2 && secondLevel.length <= 3 ? 3 : 2;
 	if (isIp || labels.length <= domainLabels)
 		return { prefix: "", domain: host };
-	const domain = labels.slice(-domainLabels).join(".");
+	const domain = labels.slice(-domainLabels).join(".") + root;
 	return { prefix: host.slice(0, host.length - domain.length), domain };
 };

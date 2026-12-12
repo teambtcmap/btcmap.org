@@ -43,6 +43,13 @@ describe("splitHost", () => {
 		});
 	});
 
+	it("keeps the real domain when the host ends in a dot", () => {
+		expect(splitHost("btcmap.org.evil.com.")).toEqual({
+			prefix: "btcmap.org.",
+			domain: "evil.com.",
+		});
+	});
+
 	it("keeps three labels for a country ending after a short label", () => {
 		expect(splitHost("shop.example.co.uk")).toEqual({
 			prefix: "shop.",
