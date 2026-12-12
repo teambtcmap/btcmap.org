@@ -15,6 +15,7 @@ import {
 	encodeNip98Event,
 	NOSTR_LINK_URL,
 } from "#lib/nostr.js";
+import { shortNpub } from "#lib/nostrSigner.js";
 import { session } from "#lib/session.js";
 import { errToast, successToast } from "#lib/utils.js";
 import NostrAuthMethods from "$components/auth/NostrAuthMethods.svelte";
@@ -38,10 +39,6 @@ let linkClient: AuthedClient | null = null;
 const linkTemplate = () => buildNip98Template(NOSTR_LINK_URL, "PUT");
 
 const npub = $derived($session?.npub ?? null);
-// npub1 + 6 … 6: enough to recognise a key without wrapping
-const shortNpub = $derived(
-	npub && npub.length > 20 ? `${npub.slice(0, 11)}…${npub.slice(-6)}` : npub,
-);
 
 // A link made elsewhere (e.g. the Android app) only reaches the session
 // at the next login; read the account's own state instead
@@ -104,7 +101,7 @@ async function unlink() {
 		<div class="min-w-0 flex-1">
 			<p class="text-sm text-body dark:text-white/70">{$_("account.nostr.linked")}</p>
 			<p class="truncate font-mono text-sm text-primary dark:text-white" title={npub}>
-				{shortNpub}
+				{shortNpub(npub)}
 			</p>
 		</div>
 		{#if !confirmingUnlink}
