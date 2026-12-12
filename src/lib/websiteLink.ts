@@ -10,14 +10,11 @@ export const websiteLink = (
 ): WebsiteLink | null => {
 	const href = sanitizeUrl(raw ?? undefined);
 	if (!href) return null;
-	try {
-		const { protocol, hostname } = new URL(href);
-		if (protocol !== "http:" && protocol !== "https:") return null;
-		const host = hostname.replace(/^www\./, "");
-		return host ? { href, host } : null;
-	} catch {
-		return null;
-	}
+	// sanitizeUrl returns only what it could parse
+	const { protocol, hostname } = new URL(href);
+	if (protocol !== "http:" && protocol !== "https:") return null;
+	const host = hostname.replace(/^www\./, "");
+	return host ? { href, host } : null;
 };
 
 // A host in two parts for cutting in the middle: `domain` is the site the
@@ -25,10 +22,11 @@ export const websiteLink = (
 // be cut. Without a public-suffix list the domain is the last two labels, or
 // three after a short label before a two-letter country ending (co.uk,
 // com.br). Taking a label too many only keeps more of the host visible; the
-// domain is never shortened.
+// domain is never shortened. An IPv4 address stays whole; URL parsing writes
+// IPv6 in hex, so it has no dot to split at.
 export const splitHost = (host: string): { prefix: string; domain: string } => {
 	const labels = host.split(".");
-	const isIp = host.startsWith("[") || labels.every((l) => /^\d+$/.test(l));
+	const isIp = labels.every((l) => /^\d+$/.test(l));
 	const tld = labels.at(-1) ?? "";
 	const second = labels.at(-2) ?? "";
 	const kept =
