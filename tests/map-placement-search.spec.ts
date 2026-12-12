@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, stubMapData, waitForMarkersToLoad } from './helpers';
+import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, waitForMarkersToLoad } from './helpers';
 
 // Placement mode's address-first path (#1134, storyboard screen 1): a
 // search pill jumps the map to a typed address — the crosshair pin stays
@@ -24,13 +24,9 @@ test.describe('Placement address search', () => {
 		await page.route(
 			(u) => u.hostname === 'nominatim.openstreetmap.org',
 			(route) =>
-				route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify([
-						{ lat: '42.2851', lon: '42.7110', display_name: 'Stub Street 1, Kutaisi' }
-					])
-				})
+				fulfillJson(route, [
+					{ lat: '42.2851', lon: '42.7110', display_name: 'Stub Street 1, Kutaisi' }
+				])
 		);
 		await startPlacement(page);
 
@@ -54,12 +50,7 @@ test.describe('Placement address search', () => {
 	test('an unknown address says so instead of jumping', async ({ page }) => {
 		await page.route(
 			(u) => u.hostname === 'nominatim.openstreetmap.org',
-			(route) =>
-				route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: '[]'
-				})
+			(route) => fulfillJson(route, [])
 		);
 		await startPlacement(page);
 

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, stubMapData, stubReverseGeocode } from './helpers';
+import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, stubReverseGeocode } from './helpers';
 
 // Every box in one synchronous DOM pass. `locator.boundingBox()` scrolls
 // its own element into view first, so measuring four elements with four
@@ -81,17 +81,13 @@ test.describe('Add Location — address suggestion from the pin', () => {
 			(u) => u.hostname === 'nominatim.openstreetmap.org',
 			async (route) => {
 				await new Promise((resolve) => setTimeout(resolve, 1500));
-				await route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify({
-						address: {
-							house_number: '21',
-							road: 'Freiheitsstraße',
-							city: 'Berlin',
-							postcode: '10115'
-						}
-					})
+				await fulfillJson(route, {
+					address: {
+						house_number: '21',
+						road: 'Freiheitsstraße',
+						city: 'Berlin',
+						postcode: '10115'
+					}
 				});
 			}
 		);
@@ -273,11 +269,7 @@ test.describe('Add Location — address suggestion from the pin', () => {
 			(u) => u.hostname === 'nominatim.openstreetmap.org',
 			async (route) => {
 				await new Promise((resolve) => setTimeout(resolve, 2500));
-				await route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify({ error: 'Unable to geocode' })
-				});
+				await fulfillJson(route, { error: 'Unable to geocode' });
 			}
 		);
 		await page.goto(PIN);

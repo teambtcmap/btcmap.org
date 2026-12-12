@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, stubMapData, stubReverseGeocode } from './helpers';
+import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, stubReverseGeocode } from './helpers';
 
 // The review step (#1341) and the honest success track (#1342): the form
 // is usable without waiting on the captcha, "here's what will be
@@ -13,14 +13,10 @@ const PIN = '/map?add=form#17/42.2762511/42.7024218';
 
 const stubCaptcha = async (page: Page) => {
 	await page.route('**/captcha', async (route) => {
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({
-				captcha:
-					'<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
-				captchaSecret: 'test-captcha-secret'
-			})
+		await fulfillJson(route, {
+			captcha:
+				'<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
+			captchaSecret: 'test-captcha-secret'
 		});
 	});
 };
@@ -59,14 +55,10 @@ test.describe('Add Location — review step', () => {
 		let captchaFetches = 0;
 		await page.route('**/captcha', async (route) => {
 			captchaFetches++;
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					captcha:
-						'<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
-					captchaSecret: `test-captcha-secret-${captchaFetches}`
-				})
+			await fulfillJson(route, {
+				captcha:
+					'<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
+				captchaSecret: `test-captcha-secret-${captchaFetches}`
 			});
 		});
 		await openAndFillForm(page);
@@ -76,21 +68,15 @@ test.describe('Add Location — review step', () => {
 			sentSecrets.push(route.request().postDataJSON().captchaSecret);
 			// First attempt: the upstream pipeline fails after the captcha
 			// check; the retry goes through.
-			await route.fulfill(
-				sentSecrets.length === 1
-					? {
-							status: 502,
-							contentType: 'application/json',
-							body: JSON.stringify({
-								message: 'Could not submit the location, please try again later.'
-							})
-						}
-					: {
-							status: 200,
-							contentType: 'application/json',
-							body: JSON.stringify({ id: 321 })
-						}
-			);
+			if (sentSecrets.length === 1) {
+				await fulfillJson(
+					route,
+					{ message: 'Could not submit the location, please try again later.' },
+					502
+				);
+				return;
+			}
+			await fulfillJson(route, { id: 321 });
 		});
 
 		await goToReview(page);
@@ -184,11 +170,7 @@ test.describe('Add Location — review step', () => {
 		await openAndFillForm(page);
 
 		await page.route('**/api/submit-place', async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({ id: 321, attributed: false })
-			});
+			await fulfillJson(route, { id: 321, attributed: false });
 		});
 
 		await goToReview(page);
@@ -295,11 +277,7 @@ test.describe('Add Location — review step', () => {
 		// registering this first would let the catch-all answer the POST with
 		// [] instead of this body.
 		await page.route('**/v4/place-submissions', async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({ id: 55, origin: 'user' })
-			});
+			await fulfillJson(route, { id: 55, origin: 'user' });
 		});
 		await page.goto(PIN);
 		await expect(page.locator('#name')).toBeVisible({

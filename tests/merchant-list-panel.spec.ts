@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import {
 	waitForMarkersToLoad,
 	setupConsoleErrorCollection,
-	checkForConsoleErrors
+	checkForConsoleErrors,
+	fulfillJson
 } from './helpers';
 
 // Match on the decoded `name` param rather than the raw URL. The search request
@@ -15,8 +16,11 @@ const searchNameIs = (url: string, name: string) =>
 
 // The search proxy returns { places, total, hasMore } — `total` is the server's
 // full match count, which can exceed the rows it returned.
-const searchBody = (places: unknown[] = [], total = places.length) =>
-	JSON.stringify({ places, total, hasMore: total > places.length });
+const searchBody = (places: unknown[] = [], total = places.length) => ({
+	places,
+	total,
+	hasMore: total > places.length
+});
 
 test.describe('Merchant List Panel', () => {
 	// Collect console errors during tests
@@ -270,11 +274,7 @@ test.describe('Merchant List Panel', () => {
 		// and keeps the real search API out of the test.
 		await page.route('**/api/search/places*', async (route) => {
 			await new Promise((resolve) => setTimeout(resolve, 600));
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: searchBody()
-			});
+			await fulfillJson(route, searchBody());
 		});
 
 		await page.goto('/map#17/42.2762511/42.7024218', { waitUntil: 'load' });
@@ -336,11 +336,7 @@ test.describe('Merchant List Panel', () => {
 				await route.fulfill({ status: 502, contentType: 'text/plain', body: 'upstream down' });
 				return;
 			}
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: searchBody()
-			});
+			await fulfillJson(route, searchBody());
 		});
 
 		await page.goto('/map#17/42.2762511/42.7024218', { waitUntil: 'load' });

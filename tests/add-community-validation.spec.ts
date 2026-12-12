@@ -2,8 +2,9 @@ import type { Page, Route } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
-	descriptionAtFocus,
 	ERROR_RED,
+	descriptionAtFocus,
+	fulfillJson,
 	recordDescriptionAtFocus,
 	stubCaptcha
 } from './helpers';
@@ -27,16 +28,12 @@ const isAreaSearch = (u: URL) =>
 	u.hostname === 'nominatim.openstreetmap.org' && u.pathname === '/search';
 
 const fulfillSofia = (route: Route) =>
-	route.fulfill({
-		status: 200,
-		contentType: 'application/json',
-		body: JSON.stringify([
-			{
-				display_name: 'Sofia, Bulgaria',
-				geojson: { type: 'Polygon', coordinates: [] }
-			}
-		])
-	});
+	fulfillJson(route, [
+		{
+			display_name: 'Sofia, Bulgaria',
+			geojson: { type: 'Polygon', coordinates: [] }
+		}
+	]);
 
 const openForm = async (page: Page) => {
 	await stubCaptcha(page);
@@ -44,11 +41,7 @@ const openForm = async (page: Page) => {
 	const sent: Record<string, unknown>[] = [];
 	await page.route('**/api/gitea/issue', async (route) => {
 		sent.push(route.request().postDataJSON());
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({ number: 42 })
-		});
+		await fulfillJson(route, { number: 42 });
 	});
 	await page.goto(PAGE);
 	// The fields unlock once the captcha is in.
@@ -230,9 +223,9 @@ test.describe('Add Community — area search', () => {
 		});
 	}
 
-	for (const [outcome, answer, toast] of [
-		['fails', { status: 500, body: '' }, 'Could not search for locations'],
-		['finds nothing', { status: 200, body: '[]' }, 'No locations found']
+	for (const [outcome, status, body, toast] of [
+		['fails', 500, null, 'Could not search for locations'],
+		['finds nothing', 200, [], 'No locations found']
 	] as const) {
 		test(`a search that ${outcome} keeps the picked area`, async ({ page }) => {
 			await openForm(page);
@@ -241,9 +234,7 @@ test.describe('Add Community — area search', () => {
 			const picked = form.locator('p', { hasText: 'Sofia, Bulgaria' });
 			await expect(picked).toBeVisible();
 
-			await page.route(isAreaSearch, (route) =>
-				route.fulfill({ ...answer, contentType: 'application/json' })
-			);
+			await page.route(isAreaSearch, (route) => fulfillJson(route, body, status));
 			const search = page.getByLabel('Select Location');
 			await search.fill('Plovdiv');
 			await search.press('Enter');

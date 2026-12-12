@@ -1,11 +1,14 @@
 import { test, expect } from '@playwright/test';
-import { MARKER_LOAD_TIMEOUT, waitForMarkersToLoad } from './helpers';
+import { MARKER_LOAD_TIMEOUT, fulfillJson, waitForMarkersToLoad } from './helpers';
 
 // Regression guard for #1159: in search mode the category chips must narrow
 // the map pins, not just the list — the marker pipeline previously rendered
 // raw searchResults, so list and pins diverged.
-const searchBody = (places: unknown[] = [], total = places.length) =>
-	JSON.stringify({ places, total, hasMore: total > places.length });
+const searchBody = (places: unknown[] = [], total = places.length) => ({
+	places,
+	total,
+	hasMore: total > places.length
+});
 
 // Near the test viewport (#17/42.2762511/42.7024218) so pins land in view.
 const STUB_PLACES = [
@@ -19,11 +22,7 @@ test.describe('Map search category filter', () => {
 		await page.setViewportSize({ width: 1280, height: 720 });
 
 		await page.route('**/api/search/places*', async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: searchBody(STUB_PLACES)
-			});
+			await fulfillJson(route, searchBody(STUB_PLACES));
 		});
 
 		await page.goto('/map#17/42.2762511/42.7024218', { waitUntil: 'load' });

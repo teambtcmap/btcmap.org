@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { mockBoostInvoiceAPI } from './helpers';
+import { fulfillJson, mockBoostInvoiceAPI } from './helpers';
 
 const MERCHANT_ID = 23143;
 const API_ENDPOINT = '/v4/place-boosts';
@@ -15,12 +15,8 @@ test.describe('Boost Invoice Generation', () => {
 
 		// Mock exchange rate API to avoid external dependency
 		await page.route('**/blockchain.info/**', async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({
-					USD: { '15m': 65000 }
-				})
+			await fulfillJson(route, {
+				USD: { '15m': 65000 }
 			});
 		});
 
