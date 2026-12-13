@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, waitForMarkersToLoad } from './helpers';
+import { fulfillJson, MARKER_LOAD_TIMEOUT, stubMapData, waitForMarkersToLoad } from './helpers';
 
 // Placement mode's address-first path (#1134, storyboard screen 1): a
 // search pill jumps the map to a typed address — the crosshair pin stays

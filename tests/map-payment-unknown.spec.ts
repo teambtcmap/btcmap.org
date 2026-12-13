@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, waitForMarkersToLoad } from './helpers';
+import { fulfillJson, MARKER_LOAD_TIMEOUT, stubMapData, waitForMarkersToLoad } from './helpers';
 
 // An OSM payment tag is yes, no, or absent, and the filter used to read
 // absent as a refusal — so places nobody has tagged vanished from every

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, stubReverseGeocode } from './helpers';
+import { fulfillJson, MARKER_LOAD_TIMEOUT, stubMapData, stubReverseGeocode } from './helpers';
 
 // Every box in one synchronous DOM pass. `locator.boundingBox()` scrolls
 // its own element into view first, so measuring four elements with four

@@ -2,10 +2,10 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
-	ERROR_RED,
-	MARKER_LOAD_TIMEOUT,
 	descriptionAtFocus,
+	ERROR_RED,
 	fulfillJson,
+	MARKER_LOAD_TIMEOUT,
 	recordDescriptionAtFocus,
 	stubCaptcha,
 	stubMapData,

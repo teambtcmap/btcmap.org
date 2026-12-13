@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
-	ERROR_RED,
 	descriptionAtFocus,
+	ERROR_RED,
 	fulfillJson,
 	recordDescriptionAtFocus,
 	stubCaptcha
