@@ -26,8 +26,10 @@ let { value, textKey, network, showQrToggle }: Props = $props();
 	<div
 		class="mx-auto flex w-full items-center justify-between gap-4 rounded-xl bg-slate-100 px-4 py-4 text-body md:w-[475px] md:px-4 md:py-3 dark:bg-white/[0.15] dark:text-white"
 	>
-		<!-- value -->
-		<span class="hidden min-w-0 flex-1 truncate lowercase md:block">{value}</span>
+		<!-- value: shown whole, never cut. People check an address by its first
+			and last characters; text-sm fits the on-chain one on one line, and
+			break-all wraps a longer value instead of hiding its end. -->
+		<span class="hidden min-w-0 flex-1 text-sm break-all lowercase md:block">{value}</span>
 		<span class="block uppercase md:hidden"
 			>{$_(textKey)}
 			<img
