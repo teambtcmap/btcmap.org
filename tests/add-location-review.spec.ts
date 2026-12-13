@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, stubReverseGeocode } from './helpers';
+import {
+	fulfillJson,
+	MARKER_LOAD_TIMEOUT,
+	stubCaptcha,
+	stubMapData,
+	stubReverseGeocode
+} from './helpers';
 
 // The review step (#1341) and the honest success track (#1342): the form
 // is usable without waiting on the captcha, "here's what will be
@@ -10,16 +16,6 @@ import { MARKER_LOAD_TIMEOUT, fulfillJson, stubMapData, stubReverseGeocode } fro
 // reverse geocode, captcha and the submit endpoint are all stubbed; the
 // SW block lets page.route see the same-origin calls.
 const PIN = '/map?add=form#17/42.2762511/42.7024218';
-
-const stubCaptcha = async (page: Page) => {
-	await page.route('**/captcha', async (route) => {
-		await fulfillJson(route, {
-			captcha:
-				'<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
-			captchaSecret: 'test-captcha-secret'
-		});
-	});
-};
 
 const openAndFillForm = async (page: Page) => {
 	await stubMapData(page);
@@ -56,8 +52,7 @@ test.describe('Add Location — review step', () => {
 		await page.route('**/captcha', async (route) => {
 			captchaFetches++;
 			await fulfillJson(route, {
-				captcha:
-					'<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
+				captcha: '<svg xmlns="http://www.w3.org/2000/svg" width="275" height="100"></svg>',
 				captchaSecret: `test-captcha-secret-${captchaFetches}`
 			});
 		});
