@@ -1,13 +1,18 @@
 <script lang="ts">
+import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
+import { ISSUES_MAP_URL } from "#lib/placeIssues.js";
 import { theme } from "#lib/theme.js";
 import type { PlaceIssue } from "#lib/types.js";
 import IssuesTable from "$components/IssuesTable.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
+import PrimaryButton from "$components/PrimaryButton.svelte";
 import TextLink from "$components/TextLink.svelte";
 
-export let data;
-let issues: PlaceIssue[] = data.result?.requested_issues ?? [];
+import type { PageProps } from "./$types";
+
+let { data }: PageProps = $props();
+const issues: PlaceIssue[] = $derived(data.result?.requested_issues ?? []);
 </script>
 
 <svelte:head>
@@ -41,5 +46,14 @@ let issues: PlaceIssue[] = data.result?.requested_issues ?? [];
 			link="https://wiki.btcmap.org/Tagging-Merchants">{$_("taggingIssues.linkText")}</TextLink
 		>{$_("taggingIssues.descriptionPart2")}
 	</p>
+	<!-- data-sveltekit-reload: see ISSUES_MAP_URL -->
+	<PrimaryButton
+		style="w-full rounded-xl px-6 py-3 md:mx-auto md:w-fit lg:mx-0"
+		link={ISSUES_MAP_URL}
+		data-sveltekit-reload
+		onclick={() => trackEvent("issues_map_click", { source: "tagging_issues" })}
+	>
+		{$_("taggingIssues.viewMap")}
+	</PrimaryButton>
 	<IssuesTable title={$_("taggingIssues.tableTitle")} {issues} loading={false} initialPageSize={50} />
 </div>

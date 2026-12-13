@@ -101,6 +101,14 @@ export function parseIssuesParam(
 	return valid.length ? new Set(valid) : ALL_CODES;
 }
 
+// The link into the worklist, every category selected. Render it with
+// data-sveltekit-reload: the mode is locked while /map's page script first
+// runs, and a client-side navigation from /map to /map doesn't run that
+// script again. A client-side navigation from another page does, but links
+// there carry the attribute too, so every link into the worklist follows
+// one rule.
+export const ISSUES_MAP_URL = "/map?issues";
+
 // Inverse of parseIssuesParam: full set → "" (bare ?issues), empty set →
 // the none sentinel, subset → csv in canonical order so equal selections
 // produce identical URLs.

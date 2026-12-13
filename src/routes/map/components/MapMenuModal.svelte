@@ -3,6 +3,7 @@ import { trackEvent } from "#lib/analytics.js";
 import { isEmbedded } from "#lib/embed.js";
 import { _ } from "#lib/i18n/index.js";
 import { noteCard } from "#lib/noteCard.js";
+import { ISSUES_MAP_URL } from "#lib/placeIssues.js";
 import { placementEntryUrl } from "#lib/placementMode.js";
 import { session } from "#lib/session.js";
 import Modal from "$components/Modal.svelte";
@@ -80,14 +81,12 @@ const iconClass = "h-5 w-5 flex-none dark:invert";
 					<span>{$_("notes.addNote")}</span>
 				</button>
 			{/if}
-			<!-- Full reload on purpose (data-sveltekit-reload): ?issues mode is
-				locked at page init, and a same-route client-side navigation
-				would not remount /map. -->
+			<!-- data-sveltekit-reload: see ISSUES_MAP_URL -->
 			<a
-				href="/map?issues"
+				href={ISSUES_MAP_URL}
 				data-sveltekit-reload
 				class={rowClass}
-				onclick={() => trackEvent("issues_map_click")}
+				onclick={() => trackEvent("issues_map_click", { source: "map_menu" })}
 			>
 				<img src="/icons/warning.svg" alt="" class={iconClass} />
 				<span>{$_("mapControls.issuesMap")}</span>

@@ -92,7 +92,7 @@ type EventPayloads = {
 	enable_precise_distances_click: undefined;
 	heatmap_layer_toggle: { enabled: boolean };
 	home_button_click: undefined;
-	issues_map_click: undefined;
+	issues_map_click: { source: IssuesMapSource };
 	join_us_link_click: { target: JoinUsTarget };
 	language_switch: { language: string };
 	layer_change: { layer: BasemapId };
@@ -226,6 +226,9 @@ export type NoteAddMethod = "menu" | "right_click" | "long_press";
 
 // Where the comment flow was opened from (funnel breakdown).
 export type CommentSource = "map_drawer" | "area_drawer" | "merchant_page";
+
+// Which link opened the /map?issues worklist (issues_map_click breakdown).
+export type IssuesMapSource = "map_menu" | "tagging_issues";
 
 // Which link opened /verify-location (verify_location_click breakdown).
 // Arrivals without a click (Android app, shared links, the PWA shortcut)
