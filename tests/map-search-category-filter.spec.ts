@@ -1,14 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { MARKER_LOAD_TIMEOUT, fulfillJson, waitForMarkersToLoad } from './helpers';
+import { fulfillJson, MARKER_LOAD_TIMEOUT, searchBody, waitForMarkersToLoad } from './helpers';
 
 // Regression guard for #1159: in search mode the category chips must narrow
 // the map pins, not just the list — the marker pipeline previously rendered
 // raw searchResults, so list and pins diverged.
-const searchBody = (places: unknown[] = [], total = places.length) => ({
-	places,
-	total,
-	hasMore: total > places.length
-});
 
 // Near the test viewport (#17/42.2762511/42.7024218) so pins land in view.
 const STUB_PLACES = [

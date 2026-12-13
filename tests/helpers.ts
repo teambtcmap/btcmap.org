@@ -12,6 +12,14 @@ export const MARKER_LOAD_TIMEOUT = 60000;
 export const fulfillJson = (route: Route, body: unknown, status = 200) =>
 	route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+// The search proxy returns { places, total, hasMore } — `total` is the server's
+// full match count, which can exceed the rows it returned.
+export const searchBody = (places: unknown[] = [], total = places.length) => ({
+	places,
+	total,
+	hasMore: total > places.length
+});
+
 // Deterministic bulk-feed fixture for hermetic map specs (#1185). Fields are
 // exactly what the pipeline reads: places.ts wants a non-empty array;
 // buildFeatureCollectionFor reads id/lat/lon/icon/comments/boosted_until/

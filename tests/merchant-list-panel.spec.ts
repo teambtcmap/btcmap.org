@@ -3,7 +3,8 @@ import {
 	waitForMarkersToLoad,
 	setupConsoleErrorCollection,
 	checkForConsoleErrors,
-	fulfillJson
+	fulfillJson,
+	searchBody
 } from './helpers';
 
 // Match on the decoded `name` param rather than the raw URL. The search request
@@ -13,14 +14,6 @@ import {
 // from "kiosk hamburg" exactly.
 const searchNameIs = (url: string, name: string) =>
 	new URL(url).searchParams.get('name') === name;
-
-// The search proxy returns { places, total, hasMore } — `total` is the server's
-// full match count, which can exceed the rows it returned.
-const searchBody = (places: unknown[] = [], total = places.length) => ({
-	places,
-	total,
-	hasMore: total > places.length
-});
 
 test.describe('Merchant List Panel', () => {
 	// Collect console errors during tests
