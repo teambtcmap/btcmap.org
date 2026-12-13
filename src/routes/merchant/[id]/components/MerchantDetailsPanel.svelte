@@ -2,12 +2,18 @@
 import { _ } from "#lib/i18n/index.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc, formatOpeningHours } from "#lib/utils.js";
+import { websiteLink } from "#lib/websiteLink.js";
+import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 
 import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
 
-export let data: MerchantPageData;
+type Props = {
+	data: MerchantPageData;
+};
+
+let { data }: Props = $props();
 
 // payment:uri comes from a free-form OSM tag, so it can contain anything
 // — including a javascript: / data: / vbscript: URL that would execute
@@ -33,22 +39,29 @@ const safePaymentHref = (raw: string | undefined): string | undefined => {
 	}
 };
 
-$: payHref =
+const payHref = $derived(
 	data.payment?.type === "uri"
 		? safePaymentHref(data.payment.url)
 		: data.payment?.type === "pouch" && data.payment.username
 			? `https://app.pouch.ph/${encodeURIComponent(data.payment.username)}`
 			: data.payment?.type === "coinos" && data.payment.username
 				? `https://coinos.io/${encodeURIComponent(data.payment.username)}`
-				: undefined;
+				: undefined,
+);
 
-$: hasLinks = !!(
-	data.website ||
-	data.instagram ||
-	data.facebook ||
-	data.twitter ||
-	data.email ||
-	payHref
+// The chip names the site, like the map drawer: a generic "Website" says
+// nothing about where the link goes
+const website = $derived(websiteLink(data.website));
+
+const hasLinks = $derived(
+	!!(
+		website ||
+		data.instagram ||
+		data.facebook ||
+		data.twitter ||
+		data.email ||
+		payHref
+	),
 );
 
 const labelClass =
@@ -95,10 +108,10 @@ const withProtocol = (value: string, base: string): string =>
 		<div class="space-y-3">
 			<h4 class={labelClass}>{$_('merchant.links')}</h4>
 			<div class="flex flex-wrap gap-2">
-				{#if data.website}
-					<a href={withProtocol(data.website, 'https://')} target="_blank" rel="noopener noreferrer" class={chip}>
-						<Icon w="16" h="16" icon="language" type="material" />
-						{$_('merchant.website')}
+				{#if website}
+					<a href={website.href} target="_blank" rel="noopener noreferrer" class="{chip} max-w-full">
+						<Icon w="16" h="16" icon="language" type="material" class="shrink-0" />
+						<HostLabel host={website.host} />
 					</a>
 				{/if}
 				{#if data.instagram}
@@ -150,8 +163,11 @@ const withProtocol = (value: string, base: string): string =>
 							alt={$_('aria.logoAlt')}
 							loading="lazy"
 							class="h-16 w-16 rounded-full object-cover"
-							on:error={function () {
-								this.src = '/images/bitcoin.svg';
+							onerror={(event) => {
+								const target = event.target;
+								if (target instanceof HTMLImageElement) {
+									target.src = '/images/bitcoin.svg';
+								}
 							}}
 						/>
 						<span class="text-center text-xs font-semibold text-body dark:text-white/80">
