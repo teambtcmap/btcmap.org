@@ -13,7 +13,7 @@ export let type: TipType = TipType.Address;
 {#if user}
 	<div class="!my-12">
 		<a
-			href={type === 'url' ? destination : `lightning:${destination}`}
+			href={type === 'url' || type === 'uri' ? destination : `lightning:${destination}`}
 			target={type === 'url' ? '_blank' : null}
 			rel={type === 'url' ? 'noreferrer' : null}
 			class="w-full rounded-xl bg-link p-3 px-5 text-center font-semibold text-white transition-colors hover:bg-hover md:text-lg"
@@ -40,7 +40,7 @@ export let type: TipType = TipType.Address;
 	</div>
 {:else}
 	<a
-		href={type === 'url' ? destination : `lightning:${destination}`}
+		href={type === 'url' || type === 'uri' ? destination : `lightning:${destination}`}
 		target={type === 'url' ? '_blank' : null}
 		rel={type === 'url' ? 'noreferrer' : null}
 		class="w-full rounded-lg border border-link py-2 text-center text-sm font-semibold text-link hover:border-white hover:bg-link hover:text-white md:w-20 md:py-1 {className} transition-colors"

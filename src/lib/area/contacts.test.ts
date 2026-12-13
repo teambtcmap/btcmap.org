@@ -49,9 +49,12 @@ describe("extractTip", () => {
 			{ "tips:lightning_address": `lightning:${ADDRESS}` },
 			{ type: TipType.Address, destination: ADDRESS },
 		],
-	])("links %s", (_label, tags, want) => {
-		expect(extractTip(tags)).toEqual(want);
-	});
+	])(
+		"links %s",
+		(_label: string, tags: Parameters<typeof extractTip>[0], want: object) => {
+			expect(extractTip(tags)).toEqual(want);
+		},
+	);
 
 	it.each([
 		["an invoice in tips:url", { "tips:url": INVOICE }],
@@ -91,5 +94,87 @@ describe("extractTip", () => {
 		expect(
 			extractTip({ "tips:lightning_address": INVOICE, "tips:url": WEB_URL }),
 		).toEqual({ type: TipType.Url, destination: WEB_URL });
+	});
+});
+
+describe("extractTip with tips:uri", () => {
+	const BTC_ADDRESS = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
+	const BOLT12_OFFER =
+		"lno1pqps7sjqpgtyzm3qv4uxzmtsd3jjqer9wd3hy6tsw35k7msjzfpy7nz5yqcnygrfdej82um5wf5k2uckyypwa3eyt44h6txtxquqh7lz5djge4afgfjn7k4rgrkuag0jsd5xvxg";
+
+	it.each([
+		[
+			"a bare Lightning address",
+			{ "tips:uri": ADDRESS },
+			{ type: TipType.Address, destination: ADDRESS },
+		],
+		[
+			"a lightning: address",
+			{ "tips:uri": `lightning:${ADDRESS}` },
+			{ type: TipType.Address, destination: ADDRESS },
+		],
+		[
+			"an LNURL",
+			{ "tips:uri": `lightning:${LNURL}` },
+			{ type: TipType.Address, destination: LNURL },
+		],
+		[
+			"an on-chain BIP21 URI",
+			{ "tips:uri": `bitcoin:${BTC_ADDRESS}?amount=0.001&label=BTC%20Map` },
+			{
+				type: TipType.Uri,
+				destination: `bitcoin:${BTC_ADDRESS}?amount=0.001&label=BTC%20Map`,
+			},
+		],
+		[
+			"a BIP321 URI carrying a BOLT12 offer",
+			{ "tips:uri": `bitcoin:?lno=${BOLT12_OFFER}` },
+			{ type: TipType.Uri, destination: `bitcoin:?lno=${BOLT12_OFFER}` },
+		],
+		[
+			"a web URL",
+			{ "tips:uri": WEB_URL },
+			{ type: TipType.Url, destination: WEB_URL },
+		],
+	])(
+		"links %s",
+		(_label: string, tags: Parameters<typeof extractTip>[0], want: object) => {
+			expect(extractTip(tags)).toEqual(want);
+		},
+	);
+
+	it.each([
+		// Single-use, like a bare invoice
+		[
+			"a BIP21 URI whose only target is a BOLT11 invoice",
+			{ "tips:uri": `bitcoin:?lightning=${INVOICE}` },
+		],
+		["a bare invoice", { "tips:uri": `lightning:${INVOICE}` }],
+		["a bitcoin: URI with nothing in it", { "tips:uri": "bitcoin:" }],
+		["a javascript: URL", { "tips:uri": "javascript:alert(1)" }],
+		["an unknown scheme", { "tips:uri": "monero:4AdUndXHHZ" }],
+		["free text", { "tips:uri": "ask at the bar" }],
+	])("shows no tip for %s", (_label, tags) => {
+		expect(extractTip(tags)).toBeUndefined();
+	});
+
+	it("prefers tips:uri over the legacy tags", () => {
+		expect(
+			extractTip({
+				"tips:uri": `bitcoin:${BTC_ADDRESS}`,
+				"tips:lightning_address": ADDRESS,
+				"tips:url": WEB_URL,
+			}),
+		).toEqual({ type: TipType.Uri, destination: `bitcoin:${BTC_ADDRESS}` });
+	});
+
+	it("falls back to the legacy tags when tips:uri is unusable", () => {
+		expect(
+			extractTip({
+				"tips:uri": "javascript:alert(1)",
+				"tips:lightning_address": ADDRESS,
+				"tips:url": WEB_URL,
+			}),
+		).toEqual({ type: TipType.Address, destination: ADDRESS });
 	});
 });

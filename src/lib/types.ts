@@ -82,6 +82,7 @@ export type AreaTags = {
 	"contact:linkedin"?: string;
 	"contact:rss"?: string;
 	"contact:signal"?: string;
+	"tips:uri"?: string;
 	"tips:lightning_address"?: string;
 	"tips:url"?: string;
 	sponsor?: boolean;
@@ -307,6 +308,8 @@ export type EarnedBadge = {
 export enum TipType {
 	Address = "address",
 	Url = "url",
+	// A payment URI used whole as the link (bitcoin:), handled by the OS
+	Uri = "uri",
 }
 
 // events
