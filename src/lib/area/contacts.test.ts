@@ -51,7 +51,9 @@ describe("extractTip", () => {
 		],
 	])(
 		"links %s",
-		(_label: string, tags: Parameters<typeof extractTip>[0], want: object) => {
+		(_label: string, tags: Parameters<typeof extractTip>[0], want: ReturnType<
+			typeof extractTip
+		>) => {
 			expect(extractTip(tags)).toEqual(want);
 		},
 	);
@@ -138,7 +140,9 @@ describe("extractTip with tips:uri", () => {
 		],
 	])(
 		"links %s",
-		(_label: string, tags: Parameters<typeof extractTip>[0], want: object) => {
+		(_label: string, tags: Parameters<typeof extractTip>[0], want: ReturnType<
+			typeof extractTip
+		>) => {
 			expect(extractTip(tags)).toEqual(want);
 		},
 	);
@@ -150,12 +154,37 @@ describe("extractTip with tips:uri", () => {
 			{ "tips:uri": `bitcoin:?lightning=${INVOICE}` },
 		],
 		["a bare invoice", { "tips:uri": `lightning:${INVOICE}` }],
+		["an empty BOLT12 offer", { "tips:uri": "bitcoin:?lno=" }],
+		["a bitcoin: URI with a space", { "tips:uri": `bitcoin: ${BTC_ADDRESS}` }],
+		[
+			"an empty-offer URI plus an invoice",
+			{ "tips:uri": `bitcoin:?lno=&lightning=${INVOICE}` },
+		],
 		["a bitcoin: URI with nothing in it", { "tips:uri": "bitcoin:" }],
 		["a javascript: URL", { "tips:uri": "javascript:alert(1)" }],
 		["an unknown scheme", { "tips:uri": "monero:4AdUndXHHZ" }],
 		["free text", { "tips:uri": "ask at the bar" }],
 	])("shows no tip for %s", (_label, tags) => {
 		expect(extractTip(tags)).toBeUndefined();
+	});
+
+	it("strips a single-use invoice but keeps the reusable target", () => {
+		expect(
+			extractTip({
+				"tips:uri": `bitcoin:${BTC_ADDRESS}?amount=0.001&lightning=${INVOICE}`,
+			}),
+		).toEqual({
+			type: TipType.Uri,
+			destination: `bitcoin:${BTC_ADDRESS}?amount=0.001`,
+		});
+		expect(
+			extractTip({
+				"tips:uri": `bitcoin:?lightning=${INVOICE}&lno=${BOLT12_OFFER}`,
+			}),
+		).toEqual({
+			type: TipType.Uri,
+			destination: `bitcoin:?lno=${BOLT12_OFFER}`,
+		});
 	});
 
 	it("prefers tips:uri over the legacy tags", () => {

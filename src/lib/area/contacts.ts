@@ -30,19 +30,26 @@ const readLightning = (value: string): AreaTip | undefined => {
 	return undefined;
 };
 
+const BITCOIN_ADDRESS_PATTERN = /^[a-z0-9]+$/i;
+
 // BIP21/321: an on-chain address or a BOLT12 offer (`lno=`) is reusable for
-// every tip; a `lightning=` BOLT11 invoice is single-use (#1733), so a URI
-// whose only target is one is dropped like a bare invoice.
+// every tip. A `lightning=` BOLT11 invoice is single-use (#1733), so it is
+// stripped: a wallet that prefers it would pay one dead invoice. What is
+// left must still have a target, or the URI is dropped.
 const readBitcoinUri = (value: string): AreaTip | undefined => {
-	let uri: URL;
-	try {
-		uri = new URL(value);
-	} catch {
-		return undefined;
-	}
-	if (uri.protocol !== "bitcoin:") return undefined;
-	const reusable = Boolean(uri.pathname) || uri.searchParams.has("lno");
-	return reusable ? { type: TipType.Uri, destination: value } : undefined;
+	if (!/^bitcoin:/i.test(value) || /\s/.test(value)) return undefined;
+	const rest = value.slice("bitcoin:".length);
+	const split = rest.indexOf("?");
+	const target = split === -1 ? rest : rest.slice(0, split);
+	const query = split === -1 ? "" : rest.slice(split + 1);
+	const params = query
+		.split("&")
+		.filter((param) => param && !/^lightning=/i.test(param));
+	const hasOffer = params.some((param) => /^lno=./i.test(param));
+	const hasAddress = BITCOIN_ADDRESS_PATTERN.test(target);
+	if (!hasAddress && !(target === "" && hasOffer)) return undefined;
+	const kept = params.length ? `?${params.join("&")}` : "";
+	return { type: TipType.Uri, destination: `bitcoin:${target}${kept}` };
 };
 
 // Legacy tags: area managers type them by hand and often put a value in the
@@ -58,17 +65,13 @@ const readTip = (value: string | undefined): AreaTip | undefined => {
 	return url ? { type: TipType.Url, destination: url } : undefined;
 };
 
-// tips:uri, one tag the way merchants have payment:uri (#95): a `lightning:`
-// or bare address/LNURL, a `bitcoin:` URI (BIP21/321) or https
+// tips:uri, one tag the way merchants have payment:uri (#95): a `bitcoin:`
+// URI (BIP21/321), or what the legacy tags take (lightning: address or
+// LNURL, https)
 const readUri = (value: string | undefined): AreaTip | undefined => {
 	if (!value) return undefined;
 	const trimmed = value.trim();
-	const lightning = readLightning(trimmed);
-	if (lightning) return lightning;
-	const bitcoin = readBitcoinUri(trimmed);
-	if (bitcoin) return bitcoin;
-	const url = safeHttpUrl(trimmed);
-	return url ? { type: TipType.Url, destination: url } : undefined;
+	return readBitcoinUri(trimmed) ?? readTip(trimmed);
 };
 
 // The community's tip link: tips:uri wins (#95), then the legacy pair, so
