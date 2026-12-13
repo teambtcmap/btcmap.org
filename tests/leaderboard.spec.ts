@@ -5,6 +5,7 @@ import type { ApiLeaderboardArea } from '#lib/types.js';
 import {
 	expectGradeTable,
 	expectNotRemounted,
+	fulfillJson,
 	locale,
 	saveLanguage,
 	stubMapData,
@@ -98,11 +99,7 @@ test.describe('Grades on the leaderboards', () => {
 		}) => {
 			await stubMapData(page);
 			await page.route(`https://api.btcmap.org/v4/${areas}/top`, (route) =>
-				route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify(AREAS)
-				})
+				fulfillJson(route, AREAS)
 			);
 			await saveLanguage(page, 'de');
 			await page.goto(`/${areas}/leaderboard`);
@@ -121,11 +118,7 @@ test.describe('Grades on the leaderboards', () => {
 		}) => {
 			await stubMapData(page);
 			await page.route(`https://api.btcmap.org/v4/${areas}/top`, (route) =>
-				route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify(AREAS)
-				})
+				fulfillJson(route, AREAS)
 			);
 			await saveLanguage(page, 'de');
 			await page.goto(`/${areas}/leaderboard`);

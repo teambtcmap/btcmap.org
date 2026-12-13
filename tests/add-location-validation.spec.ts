@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import {
 	descriptionAtFocus,
 	ERROR_RED,
+	fulfillJson,
 	MARKER_LOAD_TIMEOUT,
 	recordDescriptionAtFocus,
 	stubCaptcha,
@@ -295,11 +296,7 @@ test.describe('Add Location — inline validation', () => {
 		let submits = 0;
 		await page.route('**/api/submit-place', async (route) => {
 			submits++;
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({ id: 321 })
-			});
+			await fulfillJson(route, { id: 321 });
 		});
 		await openForm(page);
 		await fillValid(page);

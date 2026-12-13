@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-import { checkForConsoleErrors, setupConsoleErrorCollection, waitForMarkersToLoad } from './helpers';
+import {
+	checkForConsoleErrors,
+	fulfillJson,
+	setupConsoleErrorCollection,
+	waitForMarkersToLoad
+} from './helpers';
 
 // The map drawer's "Add Comment" entry point (#1489). `POST /v4/place-comments`
 // mints a real invoice, so it is always intercepted and aborted: these tests
@@ -24,11 +29,7 @@ test.describe('Map drawer — add comment', () => {
 		comments: { id: number; text: string; created_at: string }[]
 	) => {
 		await page.route('**/v4/places/*/comments', async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify(comments)
-			});
+			await fulfillJson(route, comments);
 		});
 		await page.route('**/v4/places/6556', async (route) => {
 			const response = await route.fetch();
@@ -94,19 +95,11 @@ test.describe('Map drawer — add comment', () => {
 		let body: Record<string, unknown> | undefined;
 		// The invoice step polls the status; keep it unpaid, off the real API
 		await page.route('**/v4/invoices/*', async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({ id: 'mock-invoice-id', status: 'unpaid' })
-			});
+			await fulfillJson(route, { id: 'mock-invoice-id', status: 'unpaid' });
 		});
 		await page.route('**/v4/place-comments', async (route) => {
 			body = route.request().postDataJSON();
-			await route.fulfill({
-				status: 200,
-				contentType: 'application/json',
-				body: JSON.stringify({ invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' })
-			});
+			await fulfillJson(route, { invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' });
 		});
 		const drawer = await openDrawer(page, 0, []);
 		await drawer.getByRole('button', { name: 'Add Comment' }).click();

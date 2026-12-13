@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import {
 	descriptionAtFocus,
 	ERROR_RED,
+	fulfillJson,
 	recordDescriptionAtFocus,
 	stubCaptcha
 } from './helpers';
@@ -23,11 +24,7 @@ const openForm = async (page: Page) => {
 	const sent: Record<string, unknown>[] = [];
 	await page.route('**/api/gitea/issue', async (route) => {
 		sent.push(route.request().postDataJSON());
-		await route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify({ number: 42 })
-		});
+		await fulfillJson(route, { number: 42 });
 	});
 	await page.goto(PAGE);
 	const form = page.locator('#verify-form form');

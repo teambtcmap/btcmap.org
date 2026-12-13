@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { ApiLeaderboardArea, Area } from '#lib/types.js';
 import {
 	expectNotRemounted,
+	fulfillJson,
 	locale,
 	recordTexts,
 	saveLanguage,
@@ -65,15 +66,9 @@ const AREAS = [country('de', 'Germany'), country('at', 'Austria')];
 // Playwright tries the last route first
 async function stubCountries(page: Page) {
 	await stubMapData(page);
-	await page.route('https://api.btcmap.org/v4/countries/top', (route) =>
-		route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TOP) })
-	);
+	await page.route('https://api.btcmap.org/v4/countries/top', (route) => fulfillJson(route, TOP));
 	await page.route('https://api.btcmap.org/v2/areas?*', (route) =>
-		route.fulfill({
-			status: 200,
-			contentType: 'application/json',
-			body: JSON.stringify(route.request().url().includes('updated_since=2022-01-01') ? AREAS : [])
-		})
+		fulfillJson(route, route.request().url().includes('updated_since=2022-01-01') ? AREAS : [])
 	);
 }
 

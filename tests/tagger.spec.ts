@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import type { EarnedBadge } from '#lib/types.js';
 
-import { expectNotRemounted, locale, stubMapData, switchToEnglish } from './helpers';
+import { expectNotRemounted, fulfillJson, locale, stubMapData, switchToEnglish } from './helpers';
 
 // [type, key] of a badge; the key has to be one of its type's keys in en.json
 type BadgeRef<B = EarnedBadge> = B extends EarnedBadge ? [`${B['type']}`, B['key']] : never;
@@ -71,8 +71,7 @@ const routeApi = (page: Page, path: string, body: unknown) =>
 		(u) =>
 			u.hostname === 'api.btcmap.org' &&
 			(path.endsWith('/') ? u.pathname.startsWith(path) : u.pathname === path),
-		(route) =>
-			route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+		(route) => fulfillJson(route, body)
 	);
 
 // The page waits for the full users and events syncs, which take minutes

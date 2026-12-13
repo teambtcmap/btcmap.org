@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import {
 	waitForMarkersToLoad,
 	setupConsoleErrorCollection,
-	checkForConsoleErrors
+	checkForConsoleErrors,
+	fulfillJson
 } from './helpers';
 
 test.describe('Map Drawer', () => {
@@ -142,19 +143,11 @@ test.describe('Map Drawer', () => {
 			commentsFetchCount++;
 			const url = route.request().url();
 			if (url.includes('/places/6556/')) {
-				await route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify([
-						{ id: 1, text: 'Great place!', created_at: '2025-01-15T12:00:00Z' }
-					])
-				});
+				await fulfillJson(route, [
+					{ id: 1, text: 'Great place!', created_at: '2025-01-15T12:00:00Z' }
+				]);
 			} else {
-				await route.fulfill({
-					status: 200,
-					contentType: 'application/json',
-					body: JSON.stringify([])
-				});
+				await fulfillJson(route, []);
 			}
 		});
 
