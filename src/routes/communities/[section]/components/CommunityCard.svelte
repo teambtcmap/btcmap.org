@@ -1,8 +1,7 @@
 <script lang="ts">
-import { extractContacts } from "#lib/area/contacts.js";
+import { extractContacts, extractTip } from "#lib/area/contacts.js";
 import { getOrganizationDisplayName } from "#lib/organizationDisplayNames.js";
 import type { AreaTags } from "#lib/types.js";
-import { TipType } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
 import OrgBadge from "$components/OrgBadge.svelte";
 import Socials from "$components/Socials.svelte";
@@ -18,12 +17,7 @@ export let tags: AreaTags;
 $: image = tags["icon:square"] && tags["icon:square"];
 $: contacts = extractContacts(tags);
 $: hasContact = Object.keys(contacts).length > 0;
-$: tip =
-	(tags["tips:lightning_address"] && {
-		destination: tags["tips:lightning_address"],
-		type: TipType.Address,
-	}) ||
-	(tags["tips:url"] && { destination: tags["tips:url"], type: TipType.Url });
+$: tip = extractTip(tags);
 </script>
 
 <div
