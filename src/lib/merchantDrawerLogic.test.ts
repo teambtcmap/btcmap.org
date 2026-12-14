@@ -50,8 +50,8 @@ describe("handleBoost", () => {
 });
 
 describe("ensureBoostData", () => {
-	// A drawer opened straight on its boost view (a ?view=boost link, a reload)
-	// had no click: the flow still knows where it runs, but no click is counted
+	// A drawer opened straight on its boost view (a ?view=boost link, a reload,
+	// Back) had no click: the flow still knows its source, but counts no click
 	it("fills in the place and source without counting a click", async () => {
 		await ensureBoostData(place(), undefined, "map_drawer");
 

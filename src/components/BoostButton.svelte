@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { BoostSource } from "#lib/analytics.js";
-import { trackEvent } from "#lib/analytics.js";
+import { startBoost } from "#lib/boost.js";
 import { _ } from "#lib/i18n/index.js";
 import { boost, resetBoost } from "#lib/store.js";
 import type { Place } from "#lib/types.js";
@@ -17,18 +17,11 @@ let { merchant, boosted, style = "button", source }: Props = $props();
 
 let boostLoading = $state(false);
 
-const startBoost = async () => {
+const handleClick = () => {
 	if (!merchant) return;
 
-	trackEvent("boost_click", { source });
 	boostLoading = true;
-
-	$boost = {
-		id: merchant.id,
-		name: merchant.name || "",
-		boost: boosted || "",
-		source,
-	};
+	startBoost(merchant, source);
 };
 
 // resetBoost is a counter bumped when a boost flow closes or completes
@@ -40,7 +33,7 @@ $effect(() => {
 {#if style === 'button'}
 	<button
 		id="boost-button"
-		onclick={startBoost}
+		onclick={handleClick}
 		disabled={boostLoading}
 		class="{boosted
 			? 'border border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-600/40 dark:text-amber-300 dark:hover:bg-amber-900/30'
@@ -62,7 +55,7 @@ $effect(() => {
 {:else}
 	<button
 		id="boost-button"
-		onclick={startBoost}
+		onclick={handleClick}
 		disabled={boostLoading || Boolean($boost)}
 		class="inline-flex items-center space-x-1 font-semibold text-link transition-colors hover:text-hover"
 	>

@@ -336,6 +336,10 @@ $: if (map && styleLoaded) {
 				/>
 			{/if}
 		</div>
-		<AreaMerchantDrawer merchantId={selectedMerchantId} onClose={closeDrawer} />
+		<AreaMerchantDrawer
+			merchantId={selectedMerchantId}
+			onClose={closeDrawer}
+			boostSource="saved_drawer"
+		/>
 	</div>
 </section>

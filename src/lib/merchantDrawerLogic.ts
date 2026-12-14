@@ -3,7 +3,7 @@ import type { Writable } from "svelte/store";
 import { get } from "svelte/store";
 
 import type { BoostSource } from "#lib/analytics.js";
-import { trackEvent } from "#lib/analytics.js";
+import { openBoostFlow, startBoost } from "#lib/boost.js";
 import { _ } from "#lib/i18n/index.js";
 import { updateMerchantHash } from "#lib/merchantDrawerHash.js";
 import { getPlaceDetails } from "#lib/placeDetails.js";
@@ -22,17 +22,10 @@ export function clearBoostState(): void {
 }
 
 // The drawers the boost flow opens from
-type DrawerBoostSource = Extract<BoostSource, "map_drawer" | "area_drawer">;
-
-function createBoostObject(merchant: Place, source: DrawerBoostSource): Boost {
-	const boostedUntil = isBoosted(merchant) ? merchant.boosted_until || "" : "";
-	return {
-		id: merchant.id,
-		name: merchant.name || "",
-		boost: boostedUntil,
-		source,
-	};
-}
+type DrawerBoostSource = Extract<
+	BoostSource,
+	"map_drawer" | "area_drawer" | "saved_drawer"
+>;
 
 export async function fetchMerchantDetails(
 	id: number,
@@ -71,9 +64,8 @@ export async function handleBoost(
 ): Promise<void> {
 	if (!merchant) return;
 
-	trackEvent("boost_click", { source });
 	setBoostLoading(true);
-	boost.set(createBoostObject(merchant, source));
+	startBoost(merchant, source);
 
 	try {
 		updateMerchantHash(merchantId, "boost");
@@ -110,8 +102,8 @@ export async function handleBoostComplete(
 	}
 }
 
-// A drawer opened straight on its boost view (a ?view=boost link, a reload)
-// had no click, so none is counted; the flow still learns its source
+// A drawer opened straight on its boost view had no click, so none is
+// counted; the flow still learns its source
 export async function ensureBoostData(
 	merchant: Place | null,
 	currentBoost: Boost,
@@ -120,6 +112,6 @@ export async function ensureBoostData(
 	if (!merchant) return;
 
 	if (currentBoost === undefined) {
-		boost.set(createBoostObject(merchant, source));
+		openBoostFlow(merchant, source);
 	}
 }

@@ -6,6 +6,7 @@ import type { PasswordChange } from "#lib/account.js";
 import type { FailureStatus } from "#lib/apiError.js";
 import { failureStatus } from "#lib/apiError.js";
 import type { AppConfig, StoreKey } from "#lib/apps.js";
+import type { BoostMonths } from "#lib/boost.js";
 import type { DirectionsPlatform } from "#lib/directions.js";
 import type { BasemapId } from "#lib/map/basemaps.js";
 import type { VerifiedFilterYears } from "#lib/map/verifiedFilter.js";
@@ -78,15 +79,11 @@ type EventPayloads = {
 	// The boost funnel (#1748): a Boost button opens the flow, the duration
 	// button asks for the invoice, success is a paid invoice
 	boost_click: { source: BoostSource };
-	boost_invoice_click: { source: BoostSource; months: BoostMonths };
-	boost_invoice_failure: {
-		source: BoostSource;
-		months: BoostMonths;
-		status: FailureStatus;
-	};
+	boost_invoice_click: BoostFunnelData;
+	boost_invoice_failure: BoostFunnelData & { status: FailureStatus };
 	boost_layer_toggle: undefined;
 	boost_share_click: undefined;
-	boost_success: { source: BoostSource; months: BoostMonths };
+	boost_success: BoostFunnelData;
 	browser_language: {
 		language: string;
 		language_code: string;
@@ -241,11 +238,12 @@ export type NoteAddMethod = "menu" | "right_click" | "long_press";
 export type CommentSource = "map_drawer" | "area_drawer" | "merchant_page";
 
 // Where the boost flow was opened from (funnel breakdown): the comment
-// flow's surfaces plus the Boost link on an area page's place cards
-export type BoostSource = CommentSource | "area_card";
+// flow's surfaces, the Boost link on an area page's place cards, and the
+// place drawer of /user/saved
+export type BoostSource = CommentSource | "area_card" | "saved_drawer";
 
-// The boost durations BoostContent offers, in months
-export type BoostMonths = 1 | 3 | 12;
+// What the invoice steps of the boost funnel report
+export type BoostFunnelData = { source: BoostSource; months: BoostMonths };
 
 // Which link opened the /map?issues worklist (issues_map_click breakdown).
 export type IssuesMapSource = "map_menu" | "tagging_issues";
