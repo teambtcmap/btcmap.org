@@ -19,6 +19,7 @@ import Boost from "$components/Boost.svelte";
 import Icon from "$components/Icon.svelte";
 import MultiPlaceMap from "$components/MultiPlaceMap.svelte";
 
+import { browser } from "$app/env";
 import { goto } from "$app/navigation";
 import { resolve } from "$app/paths";
 
@@ -272,4 +273,6 @@ onDestroy(() => {
 </div>
 
 <!-- The boost modal the place drawer's Boost button opens (#1750) -->
-<Boost />
+{#if browser}
+	<Boost />
+{/if}
