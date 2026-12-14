@@ -269,7 +269,12 @@ onDestroy(() => {
 				<p class="text-sm">{$_("verification.verifyLocation")}</p>
 			</a>
 
-			<BoostButton {merchant} boosted={boosted ? merchant.boosted_until : undefined} style="link" />
+			<BoostButton
+				{merchant}
+				boosted={boosted ? merchant.boosted_until : undefined}
+				style="link"
+				source="area_card"
+			/>
 		</div>
 	</div>
 </div>

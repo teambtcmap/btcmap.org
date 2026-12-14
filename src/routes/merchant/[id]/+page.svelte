@@ -4,9 +4,10 @@ export let data: MerchantPageData;
 import { onMount } from "svelte";
 import { toStore } from "svelte/store";
 
+import { startBoost } from "#lib/boost.js";
 import { commentAnchorFromHash, commentDomId } from "#lib/commentPermalink.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
-import { boost, placesById, resetBoost } from "#lib/store.js";
+import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
 import Boost from "$components/Boost.svelte";
@@ -100,11 +101,11 @@ const resetBoostLoading = () => {
 $: $resetBoost && resetBoostLoading();
 const handleBoost = () => {
 	boostLoading = true;
-	$boost = {
-		id: data.placeData.id,
-		name: data.placeData.name || "",
-		boost: boosted || "",
-	};
+	// The store's copy, like `boosted` above: it knows a boost made here
+	startBoost(
+		$placesById.get(Number(data.id)) || data.placeData,
+		"merchant_page",
+	);
 };
 
 let eventCount = 50;

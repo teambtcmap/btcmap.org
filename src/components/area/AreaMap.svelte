@@ -552,7 +552,11 @@ $effect(() => {
 				/>
 			{/if}
 		</div>
-		<AreaMerchantDrawer merchantId={selectedMerchantId} onClose={closeDrawer} />
+		<AreaMerchantDrawer
+			merchantId={selectedMerchantId}
+			onClose={closeDrawer}
+			boostSource="area_drawer"
+		/>
 	</div>
 
 	<ShowTags />

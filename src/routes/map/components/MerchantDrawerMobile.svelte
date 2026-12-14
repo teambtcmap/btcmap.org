@@ -124,7 +124,8 @@ $: if (drawerView !== "boost" && $boost !== undefined) {
 	boostLoading = false;
 }
 
-const handleBoost = () => boostMerchant(merchant, merchantId, setBoostLoading);
+const handleBoost = () =>
+	boostMerchant(merchant, merchantId, setBoostLoading, "map_drawer");
 const handleBoostComplete = () =>
 	completeBoost(merchantId, refreshAll, resetBoost);
 
@@ -209,7 +210,7 @@ onMount(() => {
 });
 
 $: if (drawerView === "boost" && merchant) {
-	ensureBoostData(merchant, $boost);
+	ensureBoostData(merchant, $boost, "map_drawer");
 }
 
 export function openDrawer(id: number) {

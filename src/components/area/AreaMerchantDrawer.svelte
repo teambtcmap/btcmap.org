@@ -1,6 +1,7 @@
 <script lang="ts">
 import { fly } from "svelte/transition";
 
+import type { BoostSource } from "#lib/analytics.js";
 import {
 	handleBoost as boostMerchant,
 	isBoosted as checkBoosted,
@@ -16,6 +17,8 @@ import MerchantDetailsSkeleton from "$components/MerchantDetailsSkeleton.svelte"
 
 export let merchantId: number | null = null;
 export let onClose: () => void;
+// The page the drawer is on: an area page or /user/saved
+export let boostSource: Extract<BoostSource, "area_drawer" | "saved_drawer">;
 
 let merchant: Place | null = null;
 let isLoading = false;
@@ -60,7 +63,8 @@ const closeDrawer = () => {
 	onClose();
 };
 
-const handleBoost = () => boostMerchant(merchant, merchantId, setBoostLoading);
+const handleBoost = () =>
+	boostMerchant(merchant, merchantId, setBoostLoading, boostSource);
 
 // Refresh once per boost-state TRANSITION, tracked via lastSeenBoost. The
 // old shape re-fired whenever `merchant` was reassigned while $boost stayed
