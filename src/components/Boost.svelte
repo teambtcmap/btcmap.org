@@ -8,7 +8,7 @@ import CloseButton from "$components/CloseButton.svelte";
 
 import { refreshAll } from "$app/navigation";
 
-let boostComplete = false;
+let boostComplete = $state(false);
 
 const closeModal = () => {
 	if (boostComplete) {
