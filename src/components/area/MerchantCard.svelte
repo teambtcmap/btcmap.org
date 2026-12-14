@@ -15,6 +15,7 @@ import { isRecentlyVerified } from "#lib/verification.js";
 import BoostButton from "$components/BoostButton.svelte";
 import Icon from "$components/Icon.svelte";
 import LocalTime from "$components/LocalTime.svelte";
+import NavigateLink from "$components/NavigateLink.svelte";
 
 import { resolve } from "$app/paths";
 
@@ -130,12 +131,13 @@ onDestroy(() => {
 			{#if address}
 				<div class="flex items-center space-x-2 font-medium">
 					<Icon w="16" h="16" icon="location_on" type="material" class="shrink-0" />
-					<a
-						href="geo:{merchant.lat},{merchant.lon}"
+					<NavigateLink
+						place={displayMerchant}
+						source="area_card"
 						class="text-sm underline decoration-primary decoration-1 underline-offset-4 dark:decoration-white"
 					>
 						{address}
-					</a>
+					</NavigateLink>
 				</div>
 			{/if}
 

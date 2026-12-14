@@ -4,6 +4,7 @@ import { onDestroy, untrack } from "svelte";
 
 import type {
 	CommentSource,
+	NavigateSource,
 	PlacePhotoSource,
 	VerifyPromptSource,
 } from "#lib/analytics.js";
@@ -30,6 +31,7 @@ import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import MerchantIssuesRow from "$components/MerchantIssuesRow.svelte";
+import NavigateLink from "$components/NavigateLink.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
@@ -61,6 +63,8 @@ type Props = {
 	// Analytics source for the verify-location funnel and the drawer's
 	// "still accepts bitcoin?" ask, same split
 	verifySource?: VerifyPromptSource;
+	// Analytics source for the Navigate link, same split
+	navigateSource?: Extract<NavigateSource, "map_drawer" | "area_drawer">;
 };
 let {
 	merchant,
@@ -74,6 +78,7 @@ let {
 	showIssues = false,
 	commentSource = "map_drawer",
 	verifySource = "map_drawer",
+	navigateSource = "map_drawer",
 }: Props = $props();
 
 // #1620: a place not verified in a year asks "still accepts bitcoin?" in
@@ -344,8 +349,9 @@ async function fetchComments(placeId: number) {
 	<div class="flex justify-around border-t border-b border-gray-200 py-3 dark:border-white/10">
 		<SaveButton id={merchant.id} type="place" variant="icon-stack" />
 
-		<a
-			href="geo:{merchant.lat},{merchant.lon}"
+		<NavigateLink
+			place={{ lat: merchant.lat, lon: merchant.lon, name: displayName }}
+			source={navigateSource}
 			class="flex flex-col items-center gap-1 text-primary dark:text-white"
 		>
 			<span
@@ -354,7 +360,7 @@ async function fetchComments(placeId: number) {
 				<Icon w="18" h="18" icon="explore" type="material" />
 			</span>
 			<span class="text-[11px]">{$_('merchant.navigate')}</span>
-		</a>
+		</NavigateLink>
 
 		<a
 			href={osmEditUrl}
