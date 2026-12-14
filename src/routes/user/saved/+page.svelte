@@ -15,6 +15,7 @@ import {
 import { session } from "#lib/session.js";
 import type { SavedPlace } from "#lib/types.js";
 import { errToast } from "#lib/utils.js";
+import Boost from "$components/Boost.svelte";
 import Icon from "$components/Icon.svelte";
 import MultiPlaceMap from "$components/MultiPlaceMap.svelte";
 
@@ -269,3 +270,6 @@ onDestroy(() => {
 		{/if}
 	{/if}
 </div>
+
+<!-- The boost modal the place drawer's Boost button opens (#1750) -->
+<Boost />
