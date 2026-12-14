@@ -4,6 +4,7 @@ export let data: MerchantPageData;
 import { onMount } from "svelte";
 import { toStore } from "svelte/store";
 
+import { trackEvent } from "#lib/analytics.js";
 import { commentAnchorFromHash, commentDomId } from "#lib/commentPermalink.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import { boost, placesById, resetBoost } from "#lib/store.js";
@@ -99,11 +100,13 @@ const resetBoostLoading = () => {
 };
 $: $resetBoost && resetBoostLoading();
 const handleBoost = () => {
+	trackEvent("boost_click", { source: "merchant_page" });
 	boostLoading = true;
 	$boost = {
 		id: data.placeData.id,
 		name: data.placeData.name || "",
 		boost: boosted || "",
+		source: "merchant_page",
 	};
 };
 

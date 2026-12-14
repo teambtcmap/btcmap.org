@@ -21,4 +21,13 @@ describe("trackEvent payload types", () => {
 		// @ts-expect-error a key the event doesn't carry
 		trackEvent("note_open", { source: "map", extra: 1 });
 	});
+
+	it("takes only the boost durations the flow offers", () => {
+		trackEvent("boost_invoice_click", { source: "area_card", months: 3 });
+
+		// @ts-expect-error not a duration BoostContent offers
+		trackEvent("boost_invoice_click", { source: "area_card", months: 6 });
+		// @ts-expect-error the comment flow's sources don't include the area card
+		trackEvent("comment_add_click", { source: "area_card" });
+	});
 });

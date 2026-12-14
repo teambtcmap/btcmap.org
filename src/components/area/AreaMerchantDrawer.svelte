@@ -60,7 +60,8 @@ const closeDrawer = () => {
 	onClose();
 };
 
-const handleBoost = () => boostMerchant(merchant, merchantId, setBoostLoading);
+const handleBoost = () =>
+	boostMerchant(merchant, merchantId, setBoostLoading, "area_drawer");
 
 // Refresh once per boost-state TRANSITION, tracked via lastSeenBoost. The
 // old shape re-fired whenever `merchant` was reassigned while $boost stayed

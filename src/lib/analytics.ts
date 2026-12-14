@@ -75,7 +75,18 @@ type EventPayloads = {
 		store: StoreKey;
 		source: AppLinkSource;
 	};
+	// The boost funnel (#1748): a Boost button opens the flow, the duration
+	// button asks for the invoice, success is a paid invoice
+	boost_click: { source: BoostSource };
+	boost_invoice_click: { source: BoostSource; months: BoostMonths };
+	boost_invoice_failure: {
+		source: BoostSource;
+		months: BoostMonths;
+		status: FailureStatus;
+	};
 	boost_layer_toggle: undefined;
+	boost_share_click: undefined;
+	boost_success: { source: BoostSource; months: BoostMonths };
 	browser_language: {
 		language: string;
 		language_code: string;
@@ -228,6 +239,13 @@ export type NoteAddMethod = "menu" | "right_click" | "long_press";
 
 // Where the comment flow was opened from (funnel breakdown).
 export type CommentSource = "map_drawer" | "area_drawer" | "merchant_page";
+
+// Where the boost flow was opened from (funnel breakdown): the comment
+// flow's surfaces plus the Boost link on an area page's place cards
+export type BoostSource = CommentSource | "area_card";
+
+// The boost durations BoostContent offers, in months
+export type BoostMonths = 1 | 3 | 12;
 
 // Which link opened the /map?issues worklist (issues_map_click breakdown).
 export type IssuesMapSource = "map_menu" | "tagging_issues";

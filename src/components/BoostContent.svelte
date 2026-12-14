@@ -3,6 +3,8 @@ import axios from "axios";
 import { onDestroy } from "svelte";
 import { fade } from "svelte/transition";
 
+import type { BoostMonths, BoostSource } from "#lib/analytics.js";
+import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
 import { INVOICE_CHECK_TIMEOUT } from "#lib/constants.js";
 import { _, locale } from "#lib/i18n/index.js";
@@ -28,14 +30,18 @@ let {
 
 let stage = $state(0);
 
-const values = [
+const values: { sats: number; time: BoostMonths }[] = [
 	{ sats: 5000, time: 1 },
 	{ sats: 10000, time: 3 },
 	{ sats: 30000, time: 12 },
 ];
 
 let tooltip = $state(false);
-let selectedBoost = $state<{ sats: number; time: number; expires: Date }>();
+let selectedBoost = $state<{
+	sats: number;
+	time: BoostMonths;
+	expires: Date;
+}>();
 let invoice = $state("");
 let invoiceId = $state("");
 let loading = $state(false);
@@ -53,6 +59,10 @@ onDestroy(() => {
 
 // The invoice whose failed finish already showed a warning
 let finalizeWarnedFor = "";
+
+// The funnel dimensions of the open invoice, until its payment is reported:
+// boost_success fires once per invoice, whatever the poller retries
+let invoiceEvent: { source: BoostSource; months: BoostMonths } | undefined;
 
 const handlePaymentSuccess = async () => {
 	if ($boostHash === invoiceId) {
@@ -75,6 +85,10 @@ const handlePaymentSuccess = async () => {
 		}
 
 		stage = 2;
+		if (invoiceEvent) {
+			trackEvent("boost_success", invoiceEvent);
+			invoiceEvent = undefined;
+		}
 
 		if (merchantId) {
 			await updateSinglePlace(merchantId);
@@ -112,6 +126,15 @@ const generateInvoice = () => {
 	loading = true;
 	boostError = null;
 
+	// $boost holds the source until the flow closes; selectedBoost the
+	// duration the button names (Retry asks for the same one again)
+	const event =
+		$boost && selectedBoost
+			? { source: $boost.source, months: selectedBoost.time }
+			: undefined;
+	invoiceEvent = event;
+	if (event) trackEvent("boost_invoice_click", event);
+
 	const timeToDays: Record<number, number> = { 1: 30, 3: 90, 12: 365 };
 	const days = selectedBoost?.time
 		? timeToDays[selectedBoost.time] || selectedBoost.time
@@ -143,6 +166,7 @@ const generateInvoice = () => {
 			loading = false;
 		})
 		.catch((error) => {
+			if (event) trackFailure("boost_invoice_failure", event, error);
 			boostError = classifyBoostError(error);
 			console.error(error);
 			loading = false;
@@ -321,6 +345,7 @@ const generateInvoice = () => {
 			href="https://twitter.com/share?text={encodeURIComponent($_('boost.twitterShareText', { values: { name: merchantName || $_('boost.thisLocation') } }))}&url=https://btcmap.org/merchant/{merchantId}&hashtags=bitcoin"
 			target="_blank"
 			rel="noreferrer"
+			onclick={() => trackEvent("boost_share_click")}
 			class="mx-auto flex w-[200px] items-center justify-center rounded-xl bg-twitter py-3 text-white"
 			>{$_("boost.shareOnTwitter")} <IconSocials w="24" h="24" class="ml-2" icon="x" /></a
 		>

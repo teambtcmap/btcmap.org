@@ -1,4 +1,6 @@
 <script lang="ts">
+import type { BoostSource } from "#lib/analytics.js";
+import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import { boost, resetBoost } from "#lib/store.js";
 import type { Place } from "#lib/types.js";
@@ -8,21 +10,24 @@ type Props = {
 	merchant: Place | undefined;
 	boosted: string | undefined;
 	style?: "button" | "link";
+	source: BoostSource;
 };
 
-let { merchant, boosted, style = "button" }: Props = $props();
+let { merchant, boosted, style = "button", source }: Props = $props();
 
 let boostLoading = $state(false);
 
 const startBoost = async () => {
 	if (!merchant) return;
 
+	trackEvent("boost_click", { source });
 	boostLoading = true;
 
 	$boost = {
 		id: merchant.id,
 		name: merchant.name || "",
 		boost: boosted || "",
+		source,
 	};
 };
 
