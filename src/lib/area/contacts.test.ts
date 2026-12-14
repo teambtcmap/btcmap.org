@@ -49,6 +49,12 @@ describe("extractTip", () => {
 			{ "tips:lightning_address": `lightning:${ADDRESS}` },
 			{ type: TipType.Address, destination: ADDRESS },
 		],
+		// Typed by hand: whitespace around a value is a slip, not part of it
+		[
+			"an address with spaces around it",
+			{ "tips:lightning_address": ` ${ADDRESS}\n` },
+			{ type: TipType.Address, destination: ADDRESS },
+		],
 	])(
 		"links %s",
 		(_label: string, tags: Parameters<typeof extractTip>[0], want: ReturnType<
@@ -103,6 +109,9 @@ describe("extractTip with tips:uri", () => {
 	const BTC_ADDRESS = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
 	const BOLT12_OFFER =
 		"lno1pqps7sjqpgtyzm3qv4uxzmtsd3jjqer9wd3hy6tsw35k7msjzfpy7nz5yqcnygrfdej82um5wf5k2uckyypwa3eyt44h6txtxquqh7lz5djge4afgfjn7k4rgrkuag0jsd5xvxg";
+	// BIP352's silent-payment address: reusable, like an offer
+	const SILENT_PAYMENT =
+		"sp1qqgste7k9hx0qftg6qmwlkqtwuy6cycyavzmzj85c6qdfhjdpdjtdgqjuexzk6murw56suy3e0rd2cgqvycxttddwsvgxe2usfpxumr70xc9pkqwv";
 
 	it.each([
 		[
@@ -134,6 +143,34 @@ describe("extractTip with tips:uri", () => {
 			{ type: TipType.Uri, destination: `bitcoin:?lno=${BOLT12_OFFER}` },
 		],
 		[
+			"a BIP321 URI carrying a silent-payment address",
+			{ "tips:uri": `bitcoin:?sp=${SILENT_PAYMENT}` },
+			{ type: TipType.Uri, destination: `bitcoin:?sp=${SILENT_PAYMENT}` },
+		],
+		// BIP21's own example, a base58 address
+		[
+			"a legacy address",
+			{ "tips:uri": "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W" },
+			{
+				type: TipType.Uri,
+				destination: "bitcoin:175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W",
+			},
+		],
+		// As a QR code writes it
+		[
+			"an upper-case URI",
+			{ "tips:uri": `BITCOIN:${BTC_ADDRESS.toUpperCase()}` },
+			{
+				type: TipType.Uri,
+				destination: `bitcoin:${BTC_ADDRESS.toUpperCase()}`,
+			},
+		],
+		[
+			"a URI with spaces around it",
+			{ "tips:uri": ` bitcoin:${BTC_ADDRESS} ` },
+			{ type: TipType.Uri, destination: `bitcoin:${BTC_ADDRESS}` },
+		],
+		[
 			"a web URL",
 			{ "tips:uri": WEB_URL },
 			{ type: TipType.Url, destination: WEB_URL },
@@ -161,6 +198,24 @@ describe("extractTip with tips:uri", () => {
 			{ "tips:uri": `bitcoin:?lno=&lightning=${INVOICE}` },
 		],
 		["a bitcoin: URI with nothing in it", { "tips:uri": "bitcoin:" }],
+		// Only an address can stand before the `?` (BIP321)
+		[
+			"a bitcoin: URI with a word for an address",
+			{ "tips:uri": "bitcoin:abc" },
+		],
+		[
+			"a bitcoin: URI with a mixed-case address",
+			{ "tips:uri": "bitcoin:bc1qAR0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq" },
+		],
+		["a BOLT12 offer that isn't one", { "tips:uri": "bitcoin:?lno=!!!" }],
+		// A wallet must refuse the whole URI over a req- key it doesn't know
+		// (BIP321), and a tip needs none
+		[
+			"a bitcoin: URI with a required parameter",
+			{
+				"tips:uri": `bitcoin:${BTC_ADDRESS}?req-somethingyoudontunderstand=50`,
+			},
+		],
 		["a javascript: URL", { "tips:uri": "javascript:alert(1)" }],
 		["an unknown scheme", { "tips:uri": "monero:4AdUndXHHZ" }],
 		["free text", { "tips:uri": "ask at the bar" }],
