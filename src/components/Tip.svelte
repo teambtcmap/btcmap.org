@@ -2,23 +2,34 @@
 import { _ } from "#lib/i18n/index.js";
 import { TipType } from "#lib/types.js";
 
-export let user: undefined | string = undefined;
-export let destination: string;
-let className: undefined | string = undefined;
+type Props = {
+	destination: string;
+	type?: TipType;
+	user?: string;
+	class?: string;
+};
 
-export { className as class };
-export let type: TipType = TipType.Address;
+let {
+	destination,
+	type = TipType.Address,
+	user,
+	class: className,
+}: Props = $props();
 
-// A web link or a bitcoin: URI is used as given; an address is wrapped
-$: isLink = type === TipType.Url || type === TipType.Uri;
+// A web link or a bitcoin: URI is used as given and opens in a new tab; an
+// address is wrapped in lightning: and opens in place, for the OS to hand to
+// a wallet
+const link = $derived(
+	type === TipType.Url || type === TipType.Uri
+		? { href: destination, target: "_blank", rel: "noopener noreferrer" }
+		: { href: `lightning:${destination}` },
+);
 </script>
 
 {#if user}
 	<div class="!my-12">
 		<a
-			href={isLink ? destination : `lightning:${destination}`}
-			target={isLink ? '_blank' : null}
-			rel={isLink ? 'noopener noreferrer' : null}
+			{...link}
 			class="w-full rounded-xl bg-link p-3 px-5 text-center font-semibold text-white transition-colors hover:bg-hover md:text-lg"
 		>
 			<!--  lightning icon -->
@@ -43,9 +54,7 @@ $: isLink = type === TipType.Url || type === TipType.Uri;
 	</div>
 {:else}
 	<a
-		href={isLink ? destination : `lightning:${destination}`}
-		target={isLink ? '_blank' : null}
-		rel={isLink ? 'noopener noreferrer' : null}
+		{...link}
 		class="w-full rounded-lg border border-link py-2 text-center text-sm font-semibold text-link hover:border-white hover:bg-link hover:text-white md:w-20 md:py-1 {className} transition-colors"
 	>
 		<!--  lightning icon -->
