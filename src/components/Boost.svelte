@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onDestroy } from "svelte";
 import { fly } from "svelte/transition";
 import { OutClick } from "svelte-outclick";
 
@@ -18,6 +19,13 @@ const closeModal = () => {
 	$resetBoost = $resetBoost + 1;
 	boostComplete = false;
 };
+
+// The boost flow lives in this modal. It has no backdrop, so a link on the
+// page can be followed with it open: end the flow with the page, or the
+// next page that mounts a boost modal reopens it for this place (#1750).
+onDestroy(() => {
+	$boost = undefined;
+});
 
 const handleOutClick = () => {
 	// Never close the boost modal on outside clicks to prevent accidental loss of progress
