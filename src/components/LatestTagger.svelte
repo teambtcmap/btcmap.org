@@ -105,7 +105,7 @@ $: username = profile?.display_name;
 
 		<!-- lightning tip button -->
 		{#if lightning}
-			<Tip destination={lightning} class="mx-auto block lg:mx-0 lg:inline" />
+			<Tip destination={lightning} class="mx-auto lg:mx-0" />
 		{/if}
 	</div>
 </div>
