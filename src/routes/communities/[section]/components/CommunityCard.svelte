@@ -47,7 +47,7 @@ $: tip = extractTip(tags);
 			<SponsorBadge />
 		{/if}
 		{#if tip}
-			<Tip destination={tip.destination} type={tip.type} class="mx-auto block" />
+			<Tip destination={tip.destination} type={tip.type} class="mx-auto" />
 		{/if}
 	</div>
 
