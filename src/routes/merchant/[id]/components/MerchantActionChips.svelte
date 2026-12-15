@@ -1,19 +1,26 @@
 <script lang="ts">
 import { onDestroy } from "svelte";
 
+import type { DirectionsPlace } from "#lib/directions.js";
 import { _ } from "#lib/i18n/index.js";
+import type { MerchantPageData } from "#lib/types.js";
 import { shareMerchant } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
+import NavigateLink from "$components/NavigateLink.svelte";
 
 // Primary traveller actions, rendered as an equal-width chip row. Secondary
 // actions (socials, pay) and tagger tools live in the Details tab instead.
-export let merchantId: string | number;
-export let lat: number;
-export let long: number;
-export let phone: string | undefined = undefined;
-export let osmEditUrl: string | undefined = undefined;
+type Props = {
+	merchantId: MerchantPageData["id"];
+	// Where Navigate leads; its name labels the pin in the Android map app
+	place: DirectionsPlace;
+	phone?: string;
+	osmEditUrl?: string;
+};
 
-let shareConfirm = false;
+let { merchantId, place, phone, osmEditUrl }: Props = $props();
+
+let shareConfirm = $state(false);
 let shareTimeout: ReturnType<typeof setTimeout>;
 
 const share = () => {
@@ -30,10 +37,10 @@ const chip =
 </script>
 
 <div class="flex gap-2">
-	<a href={`geo:${lat},${long}`} class={chip}>
+	<NavigateLink {place} source="merchant_page" class={chip}>
 		<Icon w="22" h="22" icon="explore" type="material" />
 		<span class="text-xs font-semibold">{$_('merchant.navigate')}</span>
-	</a>
+	</NavigateLink>
 
 	{#if phone}
 		<a href={`tel:${phone}`} class={chip}>
@@ -42,7 +49,7 @@ const chip =
 		</a>
 	{/if}
 
-	<button type="button" on:click={share} class={chip}>
+	<button type="button" onclick={share} class={chip}>
 		<Icon w="22" h="22" icon={shareConfirm ? 'check_circle' : 'share'} type="material" />
 		<span class="text-xs font-semibold">{$_('merchant.share')}</span>
 	</button>

@@ -1,5 +1,6 @@
 import type { GeoJSON, Geometry, MultiPolygon, Polygon } from "geojson";
 
+import type { BoostSource } from "#lib/analytics.js";
 import type en from "#lib/i18n/locales/en.json";
 import type { MobileNavIconName } from "#lib/icons/types.js";
 
@@ -257,7 +258,11 @@ export type Tagger = {
 
 // map
 
-export type Boost = { id: number; name: string; boost: string } | undefined;
+// The place the boost flow is open for: `boost` is the end of its active
+// boost ("" if none), `source` where the flow was opened from
+export type Boost =
+	| { id: number; name: string; boost: string; source: BoostSource }
+	| undefined;
 
 export type PayMerchant =
 	| { type: string; url?: string; username?: string }

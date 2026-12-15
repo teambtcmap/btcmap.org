@@ -3,7 +3,10 @@ import axios from "axios";
 import { onDestroy } from "svelte";
 import { fade } from "svelte/transition";
 
+import { trackEvent } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
+import type { BoostDuration } from "#lib/boost.js";
+import { BOOST_DURATIONS, boostFunnel } from "#lib/boost.js";
 import { INVOICE_CHECK_TIMEOUT } from "#lib/constants.js";
 import { _, locale } from "#lib/i18n/index.js";
 import IconSocials from "#lib/icons/IconSocials.svelte";
@@ -28,14 +31,8 @@ let {
 
 let stage = $state(0);
 
-const values = [
-	{ sats: 5000, time: 1 },
-	{ sats: 10000, time: 3 },
-	{ sats: 30000, time: 12 },
-];
-
 let tooltip = $state(false);
-let selectedBoost = $state<{ sats: number; time: number; expires: Date }>();
+let selectedBoost = $state<BoostDuration & { expires: Date }>();
 let invoice = $state("");
 let invoiceId = $state("");
 let loading = $state(false);
@@ -53,6 +50,8 @@ onDestroy(() => {
 
 // The invoice whose failed finish already showed a warning
 let finalizeWarnedFor = "";
+
+const funnel = boostFunnel();
 
 const handlePaymentSuccess = async () => {
 	if ($boostHash === invoiceId) {
@@ -75,6 +74,7 @@ const handlePaymentSuccess = async () => {
 		}
 
 		stage = 2;
+		funnel.paid();
 
 		if (merchantId) {
 			await updateSinglePlace(merchantId);
@@ -112,12 +112,7 @@ const generateInvoice = () => {
 	loading = true;
 	boostError = null;
 
-	const timeToDays: Record<number, number> = { 1: 30, 3: 90, 12: 365 };
-	const days = selectedBoost?.time
-		? timeToDays[selectedBoost.time] || selectedBoost.time
-		: undefined;
-
-	if (!days || days <= 0) {
+	if (!selectedBoost) {
 		errToast($_("boost.invalidDuration"));
 		loading = false;
 		return;
@@ -130,11 +125,20 @@ const generateInvoice = () => {
 		return;
 	}
 
+	// $boost holds the source until the flow closes. Retry repeats the
+	// duration: the error screen has no picker
+	if ($boost) {
+		funnel.invoiceRequested({
+			source: $boost.source,
+			months: selectedBoost.months,
+		});
+	}
+
 	axios
 		.post(`${API_BASE}/v4/place-boosts`, {
 			// The API takes the id as a string.
 			place_id: placeId.toString(),
-			days: days,
+			days: selectedBoost.days,
 		})
 		.then((response) => {
 			invoice = response.data.invoice;
@@ -143,6 +147,7 @@ const generateInvoice = () => {
 			loading = false;
 		})
 		.catch((error) => {
+			funnel.invoiceFailed(error);
 			boostError = classifyBoostError(error);
 			console.error(error);
 			loading = false;
@@ -220,7 +225,7 @@ const generateInvoice = () => {
 		</div>
 
 		<div class="space-y-2 md:flex md:space-y-0 md:space-x-2">
-			{#each values as value, index (index)}
+			{#each BOOST_DURATIONS as value (value.months)}
 				<button
 					onclick={() => {
 						let dateNow = new Date();
@@ -229,26 +234,25 @@ const generateInvoice = () => {
 								? new Date($boost.boost)
 								: undefined;
 						selectedBoost = {
-							sats: value.sats,
-							time: value.time,
+							...value,
 							expires: currentBoost
-								? new Date(currentBoost.setMonth(currentBoost.getMonth() + value.time))
-								: new Date(dateNow.setMonth(dateNow.getMonth() + value.time))
+								? new Date(currentBoost.setMonth(currentBoost.getMonth() + value.months))
+								: new Date(dateNow.setMonth(dateNow.getMonth() + value.months))
 						};
 					}}
 					class="relative w-full space-y-0.5 rounded-xl border-2 py-1 {selectedBoost &&
-					selectedBoost.time === value.time
+					selectedBoost.months === value.months
 						? 'border-link text-link'
 						: 'border-gray-300 text-primary dark:border-white/95 dark:text-white'} text-center transition-colors hover:border-link hover:text-link dark:hover:text-link"
 				>
-					{#if value.time === 3}
+					{#if value.months === 3}
 						<img src="/icons/star.svg" alt={$_("boost.starAlt")} class="absolute top-1 right-1" />
 					{/if}
 
 					<p class="text-xs">
-						{value.time === 1
+						{value.months === 1
 							? $_("boost.duration1Month")
-							: $_("boost.durationNMonths", { values: { time: value.time } })}
+							: $_("boost.durationNMonths", { values: { time: value.months } })}
 					</p>
 					<p class="font-bold">{value.sats.toLocaleString()} sats</p>
 				</button>
@@ -266,10 +270,10 @@ const generateInvoice = () => {
 			onclick={generateInvoice}
 		>
 			{selectedBoost
-				? selectedBoost.time === 1
+				? selectedBoost.months === 1
 					? $_("boost.boostFor1Month")
 					: $_("boost.boostForNMonths", {
-							values: { time: selectedBoost.time },
+							values: { time: selectedBoost.months },
 						})
 				: $_("boost.boostAction")}
 		</PrimaryButton>
@@ -282,13 +286,13 @@ const generateInvoice = () => {
 		onSuccess={handlePaymentSuccess}
 		onStatusCheckError={handleStatusCheckError}
 		description={selectedBoost
-			? selectedBoost.time === 1
+			? selectedBoost.months === 1
 				? $_("boost.invoiceDescription1", {
 						values: { sats: selectedBoost.sats.toLocaleString() },
 					})
 				: $_("boost.invoiceDescriptionN", {
 						values: {
-							time: selectedBoost.time,
+							time: selectedBoost.months,
 							sats: selectedBoost.sats.toLocaleString(),
 						},
 					})
@@ -321,6 +325,7 @@ const generateInvoice = () => {
 			href="https://twitter.com/share?text={encodeURIComponent($_('boost.twitterShareText', { values: { name: merchantName || $_('boost.thisLocation') } }))}&url=https://btcmap.org/merchant/{merchantId}&hashtags=bitcoin"
 			target="_blank"
 			rel="noreferrer"
+			onclick={() => trackEvent("boost_share_click")}
 			class="mx-auto flex w-[200px] items-center justify-center rounded-xl bg-twitter py-3 text-white"
 			>{$_("boost.shareOnTwitter")} <IconSocials w="24" h="24" class="ml-2" icon="x" /></a
 		>

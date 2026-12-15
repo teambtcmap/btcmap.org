@@ -85,7 +85,8 @@ $effect(() => {
 	}
 });
 
-const handleBoost = () => boostMerchant(merchant, merchantId, setBoostLoading);
+const handleBoost = () =>
+	boostMerchant(merchant, merchantId, setBoostLoading, "map_drawer");
 const handleBoostComplete = () =>
 	completeBoost(merchantId, refreshAll, resetBoost);
 
@@ -104,7 +105,7 @@ function handleKeydown(event: KeyboardEvent) {
 
 $effect(() => {
 	if (drawerView === "boost" && merchant) {
-		ensureBoostData(merchant, $boost);
+		ensureBoostData(merchant, $boost, "map_drawer");
 	}
 });
 

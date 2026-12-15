@@ -73,7 +73,7 @@ let { table }: { table: Table<BtcmapTableFeatures, TaggerRow> } = $props();
 								</div>
 							{:else if cell.column.id === 'tip'}
 								{#if row.original.tipDestination}
-									<Tip destination={row.original.tipDestination} class="mx-auto block" />
+									<Tip destination={row.original.tipDestination} class="mx-auto" />
 								{/if}
 							{:else}
 								<FlexRender {cell} />

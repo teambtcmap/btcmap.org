@@ -2,6 +2,8 @@ import axios from "axios";
 import type { Writable } from "svelte/store";
 import { get } from "svelte/store";
 
+import type { BoostSource } from "#lib/analytics.js";
+import { openBoostFlow, startBoost } from "#lib/boost.js";
 import { _ } from "#lib/i18n/index.js";
 import { updateMerchantHash } from "#lib/merchantDrawerHash.js";
 import { getPlaceDetails } from "#lib/placeDetails.js";
@@ -19,14 +21,11 @@ export function clearBoostState(): void {
 	boost.set(undefined);
 }
 
-function createBoostObject(merchant: Place) {
-	const boostedUntil = isBoosted(merchant) ? merchant.boosted_until || "" : "";
-	return {
-		id: merchant.id,
-		name: merchant.name || "",
-		boost: boostedUntil,
-	};
-}
+// The drawers the boost flow opens from
+type DrawerBoostSource = Extract<
+	BoostSource,
+	"map_drawer" | "area_drawer" | "saved_drawer"
+>;
 
 export async function fetchMerchantDetails(
 	id: number,
@@ -61,11 +60,12 @@ export async function handleBoost(
 	merchant: Place | null,
 	merchantId: number | null,
 	setBoostLoading: (loading: boolean) => void,
+	source: DrawerBoostSource,
 ): Promise<void> {
 	if (!merchant) return;
 
 	setBoostLoading(true);
-	boost.set(createBoostObject(merchant));
+	startBoost(merchant, source);
 
 	try {
 		updateMerchantHash(merchantId, "boost");
@@ -102,13 +102,16 @@ export async function handleBoostComplete(
 	}
 }
 
+// A drawer opened straight on its boost view had no click, so none is
+// counted; the flow still learns its source
 export async function ensureBoostData(
 	merchant: Place | null,
 	currentBoost: Boost,
+	source: DrawerBoostSource,
 ): Promise<void> {
 	if (!merchant) return;
 
 	if (currentBoost === undefined) {
-		boost.set(createBoostObject(merchant));
+		openBoostFlow(merchant, source);
 	}
 }

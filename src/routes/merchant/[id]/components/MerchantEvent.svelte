@@ -52,7 +52,7 @@ $: tipDestination =
 
 		<!-- lightning tip button -->
 		{#if tipDestination}
-			<Tip destination={tipDestination} class="block lg:inline" />
+			<Tip destination={tipDestination} />
 		{/if}
 	</div>
 </div>

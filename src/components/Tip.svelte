@@ -30,7 +30,7 @@ const link = $derived(
 	<div class="!my-12">
 		<a
 			{...link}
-			class="w-full rounded-xl bg-link p-3 px-5 text-center font-semibold text-white transition-colors hover:bg-hover md:text-lg"
+			class="rounded-xl bg-link p-3 px-5 text-center font-semibold text-white transition-colors hover:bg-hover md:text-lg"
 		>
 			<!--  lightning icon -->
 			<svg
@@ -55,7 +55,7 @@ const link = $derived(
 {:else}
 	<a
 		{...link}
-		class="w-full rounded-lg border border-link py-2 text-center text-sm font-semibold text-link hover:border-white hover:bg-link hover:text-white md:w-20 md:py-1 {className} transition-colors"
+		class="block w-fit min-w-20 whitespace-nowrap rounded-lg border border-link px-3 py-2 text-center text-sm font-semibold text-link hover:border-white hover:bg-link hover:text-white md:py-1 {className} transition-colors"
 	>
 		<!--  lightning icon -->
 		<svg

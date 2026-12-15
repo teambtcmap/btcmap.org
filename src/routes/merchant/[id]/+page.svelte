@@ -4,9 +4,10 @@ export let data: MerchantPageData;
 import { onMount } from "svelte";
 import { toStore } from "svelte/store";
 
+import { startBoost } from "#lib/boost.js";
 import { commentAnchorFromHash, commentDomId } from "#lib/commentPermalink.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
-import { boost, placesById, resetBoost } from "#lib/store.js";
+import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
 import Boost from "$components/Boost.svelte";
@@ -64,7 +65,9 @@ $: long = data.lon;
 $: merchantEvents = data.activity;
 $: name = data.name;
 
-$: displayName = localizedName || name || "BTC Map Merchant";
+// The place's own name in the app language, without the generic fallback
+$: placeName = localizedName || name;
+$: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
 $: heroIcon = deletedAt
 	? "skull"
@@ -98,11 +101,11 @@ const resetBoostLoading = () => {
 $: $resetBoost && resetBoostLoading();
 const handleBoost = () => {
 	boostLoading = true;
-	$boost = {
-		id: data.placeData.id,
-		name: data.placeData.name || "",
-		boost: boosted || "",
-	};
+	// The store's copy, like `boosted` above: it knows a boost made here
+	startBoost(
+		$placesById.get(Number(data.id)) || data.placeData,
+		"merchant_page",
+	);
 };
 
 let eventCount = 50;
@@ -140,10 +143,10 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 </script>
 
 <svelte:head>
-	<title>{localizedName || name ? (localizedName || name) + ' - ' : ''}BTC Map - {$_('meta.merchant')}</title>
+	<title>{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}</title>
 	<meta property="og:image" content={ogImage} />
-	<meta property="og:title" content="{localizedName || name ? (localizedName || name) + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
-	<meta name="twitter:title" content="{localizedName || name ? (localizedName || name) + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
+	<meta property="og:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
+	<meta name="twitter:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
 	<meta name="twitter:image" content={ogImage} />
 </svelte:head>
 
@@ -199,8 +202,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 			<MerchantActionChips
 				merchantId={data.id}
-				{lat}
-				{long}
+				place={{ lat, lon: long, name: placeName }}
 				{phone}
 				osmEditUrl={data.osmEditUrl}
 			/>
