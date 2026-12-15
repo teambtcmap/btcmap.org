@@ -16,7 +16,7 @@ export let type: TipType = TipType.Address;
 			href={type === 'url' ? destination : `lightning:${destination}`}
 			target={type === 'url' ? '_blank' : null}
 			rel={type === 'url' ? 'noreferrer' : null}
-			class="w-full rounded-xl bg-link p-3 px-5 text-center font-semibold text-white transition-colors hover:bg-hover md:text-lg"
+			class="rounded-xl bg-link p-3 px-5 text-center font-semibold text-white transition-colors hover:bg-hover md:text-lg"
 		>
 			<!--  lightning icon -->
 			<svg
