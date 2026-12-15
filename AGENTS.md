@@ -158,7 +158,7 @@ export const updateSinglePlace = async (placeId: string | number): Promise<Place
 ### Buttons: width follows the role
 
 - The button that completes a form or sheet (submit, pay, confirm) should be `w-full` at every breakpoint: it spans the form, and the form's own width (`max-w-sm` on `/login`, `md:w-[600px]` on `/verify-location`) keeps it in bounds on desktop
-- An action inside content (a card, a row, a header) fits its label at every breakpoint: `w-fit`, a `min-w-*` floor if a short label looks lost, `whitespace-nowrap`. Labels are translated, so a fixed width wraps the longer locales (#1754: German "Trinkgeld" in an 80 px Tip)
+- An action inside content (a card, a row, a header) fits its label at every breakpoint: `w-fit`, a `min-w-*` floor if a short label looks lost, and `whitespace-nowrap` for a one- or two-word label (a longer one wraps, so it can't overflow a narrow container). Labels are translated, so a fixed width wraps the longer locales (#1754: German "Trinkgeld" in an 80 px Tip)
 
 ## Git Commit Guidelines
 
