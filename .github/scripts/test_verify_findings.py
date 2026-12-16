@@ -1,9 +1,14 @@
 # Unit tests for verify_findings.py. Run from the repo root:
 #   python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+import contextlib
+import io
+import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -118,7 +123,7 @@ class ParseVerdicts(unittest.TestCase):
 
 
 class Run(unittest.TestCase):
-    def run_report(self, review: str, answer: str | Exception) -> str:
+    def verify(self, review: str, answer: str | Exception) -> "vf.Verified":
         def complete(_system: str, _user: str) -> str:
             if isinstance(answer, Exception):
                 raise answer
@@ -127,6 +132,9 @@ class Run(unittest.TestCase):
         return vf.verify_report(
             review, complete=complete, tracked={"src/a.ts"}, read=lambda p: "code\n"
         )
+
+    def run_report(self, review: str, answer: str | Exception) -> str:
+        return self.verify(review, answer).report
 
     def test_refuted_finding_moves_to_a_collapsed_block(self):
         review = REPORT.format(findings=finding("wrong") + "\n---\n\n" + finding("right"))
@@ -169,6 +177,61 @@ class Run(unittest.TestCase):
     def test_report_without_findings_is_untouched(self):
         review = REPORT.format(findings="None.")
         self.assertEqual(self.run_report(review, "[]"), review)
+
+    def test_outcome_is_counted_from_the_verdicts(self):
+        review = REPORT.format(findings=finding("a") + "\n---\n\n" + finding("b"))
+        result = self.verify(
+            review,
+            '[{"id": 1, "verdict": "refuted", "reason": "guarded"},'
+            ' {"id": 2, "verdict": "confirmed", "reason": "no guard"}]',
+        )
+        self.assertIsNone(result.failure)
+        self.assertEqual((result.refuted, result.noted), (1, 1))
+
+    def test_api_failure_is_returned(self):
+        result = self.verify(REPORT.format(findings=finding("a")), RuntimeError("HTTP 500"))
+        self.assertEqual(result.failure, "HTTP 500")
+        self.assertEqual((result.refuted, result.noted), (0, 0))
+
+
+class Main(unittest.TestCase):
+    # On 2026-12-16 (#1759) a refutation reason quoted the failure note, and
+    # the step warned "Verification call failed" although the call had worked
+    def run_main(self, review: str, answer: str) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "review.md").write_text(review, encoding="utf-8")
+            out = io.StringIO()
+            with (
+                mock.patch.object(vf, "TMP", tmp),
+                mock.patch.dict(os.environ, {"PPQ_API_KEY": "test"}),
+                mock.patch.object(vf, "complete_ppq", lambda _s, _u: answer),
+                mock.patch.object(vf, "tracked_files", lambda: set()),
+                contextlib.redirect_stdout(out),
+            ):
+                vf.main()
+            return out.getvalue()
+
+    def test_a_reason_quoting_the_failure_note_is_no_failure(self):
+        review = REPORT.format(findings=finding("a"))
+        reason = (
+            'on failure it adds the "_Verification pass failed ... findings above '
+            'are unverified._" line'
+        )
+        out = self.run_main(review, json.dumps([{"id": 1, "verdict": "refuted", "reason": reason}]))
+        self.assertNotIn("::warning", out)
+        self.assertIn("Refuted: 1, kept with a note: 0", out)
+
+    def test_a_finding_quoting_the_second_pass_note_is_not_counted(self):
+        quoting = finding("a").replace("Explanation.", "It prints **Second pass:** twice.")
+        out = self.run_main(
+            REPORT.format(findings=quoting),
+            '[{"id": 1, "verdict": "confirmed", "reason": "ok"}]',
+        )
+        self.assertIn("Refuted: 0, kept with a note: 1", out)
+
+    def test_a_failed_call_warns(self):
+        out = self.run_main(REPORT.format(findings=finding("a")), "I could not decide.")
+        self.assertIn("::warning title=Health review verifier::Verification call failed", out)
 
 
 if __name__ == "__main__":
