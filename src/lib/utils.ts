@@ -253,10 +253,8 @@ export const shareMerchant = (merchantId: number | string) => {
 	navigator.clipboard.writeText(`https://btcmap.org/merchant/${merchantId}`);
 };
 
-export const isBoosted = (item: Place | undefined | null) => {
-	if (!item) return false;
-	return item.boosted_until && Date.parse(item.boosted_until) > Date.now();
-};
+export const isBoosted = (place: Place | null | undefined): boolean =>
+	!!(place?.boosted_until && Date.parse(place.boosted_until) > Date.now());
 
 /**
  * Normalizes social media URLs by ensuring they start with https://

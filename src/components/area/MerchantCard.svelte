@@ -55,8 +55,8 @@ onMount(() => {
 // Use enhanced data if available, otherwise fall back to original
 $: displayMerchant = enhancedMerchant || merchant;
 
-// Make boosted reactive and handle undefined displayMerchant
-$: boosted = displayMerchant ? isBoosted(displayMerchant) : false;
+// isBoosted takes an undefined displayMerchant too
+$: boosted = isBoosted(displayMerchant);
 
 // Use internal Place ID for merchant link, fallback to OSM ID
 $: merchantLinkId = merchant.id || displayMerchant?.osm_id;

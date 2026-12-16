@@ -6,7 +6,6 @@ import { drawerGesture } from "#lib/drawerGestureController.js";
 import { _ } from "#lib/i18n/index.js";
 import {
 	handleBoost as boostMerchant,
-	isBoosted as checkBoosted,
 	clearBoostState,
 	handleBoostComplete as completeBoost,
 	ensureBoostData,
@@ -14,6 +13,7 @@ import {
 import { merchantDrawer } from "#lib/merchantDrawerStore.js";
 import { photoIdFromSearch } from "#lib/placePhotos.js";
 import { boost, resetBoost } from "#lib/store.js";
+import { isBoosted as checkBoosted } from "#lib/utils.js";
 import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import BoostContent from "$components/BoostContent.svelte";
 import CollapseButton from "$components/CollapseButton.svelte";

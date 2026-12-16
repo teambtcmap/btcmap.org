@@ -19,14 +19,18 @@ import {
 	storeVerifiedFilter,
 } from "#lib/map/verifiedFilter.js";
 import { selectVisiblePlaces } from "#lib/map/visiblePlaces.js";
-import { isBoosted } from "#lib/merchantDrawerLogic.js";
 import { merchantDrawer } from "#lib/merchantDrawerStore.js";
 import { buildRadiusSearchUrl, filterValidPlaces } from "#lib/radiusSearch.js";
 import { paymentTagsLoaded, verifiedDatesLoaded } from "#lib/store.js";
 import type { Place } from "#lib/types.js";
 import type { UserLocation } from "#lib/userLocationStore.js";
 import { userLocation } from "#lib/userLocationStore.js";
-import { calculateDistance, debounce, errToast } from "#lib/utils.js";
+import {
+	calculateDistance,
+	debounce,
+	errToast,
+	isBoosted,
+} from "#lib/utils.js";
 import { filterPlacesByRecency } from "#lib/verification.js";
 
 export type MerchantListMode = "nearby" | "search";

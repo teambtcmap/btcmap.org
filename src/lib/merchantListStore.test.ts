@@ -38,12 +38,6 @@ vi.mock("#lib/utils.js", async () => {
 	};
 });
 
-// Mock isBoosted from merchantDrawerLogic
-vi.mock("#lib/merchantDrawerLogic.js", () => ({
-	isBoosted: (place: Place) =>
-		place.boosted_until && new Date(place.boosted_until) > new Date(),
-}));
-
 // merchantListStore's new imports (#1173) drag $app/env into the
 // graph via merchantDrawerStore/merchantDrawerHash, which crashes at import
 // time under vitest without these.
