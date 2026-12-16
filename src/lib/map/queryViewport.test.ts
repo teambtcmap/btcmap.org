@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseLatLongQuery } from "./queryViewport";
+import { latLongBoundsQuery, parseLatLongQuery } from "./queryViewport";
 
 const sp = (qs: string): URLSearchParams => new URLSearchParams(qs);
 
@@ -81,5 +81,39 @@ describe("parseLatLongQuery", () => {
 	it("returns null when any coordinate is empty", () => {
 		expect(parseLatLongQuery(sp("lat=&long=-74"))).toBeNull();
 		expect(parseLatLongQuery(sp("lat=40&long="))).toBeNull();
+	});
+});
+
+describe("latLongBoundsQuery", () => {
+	it("writes the box as the two pairs parseLatLongQuery reads back", () => {
+		const query = latLongBoundsQuery([16.5, -34.8, 32.9, -22.1]);
+		expect(query).toBe("lat=-34.8&long=16.5&lat=-22.1&long=32.9");
+		expect(parseLatLongQuery(sp(query))).toEqual({
+			kind: "bounds",
+			sw: [16.5, -34.8],
+			ne: [32.9, -22.1],
+		});
+	});
+
+	it("rounds the coordinates to four decimals", () => {
+		// New Zealand's box as btcmap-api serves it
+		expect(
+			latLongBoundsQuery([
+				174.77890625000003, -52.5703125, 178.53623046875003, -8.546484375,
+			]),
+		).toBe("lat=-52.5703&long=174.7789&lat=-8.5465&long=178.5362");
+	});
+
+	it("keeps the wider side of a box that wraps the antimeridian", () => {
+		// The parser reads two pairs by min/max, so a wrap box (west > east)
+		// would come back as its complement: the rest of the world.
+		// Russia: only Chukotka's tip lies east of the line.
+		expect(
+			parseLatLongQuery(sp(latLongBoundsQuery([19.6, 41.2, -169.7, 81.9]))),
+		).toEqual({ kind: "bounds", sw: [19.6, 41.2], ne: [180, 81.9] });
+		// United States: only Guam and the Aleutians' tip lie west of it.
+		expect(
+			parseLatLongQuery(sp(latLongBoundsQuery([144.4, -14.8, -64.4, 71.6]))),
+		).toEqual({ kind: "bounds", sw: [-180, -14.8], ne: [-64.4, 71.6] });
 	});
 });

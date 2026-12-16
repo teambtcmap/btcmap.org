@@ -808,7 +808,8 @@
 		"issueOutdated": "Устарело, требуется повторная проверка",
 		"issueOutdatedSoon": "Скоро устареет, требуется повторная проверка",
 		"issueInvalidTagValue": "Значение тега неправильно отформатировано ({code})",
-		"issueMisspelledTagName": "Ошибка в названии тега ({code})"
+		"issueMisspelledTagName": "Ошибка в названии тега ({code})",
+		"viewIssuesMap": "Показать проблемы на карте"
 	},
 	"areaStats": {
 		"population": "Население",

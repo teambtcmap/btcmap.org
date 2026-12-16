@@ -5,7 +5,12 @@ import { describe, expect, it } from "vitest";
 
 import type { Place } from "#lib/types.js";
 
-import { placesInArea, placesInAreaChunked, pointInArea } from "./placesInArea";
+import {
+	areaBbox,
+	placesInArea,
+	placesInAreaChunked,
+	pointInArea,
+} from "./placesInArea";
 
 let nextId = 1;
 const place = (lon: number, lat: number): Place =>
@@ -54,6 +59,27 @@ const wrapArea = (): GeoJSON => ({
 			],
 		],
 	],
+});
+
+describe("areaBbox", () => {
+	// geoBounds follows the great-circle edges, which bow a little poleward
+	// of the vertices: compare whole degrees.
+	const rounded = (bbox: ReturnType<typeof areaBbox>) =>
+		bbox?.map((v) => Math.round(v));
+
+	it("frames a plain area by its polygon", () => {
+		expect(rounded(areaBbox(square()))).toEqual([10, 10, 20, 20]);
+	});
+
+	it("reports west > east for an area across the antimeridian", () => {
+		// The fixture comes in RFC7946 winding, which d3 reads as the
+		// complement until it is rewound: a whole-world box.
+		expect(rounded(areaBbox(wrapArea()))).toEqual([175, -20, -175, -10]);
+	});
+
+	it("returns null for degenerate geometry", () => {
+		expect(areaBbox({ type: "Polygon", coordinates: [] })).toBeNull();
+	});
 });
 
 describe("placesInArea", () => {

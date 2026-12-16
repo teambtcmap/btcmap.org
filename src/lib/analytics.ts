@@ -246,7 +246,7 @@ export type BoostSource = CommentSource | "area_card" | "saved_drawer";
 export type BoostFunnelData = { source: BoostSource; months: BoostMonths };
 
 // Which link opened the /map?issues worklist (issues_map_click breakdown).
-export type IssuesMapSource = "map_menu" | "tagging_issues";
+export type IssuesMapSource = "area_maintain" | "map_menu" | "tagging_issues";
 
 // Which Navigate link was tapped (navigate_click breakdown); area_card is the
 // address link on the area page's merchant highlights

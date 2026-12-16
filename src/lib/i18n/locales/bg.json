@@ -294,7 +294,8 @@
 		"issueOutdated": "Остаряло, нужна е повторна проверка",
 		"issueOutdatedSoon": "Скоро ще остарее, нужна е повторна проверка",
 		"issueInvalidTagValue": "Стойността на тага не е правилно форматирана ({code})",
-		"issueMisspelledTagName": "Правописна грешка в името на тага ({code})"
+		"issueMisspelledTagName": "Правописна грешка в името на тага ({code})",
+		"viewIssuesMap": "Преглед на проблемите на картата"
 	},
 	"areaEvents": {
 		"empty": "Не са намерени предстоящи или скорошни събития.",

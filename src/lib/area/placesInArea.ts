@@ -25,7 +25,10 @@ const bboxCache = new WeakMap<
 >();
 const testerCache = new WeakMap<object, AreaTester>();
 
-const deriveBbox = (
+// [west, south, east, north] of the area's polygon, west > east when it
+// crosses the antimeridian; null for degenerate geometry. Used by the
+// prefilter below and by the Maintain tab's link to the issues map.
+export const areaBbox = (
 	geoJson: GeoJSON,
 ): [number, number, number, number] | null => {
 	const cached = bboxCache.get(geoJson);
@@ -33,8 +36,12 @@ const deriveBbox = (
 	let bbox: [number, number, number, number] | null = null;
 	try {
 		// geoBounds returns [[west, south], [east, north]] on the sphere.
+		// Rewind first (in place, like the tester): d3 interprets ring winding
+		// spherically, so on raw RFC7946 (counterclockwise-exterior) data
+		// geoBounds sees the COMPLEMENT of the area and reports a useless
+		// full-width bbox.
 		const [[w, s], [e, n]] = geoBounds(
-			geoJson as Parameters<typeof geoBounds>[0],
+			rewind(geoJson, true) as Parameters<typeof geoBounds>[0],
 		);
 		if ([w, s, e, n].every(Number.isFinite)) {
 			bbox = [w, s, e, n];
@@ -50,12 +57,9 @@ const createAreaTester = (geoJson: GeoJSON): AreaTester => {
 	const cached = testerCache.get(geoJson);
 	if (cached) return cached;
 
-	// Rewind BEFORE deriving bounds: d3 interprets ring winding spherically,
-	// so on raw RFC7946 (counterclockwise-exterior) data geoBounds sees the
-	// COMPLEMENT of the area and reports a useless full-width bbox — the
-	// prefilter would be silently inert for every well-formed polygon.
+	// geoContains reads winding spherically too, see areaBbox.
 	const rewoundPoly = rewind(geoJson, true);
-	const bbox = deriveBbox(rewoundPoly);
+	const bbox = areaBbox(rewoundPoly);
 
 	const tester: AreaTester = (lon, lat) => {
 		if (bbox) {

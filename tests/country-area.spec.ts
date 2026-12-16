@@ -61,6 +61,34 @@ test.describe('Country Area Pages', () => {
 		}
 	});
 
+	// The bounds form of /map's ?lat&long query fits the worklist to the
+	// country, instead of wherever the visitor last left the map.
+	test('the maintain section links the issues map framed on the country', async ({ page }) => {
+		test.setTimeout(60000);
+		await page.goto('/country/za/maintain');
+
+		const link = page.getByRole('link', { name: 'View issues on the map' });
+		await expect(link).toHaveAttribute('data-sveltekit-reload', '', { timeout: 30000 });
+		const url = new URL((await link.getAttribute('href')) ?? '', 'https://btcmap.org');
+		expect(url.pathname).toBe('/map');
+		expect(url.searchParams.has('issues')).toBe(true);
+
+		const [south, north] = url.searchParams.getAll('lat').map(Number);
+		const [west, east] = url.searchParams.getAll('long').map(Number);
+		// Cape Town and Johannesburg inside, the rest of Africa outside
+		for (const [lon, lat] of [
+			[18.42, -33.92],
+			[28.05, -26.2]
+		]) {
+			expect(lon).toBeGreaterThan(west);
+			expect(lon).toBeLessThan(east);
+			expect(lat).toBeGreaterThan(south);
+			expect(lat).toBeLessThan(north);
+		}
+		expect(east - west).toBeLessThan(30);
+		expect(north - south).toBeLessThan(30);
+	});
+
 	// The map is a WebGL canvas: AreaMap tells how many places it got
 	// (window.__areaMapPlaces). The same AreaMap stays on a move to another
 	// country without a reload, and its area-change effect has to give the
