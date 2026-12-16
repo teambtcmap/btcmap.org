@@ -38,40 +38,49 @@ jobs:
         run: |
           set -euo pipefail
 
-          # The window starts AFTER a commit: the since_commit input, the
-          # previous report's HEAD (its head marker), or for a report from
-          # before that marker the commit its cutoff date belongs to. Only a
+          # The window starts AFTER a commit, the anchor: the since_commit
+          # input, or the previous report's HEAD (its head marker). Only a
           # date is inclusive: `--since` keeps the commits at that date, so
           # each run reviewed the previous run's HEAD again (#1759 re-read
           # 74bcd6f0, the HEAD of #1708).
-          SINCE_COMMIT="${{ inputs.since_commit }}"
+          on_branch() { [[ -n "$1" ]] && git merge-base --is-ancestor "$1" HEAD 2>/dev/null; }
+          ANCHOR="${{ inputs.since_commit }}"
           SINCE_DATE=""
-          if [[ -z "$SINCE_COMMIT" ]]; then
-            PREV_BODY=$(gh issue list --label "health-report" --state all --limit 1 \
-              --json body --jq '.[0].body // empty' 2>/dev/null || true)
-            SINCE_COMMIT=$(echo "$PREV_BODY" | grep -oP '<!-- head: \K[0-9a-f]{40}(?= -->)' || true)
+          LAST_CREATED=""
+          if [[ -n "$ANCHOR" ]]; then
+            # A typo must not fall back to another window
+            if ! git rev-parse --verify --quiet "${ANCHOR}^{commit}" >/dev/null; then
+              echo "::error::since_commit ${ANCHOR} is not a commit in this repository"
+              exit 1
+            fi
+          else
+            PREV=$(gh issue list --label "health-report" --state all --limit 1 \
+              --json body,createdAt --jq '.[0] // empty' 2>/dev/null || true)
+            PREV_BODY=$(jq -r '.body // empty' <<< "$PREV" 2>/dev/null || true)
+            LAST_CREATED=$(jq -r '.createdAt // empty' <<< "$PREV" 2>/dev/null || true)
+            ANCHOR=$(echo "$PREV_BODY" | grep -oP '<!-- head: \K[0-9a-f]{40}(?= -->)' || true)
             SINCE_DATE=$(echo "$PREV_BODY" | grep -oP '<!-- cutoff: \K[^ ]+(?= -->)' || true)
-            if [[ -z "$SINCE_COMMIT" && -n "$SINCE_DATE" ]]; then
-              # The cutoff is HEAD's %aI, written in the same format
-              SINCE_COMMIT=$(set +o pipefail; git log --format='%H %aI' HEAD \
+            if [[ -n "$SINCE_DATE" ]] && ! on_branch "$ANCHOR"; then
+              # The commit the cutoff belongs to (it is HEAD's %aI, in the
+              # same format), for a head no longer on the branch and for
+              # reports from before the head marker (#1759 and older). Once
+              # the latest report has the marker, only the first is left.
+              ANCHOR=$(set +o pipefail; git log --format='%H %aI' HEAD \
                 | awk -v c="$SINCE_DATE" '$2 == c { print $1; exit }')
             fi
           fi
 
-          if [[ -n "$SINCE_COMMIT" ]] && git merge-base --is-ancestor "$SINCE_COMMIT" HEAD 2>/dev/null; then
-            REVS=("${SINCE_COMMIT}..HEAD")
-            SINCE_LABEL="after $(git log -1 --format='%h (%aI)' "$SINCE_COMMIT")"
+          if on_branch "$ANCHOR"; then
+            REVS=("${ANCHOR}..HEAD")
+            SINCE_LABEL="after $(git log -1 --format='%h (%aI)' "$ANCHOR")"
           else
-            # No commit on this branch: the previous report's cutoff, a
-            # since_commit's own date (as before), then createdAt, 14 days
-            if [[ -z "$SINCE_DATE" && -n "$SINCE_COMMIT" ]]; then
-              SINCE_DATE=$(git log -1 --format='%aI' "$SINCE_COMMIT")
+            # No anchor on this branch: the previous report's cutoff, a
+            # since_commit's own date (as before), then createdAt, 14 days.
+            # A head marker for a commit this clone lacks gets no date.
+            if [[ -z "$SINCE_DATE" ]] && git cat-file -e "${ANCHOR}^{commit}" 2>/dev/null; then
+              SINCE_DATE=$(git log -1 --format='%aI' "$ANCHOR")
             fi
-            if [[ -z "$SINCE_DATE" ]]; then
-              LAST_DATE=$(gh issue list --label "health-report" --state all --limit 1 \
-                --json createdAt --jq '.[0].createdAt // empty' 2>/dev/null || true)
-              SINCE_DATE="${LAST_DATE:-$(date -u -d '14 days ago' '+%Y-%m-%dT%H:%M:%SZ')}"
-            fi
+            SINCE_DATE="${SINCE_DATE:-${LAST_CREATED:-$(date -u -d '14 days ago' '+%Y-%m-%dT%H:%M:%SZ')}}"
             REVS=(--since="$SINCE_DATE" HEAD)
             SINCE_LABEL="since $SINCE_DATE"
           fi
