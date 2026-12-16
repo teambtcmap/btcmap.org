@@ -38,41 +38,66 @@ jobs:
         run: |
           set -euo pipefail
 
-          SINCE_COMMIT="${{ inputs.since_commit }}"
-          if [[ -n "$SINCE_COMMIT" ]]; then
-            # Use the provided commit's date as anchor
-            SINCE_DATE=$(git log -1 --format='%aI' "$SINCE_COMMIT")
+          # The window starts AFTER a commit, the anchor: the since_commit
+          # input, or the previous report's HEAD (its head marker). Only a
+          # date is inclusive: `--since` keeps the commits at that date, so
+          # each run reviewed the previous run's HEAD again (#1759 re-read
+          # 74bcd6f0, the HEAD of #1708).
+          on_branch() { [[ -n "$1" ]] && git merge-base --is-ancestor "$1" HEAD 2>/dev/null; }
+          ANCHOR="${{ inputs.since_commit }}"
+          SINCE_DATE=""
+          LAST_CREATED=""
+          if [[ -n "$ANCHOR" ]]; then
+            # A typo must not fall back to another window
+            if ! git rev-parse --verify --quiet "${ANCHOR}^{commit}" >/dev/null; then
+              echo "::error::since_commit ${ANCHOR} is not a commit in this repository"
+              exit 1
+            fi
           else
-            # Anchor to cutoff timestamp embedded in previous report, fall back to createdAt, then 14 days
-            PREV_BODY=$(gh issue list --label "health-report" --state all --limit 1 \
-              --json body --jq '.[0].body // empty' 2>/dev/null || true)
-            LAST_CUTOFF=$(echo "$PREV_BODY" | grep -oP '<!-- cutoff: \K[^ ]+(?= -->)' || true)
-
-            if [[ -n "$LAST_CUTOFF" ]]; then
-              SINCE_DATE="$LAST_CUTOFF"
-            else
-              LAST_DATE=$(gh issue list --label "health-report" --state all --limit 1 \
-                --json createdAt --jq '.[0].createdAt // empty' 2>/dev/null || true)
-              if [[ -n "$LAST_DATE" ]]; then
-                SINCE_DATE="$LAST_DATE"
-              else
-                SINCE_DATE=$(date -u -d '14 days ago' '+%Y-%m-%dT%H:%M:%SZ')
-              fi
+            PREV=$(gh issue list --label "health-report" --state all --limit 1 \
+              --json body,createdAt --jq '.[0] // empty' 2>/dev/null || true)
+            PREV_BODY=$(jq -r '.body // empty' <<< "$PREV" 2>/dev/null || true)
+            LAST_CREATED=$(jq -r '.createdAt // empty' <<< "$PREV" 2>/dev/null || true)
+            ANCHOR=$(echo "$PREV_BODY" | grep -oP '<!-- head: \K[0-9a-f]{40}(?= -->)' || true)
+            SINCE_DATE=$(echo "$PREV_BODY" | grep -oP '<!-- cutoff: \K[^ ]+(?= -->)' || true)
+            if [[ -n "$SINCE_DATE" ]] && ! on_branch "$ANCHOR"; then
+              # The commit the cutoff belongs to (it is HEAD's %aI, in the
+              # same format), for a head no longer on the branch and for
+              # reports from before the head marker (#1759 and older). Once
+              # the latest report has the marker, only the first is left.
+              ANCHOR=$(set +o pipefail; git log --format='%H %aI' HEAD \
+                | awk -v c="$SINCE_DATE" '$2 == c { print $1; exit }')
             fi
           fi
 
-          echo "since_date=$SINCE_DATE" >> "$GITHUB_OUTPUT"
+          if on_branch "$ANCHOR"; then
+            REVS=("${ANCHOR}..HEAD")
+            SINCE_LABEL="after $(git log -1 --format='%h (%aI)' "$ANCHOR")"
+          else
+            # No anchor on this branch: the previous report's cutoff, a
+            # since_commit's own date (as before), then createdAt, 14 days.
+            # A head marker for a commit this clone lacks gets no date.
+            if [[ -z "$SINCE_DATE" ]] && git cat-file -e "${ANCHOR}^{commit}" 2>/dev/null; then
+              SINCE_DATE=$(git log -1 --format='%aI' "$ANCHOR")
+            fi
+            SINCE_DATE="${SINCE_DATE:-${LAST_CREATED:-$(date -u -d '14 days ago' '+%Y-%m-%dT%H:%M:%SZ')}}"
+            REVS=(--since="$SINCE_DATE" HEAD)
+            SINCE_LABEL="since $SINCE_DATE"
+          fi
 
-          # Record HEAD's commit date as cutoff for the next run
+          echo "since_label=$SINCE_LABEL" >> "$GITHUB_OUTPUT"
+
+          # The next run's anchor: HEAD, and its date as the fallback
+          echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           CUTOFF=$(git log -1 --format='%aI' HEAD)
           echo "cutoff_date=$CUTOFF" >> "$GITHUB_OUTPUT"
 
-          COMMIT_COUNT=$(git rev-list --count --since="$SINCE_DATE" --no-merges HEAD)
-          COMMIT_LOG=$(set +o pipefail; git log --since="$SINCE_DATE" --no-merges --format='%h %s (%an)' | head -200)
+          COMMIT_COUNT=$(git rev-list --count --no-merges "${REVS[@]}")
+          COMMIT_LOG=$(set +o pipefail; git log --no-merges --format='%h %s (%an)' "${REVS[@]}" | head -200)
 
           if [[ "$COMMIT_COUNT" -eq 0 ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "No commits since $SINCE_DATE"
+            echo "No commits $SINCE_LABEL"
             exit 0
           fi
 
@@ -80,13 +105,13 @@ jobs:
           echo "commit_count=$COMMIT_COUNT" >> "$GITHUB_OUTPUT"
           echo "$COMMIT_LOG" > /tmp/commit-log.txt
 
-          OLDEST_HASH=$(set +o pipefail; git log --since="$SINCE_DATE" --no-merges --format='%H' --reverse | head -1)
+          OLDEST_HASH=$(set +o pipefail; git log --no-merges --format='%H' --reverse "${REVS[@]}" | head -1)
           echo "oldest_hash=$OLDEST_HASH" >> "$GITHUB_OUTPUT"
 
           # Hotspot files. Same exclusions as the diff below: on 2026-10-01
           # the lockfile and nine locale files took 11 of the 15 slots, and
           # both budgets now spend on hotspots first.
-          git log --since="$SINCE_DATE" --no-merges --name-only --pretty=format: \
+          git log --no-merges --name-only --pretty=format: "${REVS[@]}" \
             | { grep -v '^$' || true; } \
             | { grep -vE '^(pnpm-lock\.yaml|package-lock\.json)$|^src/lib/i18n/locales/|\.(snap|lock)$|^static/(images|icons)/' || true; } \
             | sort | uniq -c | sort -rn | head -15 > /tmp/hotspots.txt || true
@@ -302,7 +327,7 @@ jobs:
           ${README_MD}
           </readme-md>
 
-          Commit log (${{ steps.commits.outputs.commit_count }} commits since ${{ steps.commits.outputs.since_date }}):
+          Commit log (${{ steps.commits.outputs.commit_count }} commits ${{ steps.commits.outputs.since_label }}):
 
           <commit-log>
           ${COMMIT_LOG}
@@ -410,14 +435,16 @@ jobs:
             exit 1
           fi
 
-          # Append footer with cutoff timestamp for next run's anchor
+          # Append footer with the next run's anchor: HEAD, and its date
           CUTOFF="${{ steps.commits.outputs.cutoff_date }}"
+          HEAD_SHA="${{ steps.commits.outputs.head_sha }}"
           cat >> /tmp/review.md << FOOTER
 
           ---
           _Generated by [AI Health Review](../../actions/workflows/ai-health-review.yml) using ${MODEL}._
           _Reply with \`/run-now\` to trigger a new review or \`/create-issue <title>\` to create a follow-up issue._
           <!-- cutoff: ${CUTOFF} -->
+          <!-- head: ${HEAD_SHA} -->
           FOOTER
 
           # The run's token usage, for weighing the scripts' budgets
@@ -453,7 +480,7 @@ jobs:
 
             // GitHub caps issue bodies at 65536 characters; over the cap the
             // create call hard-fails and no report is published. Truncate the
-            // middle and keep the tail — it carries the cutoff marker the
+            // middle and keep the tail — it carries the head and cutoff markers the
             // next run anchors on.
             const MAX_BODY = 60000;
             if (reviewBody.length > MAX_BODY) {
