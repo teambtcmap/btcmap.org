@@ -20,8 +20,10 @@ permissions:
 jobs:
   ai-review:
     runs-on: ubuntu-latest
-    # Two completions: the review, then the verification pass
-    timeout-minutes: 20
+    # Two completions: the review, then the verification pass. The review
+    # generates ~75 tokens/s (32000 took 7 min), so its full 128000 needs
+    # ~29 min; the verification pass stops itself at 5 min
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Read by the review step and verify_findings.py
@@ -351,10 +353,14 @@ jobs:
           printf '%s' "$SYSTEM_PROMPT" > /tmp/system-prompt.txt
           printf '%s' "$USER_PROMPT" > /tmp/user-prompt.txt
 
-          # claude-opus-5 reasons by default and max_tokens caps reasoning +
+          # The model reasons by default and max_tokens caps reasoning +
           # visible content TOGETHER; at 8192 the whole budget went to
-          # reasoning and message.content came back null (#1248). This is a
-          # ceiling, not a target — only generated tokens are billed.
+          # reasoning and message.content came back null (#1248), and at
+          # 32000 the ~295k-token input of the 2026-12-15 run used it all
+          # up before the report was done. A truncated report is never
+          # published, so a lower cap saves nothing: this is the model's
+          # output maximum, a ceiling, not a target. Only generated tokens
+          # are billed.
           jq -n \
             --arg model "$MODEL" \
             --rawfile system /tmp/system-prompt.txt \
@@ -365,7 +371,7 @@ jobs:
                 { role: "system", content: $system },
                 { role: "user", content: $user }
               ],
-              max_tokens: 32000
+              max_tokens: 128000
             }' > /tmp/api-request.json
 
           HTTP_STATUS=$(curl -s -w '%{http_code}' -o /tmp/api-response.json \
