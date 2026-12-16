@@ -43,12 +43,7 @@ type IssueFormatted = {
 };
 
 type IssueCellId =
-	| "icon"
-	| "name"
-	| "type"
-	| "viewLink"
-	| "editLink"
-	| "helpLink";
+	"icon" | "name" | "type" | "viewLink" | "editLink" | "helpLink";
 
 const pageSizes = [10, 20, 30, 40, 50];
 

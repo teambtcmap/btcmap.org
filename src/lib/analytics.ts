@@ -251,20 +251,13 @@ export type IssuesMapSource = "map_menu" | "tagging_issues";
 // Which Navigate link was tapped (navigate_click breakdown); area_card is the
 // address link on the area page's merchant highlights
 export type NavigateSource =
-	| "map_drawer"
-	| "area_drawer"
-	| "merchant_page"
-	| "area_card";
+	"map_drawer" | "area_drawer" | "merchant_page" | "area_card";
 
 // Which link opened /verify-location (verify_location_click breakdown).
 // Arrivals without a click (Android app, shared links, the PWA shortcut)
 // only show up as submits.
 export type VerifyLocationSource =
-	| "map_drawer"
-	| "area_drawer"
-	| "issues_row"
-	| "merchant_page"
-	| "add_place";
+	"map_drawer" | "area_drawer" | "issues_row" | "merchant_page" | "add_place";
 
 // The drawers that ask "still accepts bitcoin?" (verify_prompt_* breakdown).
 export type VerifyPromptSource = Extract<
@@ -274,20 +267,11 @@ export type VerifyPromptSource = Extract<
 
 // Where the photo strip, viewer or My photos was used (funnel breakdown).
 export type PlacePhotoSource =
-	| "merchant_page"
-	| "map_drawer"
-	| "area_drawer"
-	| "my_photos";
+	"merchant_page" | "map_drawer" | "area_drawer" | "my_photos";
 
 // Which Nostr transport signed the login or link.
 export type NostrSignMethod =
-	| "extension"
-	| "nsec"
-	| "saved"
-	| "bunker"
-	| "qr"
-	| "open"
-	| "copy";
+	"extension" | "nsec" | "saved" | "bunker" | "qr" | "open" | "copy";
 
 // Why a Nostr login or link failed: an API failure, or what went wrong on
 // the signing side. "signer" is a signer that answered with an error, a

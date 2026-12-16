@@ -7,13 +7,7 @@
 import type { PairMode, SignerRunKind } from "#lib/signerRun.svelte.js";
 
 export type NostrMethod =
-	| "saved"
-	| "extension"
-	| "open"
-	| "qr"
-	| "copy"
-	| "bunker"
-	| "nsec";
+	"saved" | "extension" | "open" | "qr" | "copy" | "bunker" | "nsec";
 
 // The methods whose rows hold a form
 export type NostrForm = Extract<NostrMethod, "bunker" | "nsec">;

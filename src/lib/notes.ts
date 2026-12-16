@@ -218,8 +218,7 @@ export type MyNotesState = {
 const SIGNED_OUT: MyNotesState = { status: "signed-out", notes: [] };
 
 export type NoteLookup =
-	| { note: Note }
-	| { missing: "signed-out" | "not-found" };
+	{ note: Note } | { missing: "signed-out" | "not-found" };
 
 // Calls back once the store has settled (not loading) with note `id` or why
 // it isn't there; the ?note=<id> link waits on this. Returns a cancel.
