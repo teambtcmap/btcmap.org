@@ -7,9 +7,9 @@ import { OutClick } from "svelte-outclick";
 
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
-import { API_BASE } from "#lib/api-base.js";
 import { trapTab } from "#lib/focusTrap.js";
 import { _ } from "#lib/i18n/index.js";
+import { postPlaceComment } from "#lib/placeComments.js";
 import { portal } from "#lib/portal.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { updateSinglePlace } from "#lib/sync/places.js";
@@ -21,7 +21,6 @@ import InvoicePaymentStage from "$components/InvoicePaymentStage.svelte";
 import PrimaryButton from "$components/PrimaryButton.svelte";
 
 import type { PostPlaceCommentArgs } from "$types/btcmap-api/PostPlaceCommentArgs";
-import type { PostPlaceCommentResponse } from "$types/btcmap-api/PostPlaceCommentResponse";
 
 type Props = {
 	open?: boolean;
@@ -89,14 +88,10 @@ const form = createForm(() => ({
 		};
 		const controller = new AbortController();
 		invoiceRequest = controller;
-		axios
-			.post<PostPlaceCommentResponse>(`${API_BASE}/v4/place-comments`, args, {
-				signal: controller.signal,
-				timeout: 30000,
-			})
-			.then((response) => {
-				invoice = response.data.invoice;
-				invoiceId = response.data.invoice_id;
+		postPlaceComment(args, { signal: controller.signal, timeout: 30000 })
+			.then((ordered) => {
+				invoice = ordered.invoice;
+				invoiceId = ordered.invoice_id;
 				stage = 1;
 				loading = false;
 			})
