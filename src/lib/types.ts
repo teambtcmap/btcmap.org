@@ -261,12 +261,10 @@ export type Tagger = {
 // The place the boost flow is open for: `boost` is the end of its active
 // boost ("" if none), `source` where the flow was opened from
 export type Boost =
-	| { id: number; name: string; boost: string; source: BoostSource }
-	| undefined;
+	{ id: number; name: string; boost: string; source: BoostSource } | undefined;
 
 export type PayMerchant =
-	| { type: string; url?: string; username?: string }
-	| undefined;
+	{ type: string; url?: string; username?: string } | undefined;
 
 // leaderboards
 

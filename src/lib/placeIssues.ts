@@ -14,10 +14,7 @@ import type { Place } from "#lib/types.js";
 // btcmap-api grows an `issues` field on /v4/places, this module is the
 // single swap point: keep the interface, replace the derivation.
 export type DerivedIssueCode =
-	| "not_verified"
-	| "outdated"
-	| "outdated_soon"
-	| "missing_icon";
+	"not_verified" | "outdated" | "outdated_soon" | "missing_icon";
 
 const DAY_MS = 86_400_000;
 // Strictly more than a year since verification. Day-floored: a place at

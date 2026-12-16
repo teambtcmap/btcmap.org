@@ -39,12 +39,7 @@ export const parseCoordsParams = (
 // press on a point.
 export type PlacementEntry = "nav" | "redirect" | "shortcut" | "another";
 export type AddEntryMethod =
-	| PlacementEntry
-	| "url"
-	| "menu"
-	| "search"
-	| "right_click"
-	| "long_press";
+	PlacementEntry | "url" | "menu" | "search" | "right_click" | "long_press";
 const PLACEMENT_ENTRIES: ReadonlySet<string> = new Set<PlacementEntry>([
 	"nav",
 	"redirect",

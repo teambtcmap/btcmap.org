@@ -1,12 +1,7 @@
 import type en from "#lib/i18n/locales/en.json";
 
 export type SponsorshipLevel =
-	| "Explorer"
-	| "Wayfinder"
-	| "Cartographer"
-	| "Navigator"
-	| "Pioneer"
-	| "Pleb";
+	"Explorer" | "Wayfinder" | "Cartographer" | "Navigator" | "Pioneer" | "Pleb";
 
 // Individual supporters are fetched server-side from the Geyser leaderboard.
 // See +page.server.ts.

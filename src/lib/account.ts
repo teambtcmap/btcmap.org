@@ -28,8 +28,7 @@ const errorMessage = (error: unknown): string | undefined => {
 };
 
 export type UsernameChange =
-	| { status: "changed"; username: MeResponse["name"] }
-	| { status: "taken" };
+	{ status: "changed"; username: MeResponse["name"] } | { status: "taken" };
 
 export const changeUsername = async (
 	username: UpdateUsernameArgs["username"],
