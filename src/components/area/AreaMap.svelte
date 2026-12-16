@@ -126,7 +126,7 @@ const buildFeatureCollection = (list: Place[]): PlaceFeatureCollection => ({
 			geometry: { type: "Point", coordinates: [p.lon, p.lat] },
 			properties: {
 				id: p.id,
-				boosted: Boolean(isBoosted(p)),
+				boosted: isBoosted(p),
 				icon: p.icon ?? "question_mark",
 				comments: p.comments ?? 0,
 			},

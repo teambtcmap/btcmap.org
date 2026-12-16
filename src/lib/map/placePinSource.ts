@@ -193,7 +193,7 @@ export const createPlacePinSource = (deps: PlacePinSourceDeps) => {
 					// Per-place so a boosted marker folded into the clustered source
 					// at low zoom still renders its orange pin when it sits
 					// unclustered.
-					boosted: !!isBoosted(p),
+					boosted: isBoosted(p),
 					icon: p.icon ?? "question_mark",
 					variant: pinVariantFor(p, issueCodes),
 					comments: p.comments ?? 0,

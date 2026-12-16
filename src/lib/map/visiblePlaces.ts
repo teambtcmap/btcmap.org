@@ -120,7 +120,7 @@ export function selectVisiblePlaces(
 			? preCategory
 			: preCategory.filter((p) => placeMatchesCategory(p, effectiveCategory));
 	if (inputs.boostsOnly) {
-		selection = selection.filter((p) => Boolean(isBoosted(p)));
+		selection = selection.filter((p) => isBoosted(p));
 	}
 
 	return { selection, preCategory, counts, effectiveCategory, unknownPayments };

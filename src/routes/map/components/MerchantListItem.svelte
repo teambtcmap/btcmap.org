@@ -4,10 +4,13 @@ import {
 	getIconColorWithFallback,
 } from "#lib/categoryMapping.js";
 import { _ } from "#lib/i18n/index.js";
-import { isBoosted as checkBoosted } from "#lib/merchantDrawerLogic.js";
 import type { Place } from "#lib/types.js";
 import { userLocation } from "#lib/userLocationStore.js";
-import { calculateDistance, formatDistance } from "#lib/utils.js";
+import {
+	calculateDistance,
+	isBoosted as checkBoosted,
+	formatDistance,
+} from "#lib/utils.js";
 import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import BoostBadge from "$components/BoostBadge.svelte";
 import Icon from "$components/Icon.svelte";

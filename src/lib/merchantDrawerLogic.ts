@@ -11,12 +11,6 @@ import { boost } from "#lib/store.js";
 import type { Boost, Place } from "#lib/types.js";
 import { errToast } from "#lib/utils.js";
 
-export function isBoosted(merchant: Place | null): boolean {
-	return !!(
-		merchant?.boosted_until && Date.parse(merchant.boosted_until) > Date.now()
-	);
-}
-
 export function clearBoostState(): void {
 	boost.set(undefined);
 }

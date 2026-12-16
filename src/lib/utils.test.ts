@@ -14,7 +14,7 @@ import {
 import { MERCHANT_LIST_MAX_ITEMS } from "#lib/constants.js";
 import de from "#lib/i18n/locales/de.json";
 import en from "#lib/i18n/locales/en.json";
-import type { Area } from "#lib/types.js";
+import type { Area, Place } from "#lib/types.js";
 
 import {
 	areaIconSrc,
@@ -27,6 +27,7 @@ import {
 	getGrade,
 	gradeStars,
 	gradeTable,
+	isBoosted,
 	isValidLatitude,
 	isValidLightningTip,
 	isValidLongitude,
@@ -122,6 +123,30 @@ describe("sanitizeUrl", () => {
 		it("should handle uppercase protocols", () => {
 			expect(sanitizeUrl("HTTPS://example.com")).toBe("HTTPS://example.com");
 		});
+	});
+});
+
+describe("isBoosted", () => {
+	const place = (boosted_until?: string) => ({ id: 1, boosted_until }) as Place;
+	const inDays = (days: number) =>
+		new Date(Date.now() + days * 86_400_000).toISOString();
+
+	it("is true while the boost runs", () => {
+		expect(isBoosted(place(inDays(1)))).toBe(true);
+	});
+
+	it("is false once the boost has ended", () => {
+		expect(isBoosted(place(inDays(-1)))).toBe(false);
+	});
+
+	// false, not the empty field: callers keep it as a prop or a pin property
+	it.each([
+		["no boost date", place()],
+		["an empty boost date", place("")],
+		["no place", null],
+		["an undefined place", undefined],
+	])("is false for %s", (_label, item) => {
+		expect(isBoosted(item)).toBe(false);
 	});
 });
 

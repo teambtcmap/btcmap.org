@@ -4,12 +4,12 @@ import { fly } from "svelte/transition";
 import type { BoostSource } from "#lib/analytics.js";
 import {
 	handleBoost as boostMerchant,
-	isBoosted as checkBoosted,
 	clearBoostState,
 	fetchMerchantDetails,
 } from "#lib/merchantDrawerLogic.js";
 import { boost } from "#lib/store.js";
 import type { Boost, Place } from "#lib/types.js";
+import { isBoosted as checkBoosted } from "#lib/utils.js";
 import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import CloseButton from "$components/CloseButton.svelte";
 import MerchantDetailsContent from "$components/MerchantDetailsContent.svelte";

@@ -31,15 +31,6 @@ vi.mock("#lib/utils.js", async () => {
 	};
 });
 
-// Mock isBoosted from merchantDrawerLogic — merchantListStore imports it
-// unconditionally, and the real module pulls in $app/env
-// transitively (merchantDrawerHash.ts), which crashes at import time
-// outside a SvelteKit runtime.
-vi.mock("#lib/merchantDrawerLogic.js", () => ({
-	isBoosted: (place: Place) =>
-		place.boosted_until && new Date(place.boosted_until) > new Date(),
-}));
-
 // Hoisted so the vi.mock factory below can reference it before module init
 const { mockUserLocationStore } = vi.hoisted(() => {
 	const { writable } = require("svelte/store");
