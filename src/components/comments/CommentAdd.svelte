@@ -51,8 +51,10 @@ let invoice = $state("");
 let invoiceId = $state("");
 let loading = $state(false);
 // What the comment will cost this caller (an admin or root pays the admin
-// price), once the API has quoted it; the fee line stays empty until then
+// price), once the API has quoted it; the fee line stays empty until then.
+// The invoice step doesn't show the amount, so a failed quote says so.
 let fee = $state<number | null>(null);
+let feeUnavailable = $state(false);
 // The invoice request in flight: closing aborts it, so a late answer can't
 // put an abandoned comment's invoice on the next open.
 let invoiceRequest: AbortController | null = null;
@@ -69,15 +71,24 @@ const closeModal = () => {
 	loading = false;
 };
 
+// Quoted afresh on every open; an answer for an earlier opening, landing
+// after the form closed or reopened, is dropped
 $effect(() => {
 	if (!open) return;
+	let current = true;
+	fee = null;
+	feeUnavailable = false;
 	fetchCommentQuote()
 		.then((quote) => {
-			fee = quote;
+			if (current) fee = quote;
 		})
-		.catch((error) =>
-			console.error("comment quote failed", errorStatus(error)),
-		);
+		.catch((error) => {
+			console.error("comment quote failed", errorStatus(error));
+			if (current) feeUnavailable = true;
+		});
+	return () => {
+		current = false;
+	};
 });
 
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
@@ -212,7 +223,11 @@ const handlePaymentSuccess = async () => {
 						</p>
 						<!-- One line reserved, so the form doesn't shift when the quote lands -->
 						<p class="min-h-5 text-sm text-body dark:text-white">
-							{#if fee !== null}{$_("commentAdd.currentFee", { values: { sats: fee } })}{/if}
+							{#if fee !== null}
+								{$_("commentAdd.currentFee", { values: { sats: fee } })}
+							{:else if feeUnavailable}
+								{$_("commentAdd.feeUnavailable")}
+							{/if}
 						</p>
 					</legend>
 

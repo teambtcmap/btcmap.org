@@ -311,6 +311,7 @@
 		"pleaseEnterComment": "Rédigez d'abord votre commentaire.",
 		"anonymousNote": "Tous les commentaires sont actuellement anonymes. Nous percevons une petite somme en sats comme mesure anti-spam.",
 		"currentFee": "Frais actuels : {sats, plural, one {# sat} other {# sats}}",
+		"feeUnavailable": "Impossible de charger les frais actuels. Votre portefeuille affiche le montant avant le paiement.",
 		"yourComment": "Votre commentaire",
 		"submitButton": "Commenter",
 		"publishNote": "Votre commentaire sera publié lorsque nos bots auront confirmé le paiement.",
