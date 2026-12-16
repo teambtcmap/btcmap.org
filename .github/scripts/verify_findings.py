@@ -27,7 +27,7 @@ from collections.abc import Callable
 from findings_blocks import split_blocks
 
 TMP = os.environ.get("HEALTH_REVIEW_TMP", "/tmp")
-MODEL = os.environ.get("HEALTH_REVIEW_MODEL", "claude-opus-5")
+MODEL = os.environ.get("HEALTH_REVIEW_MODEL", "claude-opus-5.5")
 API_URL = "https://api.ppq.ai/chat/completions"
 
 MAX_FILES_PER_FINDING = 6
@@ -179,6 +179,8 @@ def complete_ppq(system: str, user: str) -> str:
             ],
             # A ceiling for reasoning + answer together (see #1248)
             "max_tokens": 16000,
+            # The review's depth; claude-opus-5.5 defaults to medium
+            "reasoning_effort": "high",
         }).encode(),
         headers={
             "Authorization": f"Bearer {os.environ['PPQ_API_KEY']}",
