@@ -224,7 +224,8 @@
 		"closesAt": "Schließt {time}",
 		"opensAt": "Öffnet {time}",
 		"activity": "{name} Aktivität",
-		"communities": "{name} Communities"
+		"communities": "{name} Communities",
+		"fallbackName": "Ort #{id}"
 	},
 	"verification": {
 		"verified": "Verifiziert",
@@ -1405,15 +1406,13 @@
 	"myPhotos": {
 		"title": "Meine Fotos",
 		"empty": "Du hast noch keine Fotos hinzugefügt. Öffne einen Ort und tippe auf „Foto hinzufügen“.",
-		"loadError": "Deine Fotos konnten nicht geladen werden. Bitte versuche es erneut.",
-		"unknownPlace": "Ort #{id}"
+		"loadError": "Deine Fotos konnten nicht geladen werden. Bitte versuche es erneut."
 	},
 	"myComments": {
 		"title": "Meine Kommentare",
-		"intro": "Kommentare, die du angemeldet geschrieben hast.",
-		"empty": "Noch keine Kommentare. Kommentare, die du angemeldet schreibst, erscheinen hier.",
+		"intro": "Kommentare, die du angemeldet schreibst. Ältere Kommentare sind nicht mit deinem Konto verknüpft und erscheinen daher nicht hier.",
+		"empty": "Noch keine Kommentare.",
 		"loadError": "Deine Kommentare konnten nicht geladen werden. Bitte versuche es erneut.",
-		"unknownPlace": "Ort #{id}",
 		"public": "Öffentlich",
 		"anonymous": "Anonym",
 		"makePublic": "Öffentlich machen",

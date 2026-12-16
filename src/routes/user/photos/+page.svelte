@@ -5,6 +5,7 @@ import type { PlacePhotoSource } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
 import { _ } from "#lib/i18n/index.js";
+import { placeLabel } from "#lib/placeLabel.js";
 import {
 	askPhotoDelete,
 	cancelPhotoDelete,
@@ -38,12 +39,6 @@ let loadError = $state(false);
 // The photo whose delete is waiting for confirmation, and the one in flight
 let confirmingId = $state<number | null>(null);
 let deletingId = $state<number | null>(null);
-
-// Places come from the app-wide sync; a place that's gone (or not synced
-// yet) still gets a readable label
-const placeName = (placeId: number) =>
-	$placesById.get(placeId)?.name ||
-	$_("myPhotos.unknownPlace", { values: { id: placeId } });
 
 const askDelete = (imageId: number) => {
 	confirmingId = imageId;
@@ -126,7 +121,7 @@ onMount(async () => {
 					>
 						<img
 							src={placePhotoUrl(photo.place_id, photo.id, { h: TILE_HEIGHT * 2 })}
-							alt={placeName(photo.place_id)}
+							alt={placeLabel($placesById, photo.place_id, $_)}
 							loading="lazy"
 							decoding="async"
 							referrerpolicy="no-referrer"
@@ -139,7 +134,7 @@ onMount(async () => {
 							onclick={() => trackEvent("my_photos_tile_click", { link: "place" })}
 							class="block truncate text-sm font-semibold text-primary hover:text-link dark:text-white"
 						>
-							{placeName(photo.place_id)}
+							{placeLabel($placesById, photo.place_id, $_)}
 						</a>
 						<p class="text-xs text-body dark:text-white/70">
 							<LocalTime timestamp={photo.created_at} relative />

@@ -1,15 +1,18 @@
 <script lang="ts">
 import { onMount } from "svelte";
 
+import { trackEvent } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
 import { commentDomId } from "#lib/commentPermalink.js";
 import { _ } from "#lib/i18n/index.js";
 import {
 	askCommentDelete,
+	cancelCommentDelete,
 	confirmCommentDelete,
-	fetchMyComments,
 	switchCommentVisibility,
 } from "#lib/myComments.js";
+import { fetchMyComments } from "#lib/placeComments.js";
+import { placeLabel } from "#lib/placeLabel.js";
 import { session } from "#lib/session.js";
 import { placesById } from "#lib/store.js";
 import DeleteConfirm from "$components/DeleteConfirm.svelte";
@@ -33,25 +36,19 @@ let loading = $state(true);
 let loadError = $state(false);
 // The comment whose delete is waiting for confirmation, the delete in
 // flight, and the visibility switch in flight
-let confirmingId = $state<number | null>(null);
-let deletingId = $state<number | null>(null);
-let switchingId = $state<number | null>(null);
-
-// Places come from the app-wide sync; a place that's gone (or not synced
-// yet) still gets a readable label
-const placeName = (placeId: number) =>
-	$placesById.get(placeId)?.name ||
-	$_("myComments.unknownPlace", { values: { id: placeId } });
+let confirmingId = $state<PlaceCommentListItem["id"] | null>(null);
+let deletingId = $state<PlaceCommentListItem["id"] | null>(null);
+let switchingId = $state<PlaceCommentListItem["id"] | null>(null);
 
 const commentPath = (comment: PlaceCommentListItem) =>
 	`${resolve(`merchant/${comment.place_id}`)}#${commentDomId(comment.id)}`;
 
-const drop = (id: number) => {
+const drop = (id: PlaceCommentListItem["id"]) => {
 	comments = comments.filter((c) => c.id !== id);
 };
 
 const switchVisibility = async (comment: PlaceCommentListItem) => {
-	if (switchingId !== null) return;
+	if (!$session || switchingId !== null) return;
 	switchingId = comment.id;
 	const result = await switchCommentVisibility({ comment, t: $_ });
 	if (result.outcome === "switched") {
@@ -62,19 +59,20 @@ const switchVisibility = async (comment: PlaceCommentListItem) => {
 	switchingId = null;
 };
 
-const askDelete = (id: number) => {
+const askDelete = (id: PlaceCommentListItem["id"]) => {
 	confirmingId = id;
 	askCommentDelete();
 };
 
 const cancelDelete = () => {
 	confirmingId = null;
+	cancelCommentDelete();
 };
 
 const confirmDelete = async (comment: PlaceCommentListItem) => {
-	if (deletingId !== null) return;
+	if (!$session || deletingId !== null) return;
 	deletingId = comment.id;
-	const outcome = await confirmCommentDelete({ comment, t: $_ });
+	const { outcome } = await confirmCommentDelete({ comment, t: $_ });
 	if (outcome !== "failed") drop(comment.id);
 	deletingId = null;
 	confirmingId = null;
@@ -134,9 +132,10 @@ onMount(async () => {
 						<p class="min-w-0 text-xs text-body dark:text-white/70">
 							<a
 								href={commentPath(comment)}
+								onclick={() => trackEvent("my_comments_place_click")}
 								class="font-semibold text-primary hover:text-link dark:text-white"
 							>
-								{placeName(comment.place_id)}
+								{placeLabel($placesById, comment.place_id, $_)}
 							</a>
 							· <LocalTime timestamp={comment.created_at} />
 							· {comment.anonymous ? $_("myComments.anonymous") : $_("myComments.public")}

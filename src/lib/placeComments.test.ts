@@ -3,9 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API_BASE } from "#lib/api-base.js";
 import { BadResponseError } from "#lib/apiError.js";
+import { authedClient } from "#lib/authedApi.js";
 import { session } from "#lib/session.js";
 
-import { fetchCommentQuote, postPlaceComment } from "./placeComments";
+import {
+	deletePlaceComment,
+	fetchCommentQuote,
+	fetchMyComments,
+	patchPlaceComment,
+	postPlaceComment,
+} from "./placeComments";
 
 vi.mock("#lib/axios.js", () => ({
 	default: {
@@ -111,5 +118,106 @@ describe("fetchCommentQuote", () => {
 		vi.mocked(axios.get).mockResolvedValue({ data: "<html>" });
 
 		await expect(fetchCommentQuote()).rejects.toBeInstanceOf(BadResponseError);
+	});
+});
+
+const comment = {
+	id: 2973,
+	place_id: 18722,
+	text: "Best burgers in Phuket! Paid in sats",
+	anonymous: true,
+	created_at: "2026-12-16T11:26:42.514Z",
+	updated_at: "2026-12-16T11:26:42.514Z",
+};
+
+describe("fetchMyComments", () => {
+	it("lists the user's comments newest first, by when they were posted", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		const older = {
+			...comment,
+			id: 2900,
+			created_at: "2026-12-01T10:00:00.000Z",
+			// Switching visibility bumps updated_at: the API's order (oldest
+			// edit first) would put this one last
+			updated_at: "2026-12-16T12:00:00.000Z",
+		};
+		vi.mocked(api.get).mockResolvedValue({ data: [older, comment] });
+
+		const listed = await fetchMyComments(authedClient("tok"));
+
+		expect(listed.map((c) => c.id)).toEqual([2973, 2900]);
+		expect(api.get).toHaveBeenCalledWith(`${API_BASE}/v4/users/me/comments`, {
+			headers: { Authorization: "Bearer tok" },
+		});
+	});
+
+	it("drops malformed and deleted items", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.get).mockResolvedValue({
+			data: [
+				comment,
+				{ ...comment, id: "x" },
+				{ ...comment, id: 1, anonymous: "yes" },
+				{ ...comment, id: 2, deleted_at: "2026-12-16T12:00:00.000Z" },
+				null,
+			],
+		});
+
+		const listed = await fetchMyComments(authedClient("tok"));
+
+		expect(listed.map((c) => c.id)).toEqual([2973]);
+	});
+
+	it("throws on a response that isn't a list", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.get).mockResolvedValue({ data: "<html>" });
+
+		await expect(fetchMyComments(authedClient("tok"))).rejects.toBeInstanceOf(
+			BadResponseError,
+		);
+	});
+});
+
+describe("patchPlaceComment", () => {
+	it("sends the change and answers the updated comment", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		const switched = { ...comment, anonymous: false, user_id: 3 };
+		vi.mocked(api.patch).mockResolvedValue({ data: switched });
+
+		const updated = await patchPlaceComment(
+			2973,
+			{ anonymous: false },
+			authedClient("tok"),
+		);
+
+		expect(updated).toEqual(switched);
+		expect(api.patch).toHaveBeenCalledWith(
+			`${COMMENTS_URL}/2973`,
+			{ anonymous: false },
+			expect.objectContaining({ headers: { Authorization: "Bearer tok" } }),
+		);
+	});
+
+	it("throws on an answer that isn't a comment", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.patch).mockResolvedValue({ data: {} });
+
+		await expect(
+			patchPlaceComment(2973, { anonymous: false }, authedClient("tok")),
+		).rejects.toBeInstanceOf(BadResponseError);
+	});
+});
+
+describe("deletePlaceComment", () => {
+	it("deletes the comment as the signed-in user", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.delete).mockResolvedValue({ data: {} });
+
+		await deletePlaceComment(2973, authedClient("tok"));
+
+		expect(api.delete).toHaveBeenCalledWith(
+			`${COMMENTS_URL}/2973`,
+			expect.objectContaining({ headers: { Authorization: "Bearer tok" } }),
+		);
 	});
 });

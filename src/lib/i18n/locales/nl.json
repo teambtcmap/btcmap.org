@@ -301,7 +301,8 @@
 		"closesAt": "Sluit {time}",
 		"opensAt": "Opent {time}",
 		"activity": "{name} Activiteit",
-		"communities": "{name}-community's"
+		"communities": "{name}-community's",
+		"fallbackName": "Plek #{id}"
 	},
 	"verification": {
 		"verified": "Geverifieerd",
@@ -1409,15 +1410,13 @@
 	"myPhotos": {
 		"title": "Mijn foto's",
 		"empty": "Je hebt nog geen foto's toegevoegd. Open een plek en tik op 'Foto toevoegen'.",
-		"loadError": "Kan je foto's niet laden. Probeer het opnieuw.",
-		"unknownPlace": "Plek #{id}"
+		"loadError": "Kan je foto's niet laden. Probeer het opnieuw."
 	},
 	"myComments": {
 		"title": "Mijn reacties",
-		"intro": "Reacties die je hebt geplaatst terwijl je was ingelogd.",
-		"empty": "Nog geen reacties. Reacties die je plaatst terwijl je bent ingelogd, verschijnen hier.",
+		"intro": "Reacties die je plaatst terwijl je bent ingelogd. Oudere reacties zijn niet aan je account gekoppeld en verschijnen hier dus niet.",
+		"empty": "Nog geen reacties.",
 		"loadError": "Kan je reacties niet laden. Probeer het opnieuw.",
-		"unknownPlace": "Plek #{id}",
 		"public": "Openbaar",
 		"anonymous": "Anoniem",
 		"makePublic": "Openbaar maken",

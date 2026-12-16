@@ -224,7 +224,8 @@
 		"closesAt": "Fecha às {time}",
 		"opensAt": "Abre às {time}",
 		"activity": "Atividade de {name}",
-		"communities": "Comunidades de {name}"
+		"communities": "Comunidades de {name}",
+		"fallbackName": "Lugar #{id}"
 	},
 	"verification": {
 		"verified": "Verificado",
@@ -1379,15 +1380,13 @@
 	"myPhotos": {
 		"title": "Minhas fotos",
 		"empty": "Você ainda não adicionou fotos. Abra um lugar e toque em \"Adicionar foto\".",
-		"loadError": "Não foi possível carregar suas fotos. Tente novamente.",
-		"unknownPlace": "Lugar #{id}"
+		"loadError": "Não foi possível carregar suas fotos. Tente novamente."
 	},
 	"myComments": {
 		"title": "Meus comentários",
-		"intro": "Os comentários que você publicou com a sessão iniciada.",
-		"empty": "Ainda não há comentários. Os comentários que você publicar com a sessão iniciada aparecem aqui.",
+		"intro": "Os comentários que você publica com a sessão iniciada. Comentários anteriores não estão vinculados à sua conta, por isso não aparecem aqui.",
+		"empty": "Ainda não há comentários.",
 		"loadError": "Não foi possível carregar seus comentários. Tente novamente.",
-		"unknownPlace": "Lugar #{id}",
 		"public": "Público",
 		"anonymous": "Anônimo",
 		"makePublic": "Tornar público",

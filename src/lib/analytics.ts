@@ -127,9 +127,11 @@ type EventPayloads = {
 	merchant_profile_click: undefined;
 	my_account_click: undefined;
 	my_comments_click: undefined;
+	my_comments_delete_cancel: undefined;
 	my_comments_delete_click: undefined;
 	my_comments_delete_failure: { status: FailureStatus };
 	my_comments_delete_success: undefined;
+	my_comments_place_click: undefined;
 	my_comments_visibility_click: { to: CommentVisibility };
 	my_comments_visibility_failure: {
 		to: CommentVisibility;
