@@ -23,6 +23,7 @@ import subprocess
 import sys
 import urllib.request
 from collections.abc import Callable
+from typing import NamedTuple
 
 from findings_blocks import split_blocks
 
@@ -202,21 +203,29 @@ def with_note(block: str, verdict: tuple[str, str] | None) -> str:
     return f"{block}\n\n**Second pass:** {name}" + (f" — {reason}" if reason else "")
 
 
+class Verified(NamedTuple):
+    report: str
+    # Why the call failed (the report then publishes unverified), else None
+    failure: str | None
+    refuted: int
+    noted: int
+
+
 def verify_report(
     review: str,
     complete: Callable[[str, str], str],
     tracked: set[str],
     read: Callable[[str], str] = read_file,
-) -> str:
+) -> Verified:
     m = re.search(r"(## Findings\s*\n)(.*?)(\n##\s+\S)", review, re.DOTALL)
     if not m:
-        return review
+        return Verified(review, None, 0, 0)
     body = m.group(2)
     main, sep, details = body.partition(VALIDATOR_DETAILS)
     blocks = split_blocks(main)
     findings = [b for b in blocks if b.strip().startswith("###")]
     if not findings:
-        return review
+        return Verified(review, None, 0, 0)
 
     files = collect_files([finding_paths(f) for f in findings], tracked, read)
     try:
@@ -225,12 +234,13 @@ def verify_report(
         )
         if not verdicts:
             raise RuntimeError("reply held no verdicts")
-        failure = None
+        failure: str | None = None
     except Exception as error:  # the report still publishes, marked unverified
-        verdicts, failure = {}, error
+        verdicts, failure = {}, str(error)
 
     kept: list[str] = []
     refuted: list[str] = []
+    noted = 0
     index = 0
     for block in blocks:
         if not block.strip().startswith("###"):
@@ -244,6 +254,7 @@ def verify_report(
             refuted.append(f"{block}\n\n_Refuted: {verdict[1] or 'no reason given'}_")
         else:
             kept.append(with_note(block, verdict))
+            noted += 1
 
     new_main = "\n\n---\n\n".join(kept).strip() + "\n\n"
     if failure is not None:
@@ -259,7 +270,12 @@ def verify_report(
             + "\n\n</details>\n\n"
         )
     new_body = new_main + (sep + details if sep else "")
-    return review[:m.start(2)] + new_body + review[m.end(2):]
+    return Verified(
+        report=review[:m.start(2)] + new_body + review[m.end(2):],
+        failure=failure,
+        refuted=len(refuted),
+        noted=noted,
+    )
 
 
 def main() -> None:
@@ -271,10 +287,12 @@ def main() -> None:
         return
     result = verify_report(review, complete=complete_ppq, tracked=tracked_files())
     with open(path, "w", encoding="utf-8") as f:
-        f.write(result)
-    if "Verification pass failed" in result:
+        f.write(result.report)
+    # From the outcome, never from the report's text: a finding or a reason
+    # may quote the notes themselves (#1759's reason quoted the failure note)
+    if result.failure is not None:
         print("::warning title=Health review verifier::Verification call failed; report published unverified")
-    print(f"Refuted: {result.count('_Refuted: ')}, kept with a note: {result.count('**Second pass:**')}")
+    print(f"Refuted: {result.refuted}, kept with a note: {result.noted}")
 
 
 if __name__ == "__main__":
