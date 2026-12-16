@@ -310,7 +310,7 @@
 		"title": "Kommentar hinzufügen",
 		"pleaseEnterComment": "Schreib zuerst deinen Kommentar.",
 		"anonymousNote": "Alle Kommentare sind derzeit anonym. Wir erheben eine kleine Gebühr in Sats als Spam-Schutz.",
-		"currentFee": "Aktuelle Gebühr: 500 Sats",
+		"currentFee": "Aktuelle Gebühr: {sats, plural, one {# Sat} other {# Sats}}",
 		"yourComment": "Dein Kommentar",
 		"submitButton": "Kommentieren",
 		"publishNote": "Dein Kommentar wird veröffentlicht, sobald unsere Bots die Zahlung bestätigt haben.",

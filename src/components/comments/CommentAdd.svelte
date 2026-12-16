@@ -7,9 +7,10 @@ import { OutClick } from "svelte-outclick";
 
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
+import { errorStatus } from "#lib/apiError.js";
 import { trapTab } from "#lib/focusTrap.js";
 import { _ } from "#lib/i18n/index.js";
-import { postPlaceComment } from "#lib/placeComments.js";
+import { fetchCommentQuote, postPlaceComment } from "#lib/placeComments.js";
 import { portal } from "#lib/portal.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { updateSinglePlace } from "#lib/sync/places.js";
@@ -49,6 +50,9 @@ let commentInput = $state<HTMLTextAreaElement>();
 let invoice = $state("");
 let invoiceId = $state("");
 let loading = $state(false);
+// What the comment will cost this caller (an admin or root pays the admin
+// price), once the API has quoted it; the fee line stays empty until then
+let fee = $state<number | null>(null);
 // The invoice request in flight: closing aborts it, so a late answer can't
 // put an abandoned comment's invoice on the next open.
 let invoiceRequest: AbortController | null = null;
@@ -64,6 +68,17 @@ const closeModal = () => {
 	invoiceId = "";
 	loading = false;
 };
+
+$effect(() => {
+	if (!open) return;
+	fetchCommentQuote()
+		.then((quote) => {
+			fee = quote;
+		})
+		.catch((error) =>
+			console.error("comment quote failed", errorStatus(error)),
+		);
+});
 
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
 // the field (#1410), not toasted, and typing clears it.
@@ -195,7 +210,10 @@ const handlePaymentSuccess = async () => {
 						<p class="text-sm text-body dark:text-white">
 							{$_("commentAdd.anonymousNote")}
 						</p>
-						<p class="text-sm text-body dark:text-white">{$_("commentAdd.currentFee")}</p>
+						<!-- One line reserved, so the form doesn't shift when the quote lands -->
+						<p class="min-h-5 text-sm text-body dark:text-white">
+							{#if fee !== null}{$_("commentAdd.currentFee", { values: { sats: fee } })}{/if}
+						</p>
 					</legend>
 
 					<form.Field name="comment">
