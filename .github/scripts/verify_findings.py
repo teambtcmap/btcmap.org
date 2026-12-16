@@ -234,12 +234,13 @@ def verify_report(
         )
         if not verdicts:
             raise RuntimeError("reply held no verdicts")
-        failure = None
+        failure: str | None = None
     except Exception as error:  # the report still publishes, marked unverified
-        verdicts, failure = {}, error
+        verdicts, failure = {}, str(error)
 
     kept: list[str] = []
     refuted: list[str] = []
+    noted = 0
     index = 0
     for block in blocks:
         if not block.strip().startswith("###"):
@@ -253,6 +254,7 @@ def verify_report(
             refuted.append(f"{block}\n\n_Refuted: {verdict[1] or 'no reason given'}_")
         else:
             kept.append(with_note(block, verdict))
+            noted += 1
 
     new_main = "\n\n---\n\n".join(kept).strip() + "\n\n"
     if failure is not None:
@@ -270,9 +272,9 @@ def verify_report(
     new_body = new_main + (sep + details if sep else "")
     return Verified(
         report=review[:m.start(2)] + new_body + review[m.end(2):],
-        failure=None if failure is None else str(failure),
+        failure=failure,
         refuted=len(refuted),
-        noted=0 if failure is not None else len(findings) - len(refuted),
+        noted=noted,
     )
 
 
