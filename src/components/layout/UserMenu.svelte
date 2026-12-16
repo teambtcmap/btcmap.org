@@ -114,6 +114,15 @@ afterNavigate(() => {
 					</a>
 
 					<a
+						href="/user/comments"
+						onclick={() => trackEvent("my_comments_click")}
+						class="flex items-center gap-2 px-4 py-2 text-sm text-primary transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-white/10"
+					>
+						<Icon type="material" icon="comment" w="16" h="16" />
+						{$_("nav.myComments")}
+					</a>
+
+					<a
 						href="/user/notes"
 						onclick={() => trackEvent("my_notes_click")}
 						class="flex items-center gap-2 px-4 py-2 text-sm text-primary transition-colors hover:bg-gray-100 dark:text-white dark:hover:bg-white/10"

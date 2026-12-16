@@ -61,6 +61,7 @@
 		"signup": "Registrarse",
 		"logout": "Cerrar sesión",
 		"myPhotos": "Mis fotos",
+		"myComments": "Mis comentarios",
 		"myNotes": "Mis notas"
 	},
 	"saved": {
@@ -1406,6 +1407,25 @@
 		"empty": "Aún no has añadido fotos. Abre un lugar y toca «Añadir foto».",
 		"loadError": "No se pudieron cargar tus fotos. Inténtalo de nuevo.",
 		"unknownPlace": "Lugar #{id}"
+	},
+	"myComments": {
+		"title": "Mis comentarios",
+		"intro": "Los comentarios que has publicado con la sesión iniciada.",
+		"empty": "Aún no hay comentarios. Los comentarios que publiques con la sesión iniciada aparecen aquí.",
+		"loadError": "No se pudieron cargar tus comentarios. Inténtalo de nuevo.",
+		"unknownPlace": "Lugar #{id}",
+		"public": "Público",
+		"anonymous": "Anónimo",
+		"makePublic": "Hacer público",
+		"makeAnonymous": "Hacer anónimo",
+		"madePublic": "Tu comentario ahora es público.",
+		"madeAnonymous": "Tu comentario ahora es anónimo.",
+		"visibilityFailed": "No se pudo cambiar tu comentario. Inténtalo de nuevo.",
+		"delete": "Eliminar",
+		"deleteConfirm": "¿Eliminar este comentario?",
+		"deleted": "Comentario eliminado.",
+		"deleteFailed": "No se pudo eliminar tu comentario. Inténtalo de nuevo.",
+		"gone": "Este comentario ya se había eliminado."
 	},
 	"account": {
 		"title": "Cuenta",

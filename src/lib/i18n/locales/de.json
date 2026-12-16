@@ -61,6 +61,7 @@
 		"signup": "Registrieren",
 		"logout": "Abmelden",
 		"myPhotos": "Meine Fotos",
+		"myComments": "Meine Kommentare",
 		"myNotes": "Meine Notizen"
 	},
 	"saved": {
@@ -1406,6 +1407,25 @@
 		"empty": "Du hast noch keine Fotos hinzugefügt. Öffne einen Ort und tippe auf „Foto hinzufügen“.",
 		"loadError": "Deine Fotos konnten nicht geladen werden. Bitte versuche es erneut.",
 		"unknownPlace": "Ort #{id}"
+	},
+	"myComments": {
+		"title": "Meine Kommentare",
+		"intro": "Kommentare, die du angemeldet geschrieben hast.",
+		"empty": "Noch keine Kommentare. Kommentare, die du angemeldet schreibst, erscheinen hier.",
+		"loadError": "Deine Kommentare konnten nicht geladen werden. Bitte versuche es erneut.",
+		"unknownPlace": "Ort #{id}",
+		"public": "Öffentlich",
+		"anonymous": "Anonym",
+		"makePublic": "Öffentlich machen",
+		"makeAnonymous": "Anonym machen",
+		"madePublic": "Dein Kommentar ist jetzt öffentlich.",
+		"madeAnonymous": "Dein Kommentar ist jetzt anonym.",
+		"visibilityFailed": "Dein Kommentar konnte nicht geändert werden. Bitte versuche es erneut.",
+		"delete": "Löschen",
+		"deleteConfirm": "Diesen Kommentar löschen?",
+		"deleted": "Kommentar gelöscht.",
+		"deleteFailed": "Dein Kommentar konnte nicht gelöscht werden. Bitte versuche es erneut.",
+		"gone": "Dieser Kommentar wurde bereits gelöscht."
 	},
 	"account": {
 		"title": "Konto",

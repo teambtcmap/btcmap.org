@@ -126,6 +126,16 @@ type EventPayloads = {
 	merchant_name_click: undefined;
 	merchant_profile_click: undefined;
 	my_account_click: undefined;
+	my_comments_click: undefined;
+	my_comments_delete_click: undefined;
+	my_comments_delete_failure: { status: FailureStatus };
+	my_comments_delete_success: undefined;
+	my_comments_visibility_click: { to: CommentVisibility };
+	my_comments_visibility_failure: {
+		to: CommentVisibility;
+		status: FailureStatus;
+	};
+	my_comments_visibility_success: { to: CommentVisibility };
 	my_notes_click: undefined;
 	my_notes_row_click: undefined;
 	my_photos_click: undefined;
@@ -236,6 +246,9 @@ export type NoteAddMethod = "menu" | "right_click" | "long_press";
 
 // Where the comment flow was opened from (funnel breakdown).
 export type CommentSource = "map_drawer" | "area_drawer" | "merchant_page";
+
+// What a comment is switched to on My comments (my_comments_visibility_*).
+export type CommentVisibility = "public" | "anonymous";
 
 // Where the boost flow was opened from (funnel breakdown): the comment
 // flow's surfaces, the Boost link on an area page's place cards, and the

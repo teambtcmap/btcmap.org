@@ -62,6 +62,7 @@
 		"signup": "Registreren",
 		"logout": "Afmelden",
 		"myPhotos": "Mijn foto's",
+		"myComments": "Mijn reacties",
 		"myNotes": "Mijn notities"
 	},
 	"saved": {
@@ -1410,6 +1411,25 @@
 		"empty": "Je hebt nog geen foto's toegevoegd. Open een plek en tik op 'Foto toevoegen'.",
 		"loadError": "Kan je foto's niet laden. Probeer het opnieuw.",
 		"unknownPlace": "Plek #{id}"
+	},
+	"myComments": {
+		"title": "Mijn reacties",
+		"intro": "Reacties die je hebt geplaatst terwijl je was ingelogd.",
+		"empty": "Nog geen reacties. Reacties die je plaatst terwijl je bent ingelogd, verschijnen hier.",
+		"loadError": "Kan je reacties niet laden. Probeer het opnieuw.",
+		"unknownPlace": "Plek #{id}",
+		"public": "Openbaar",
+		"anonymous": "Anoniem",
+		"makePublic": "Openbaar maken",
+		"makeAnonymous": "Anoniem maken",
+		"madePublic": "Je reactie is nu openbaar.",
+		"madeAnonymous": "Je reactie is nu anoniem.",
+		"visibilityFailed": "Kan je reactie niet wijzigen. Probeer het opnieuw.",
+		"delete": "Verwijderen",
+		"deleteConfirm": "Deze reactie verwijderen?",
+		"deleted": "Reactie verwijderd.",
+		"deleteFailed": "Kan je reactie niet verwijderen. Probeer het opnieuw.",
+		"gone": "Deze reactie was al verwijderd."
 	},
 	"account": {
 		"title": "Account",

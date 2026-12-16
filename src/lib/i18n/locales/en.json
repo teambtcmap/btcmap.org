@@ -62,6 +62,7 @@
 		"signup": "Sign up",
 		"logout": "Log out",
 		"myPhotos": "My photos",
+		"myComments": "My comments",
 		"myNotes": "My notes"
 	},
 	"saved": {
@@ -1410,6 +1411,25 @@
 		"empty": "You haven't added any photos yet. Open a place and tap \"Add photo\".",
 		"loadError": "Couldn't load your photos. Please try again.",
 		"unknownPlace": "Place #{id}"
+	},
+	"myComments": {
+		"title": "My comments",
+		"intro": "Comments you've posted while signed in.",
+		"empty": "No comments yet. Comments you post while signed in show up here.",
+		"loadError": "Couldn't load your comments. Please try again.",
+		"unknownPlace": "Place #{id}",
+		"public": "Public",
+		"anonymous": "Anonymous",
+		"makePublic": "Make public",
+		"makeAnonymous": "Make anonymous",
+		"madePublic": "Your comment is now public.",
+		"madeAnonymous": "Your comment is now anonymous.",
+		"visibilityFailed": "Couldn't change your comment. Please try again.",
+		"delete": "Delete",
+		"deleteConfirm": "Delete this comment?",
+		"deleted": "Comment deleted.",
+		"deleteFailed": "Couldn't delete your comment. Please try again.",
+		"gone": "This comment was already deleted."
 	},
 	"account": {
 		"title": "Account",
