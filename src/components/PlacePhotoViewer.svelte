@@ -25,9 +25,9 @@ import {
 import { portal } from "#lib/portal.js";
 import { session } from "#lib/session.js";
 import { errToast, successToast } from "#lib/utils.js";
+import DeleteConfirm from "$components/DeleteConfirm.svelte";
 import Icon from "$components/Icon.svelte";
 import LocalTime from "$components/LocalTime.svelte";
-import PhotoDeleteConfirm from "$components/PhotoDeleteConfirm.svelte";
 
 import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
 
@@ -291,7 +291,7 @@ onDestroy(() => {
 							<div class="max-w-[240px] p-2.5">
 								<p class="text-sm">{$_('placePhotos.deleteConfirm')}</p>
 								<div class="mt-3 flex justify-end gap-2">
-									<PhotoDeleteConfirm {deleting} onCancel={cancelDelete} onConfirm={confirmDelete} />
+									<DeleteConfirm {deleting} onCancel={cancelDelete} onConfirm={confirmDelete} />
 								</div>
 							</div>
 						{:else}

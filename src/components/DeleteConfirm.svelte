@@ -1,8 +1,8 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
 
-// Cancel · Delete pair for a photo's delete confirm step, shared by the
-// viewer's ⋯ menu and My photos; the parent lays out the row
+// Cancel · Delete pair for a delete confirm step: a photo's (the viewer's ⋯
+// menu, My photos) and a comment's (My comments); the parent lays out the row
 type Props = {
 	deleting: boolean;
 	onCancel: () => void;

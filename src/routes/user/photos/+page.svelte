@@ -13,10 +13,10 @@ import {
 import { fetchMyPlacePhotos, placePhotoUrl } from "#lib/placePhotos.js";
 import { session } from "#lib/session.js";
 import { placesById } from "#lib/store.js";
+import DeleteConfirm from "$components/DeleteConfirm.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import LocalTime from "$components/LocalTime.svelte";
-import PhotoDeleteConfirm from "$components/PhotoDeleteConfirm.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 import { goto } from "$app/navigation";
@@ -146,7 +146,7 @@ onMount(async () => {
 						</p>
 						{#if confirmingId === photo.id}
 							<div class="flex items-center gap-2">
-								<PhotoDeleteConfirm
+								<DeleteConfirm
 									size="xs"
 									deleting={deletingId === photo.id}
 									onCancel={cancelDelete}
