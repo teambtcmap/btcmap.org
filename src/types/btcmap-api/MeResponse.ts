@@ -3,7 +3,11 @@ import type { Role } from "./Role";
 import type { SavedArea } from "./SavedArea";
 import type { SavedPlace } from "./SavedPlace";
 
-export type MeResponse = { id: number, name: string, roles: Array<Role>, saved_places: Array<SavedPlace>, saved_areas: Array<SavedArea>, 
+export type MeResponse = { id: number, name: string, 
+/**
+ * Optional display name shown publicly; `null` falls back to `name`.
+ */
+display_name: string | null, roles: Array<Role>, saved_places: Array<SavedPlace>, saved_areas: Array<SavedArea>, 
 /**
  * Area ids the user is restricted to when acting as an event manager.
  * Empty means unrestricted.

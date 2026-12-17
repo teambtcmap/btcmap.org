@@ -8,4 +8,9 @@ roles?: Array<string>,
 /**
  * Replacement geofence (area ids). Omit to leave the geofence untouched.
  */
-geofence?: Array<number>, };
+geofence?: Array<number>, 
+/**
+ * Display name shown publicly. `null` clears it (falling back to the
+ * username); omit to leave it untouched.
+ */
+display_name?: string | null, };
