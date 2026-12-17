@@ -69,7 +69,10 @@ export const fetchPlacePhotos = async (
 // Admin and root may delete and reorder any place's photos
 const MODERATOR_ROLES: readonly Role[] = ["admin", "root"];
 
-const isModerator = (user: CurrentUser): boolean =>
+// What the photo rules read of the signed-in user
+type PhotoActor = Pick<CurrentUser, "id" | "roles">;
+
+const isModerator = (user: PhotoActor): boolean =>
 	user.roles.some((role) => MODERATOR_ROLES.includes(role));
 
 // Mirrors the API rule: the uploader may delete their own photo, admin and
@@ -77,7 +80,7 @@ const isModerator = (user: CurrentUser): boolean =>
 // whether to offer the action.
 export const canDeletePhoto = (
 	photo: PlaceImage,
-	user: CurrentUser | null,
+	user: PhotoActor | null,
 ): boolean => {
 	if (!user) return false;
 	if (isModerator(user)) return true;
@@ -106,7 +109,7 @@ export const deleteErrorKey = (
 // API still enforces it (403); this only decides whether to offer it.
 export const canReorderPhotos = (
 	photos: PlaceImage[] | undefined,
-	user: CurrentUser | null,
+	user: PhotoActor | null,
 ): boolean => !!user && isModerator(user) && (photos?.length ?? 0) >= 2;
 
 // Sends every photo of the place in display order; the API answers 409 when

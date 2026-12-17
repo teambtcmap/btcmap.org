@@ -45,7 +45,9 @@ $effect(() => {
 		hidden until its bytes load and the account icon stands in. Decorative:
 		the name beside it says who it is. No loading="lazy": a hidden lazy
 		image may never load. No whitespace between the pieces, so the icon
-		and the picture sit the same distance from the name.
+		and the picture sit the same distance from the name. The wrapper's
+		nowrap only keeps the avatar with the name: the name itself wraps, a
+		long word too (display names run to 100 characters).
 	-->
 	<span class="whitespace-nowrap"
 		>{#if !avatarLoaded}<Icon
@@ -64,7 +66,7 @@ $effect(() => {
 				onerror={() => (avatarFailed = true)}
 				class="mr-1 inline-block rounded-full object-cover align-text-bottom"
 				class:hidden={!avatarLoaded}
-			/>{/if}{authorName(user)}</span
+			/>{/if}<span class="whitespace-normal break-words">{authorName(user)}</span></span
 	>
 	<span aria-hidden="true">·</span>
 {/if}

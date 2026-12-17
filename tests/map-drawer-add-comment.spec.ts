@@ -169,7 +169,6 @@ test.describe('Map drawer — add comment', () => {
 					: []
 			)
 		);
-		await stubAuthor(page);
 		await page.route('**/v4/invoices/*', async (route) => {
 			await fulfillJson(route, { id: 'mock-invoice-id', status: 'unpaid' });
 		});
@@ -181,7 +180,8 @@ test.describe('Map drawer — add comment', () => {
 		const drawer = await openDrawer(page, 0, []);
 		await drawer.getByRole('button', { name: 'Add Comment' }).click();
 
-		// The label names the author as readers will see them: the display name
+		// The box shows once /v4/users/me confirms the user, and names them as
+		// readers will see them: the display name
 		const postAs = page.getByRole('checkbox', { name: 'Post as Satoshi N.' });
 		await expect(postAs).toBeVisible();
 		await expect(postAs).not.toBeChecked();

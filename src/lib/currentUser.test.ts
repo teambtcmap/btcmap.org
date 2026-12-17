@@ -25,9 +25,34 @@ describe("fetchCurrentUser", () => {
 		expect(await fetchCurrentUser()).toEqual({
 			id: 17,
 			roles: ["user", "admin"],
+			publicName: "satoshi",
 		});
 		expect(api.get).toHaveBeenCalledWith(`${API_BASE}/v4/users/me`, {
 			headers: { Authorization: "Bearer tok" },
+		});
+	});
+
+	it("names the user as their public comments do: display name, else username", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.get).mockResolvedValueOnce({
+			data: { id: 17, name: "satoshi", display_name: "Satoshi N.", roles: [] },
+		});
+		expect((await fetchCurrentUser())?.publicName).toBe("Satoshi N.");
+
+		resetCurrentUserCache();
+		vi.mocked(api.get).mockResolvedValueOnce({
+			data: { id: 17, name: "satoshi", display_name: "  ", roles: [] },
+		});
+		expect((await fetchCurrentUser())?.publicName).toBe("satoshi");
+	});
+
+	it("keeps the user without a public name when the response has none", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.get).mockResolvedValueOnce({ data: { id: 17, roles: [] } });
+		expect(await fetchCurrentUser()).toEqual({
+			id: 17,
+			roles: [],
+			publicName: null,
 		});
 	});
 
@@ -83,7 +108,11 @@ describe("fetchCurrentUser", () => {
 		vi.mocked(api.get).mockResolvedValue({
 			data: { id: 1, roles: ["admin", 5, null, "Admin", "superuser"] },
 		});
-		expect(await fetchCurrentUser()).toEqual({ id: 1, roles: ["admin"] });
+		expect(await fetchCurrentUser()).toEqual({
+			id: 1,
+			roles: ["admin"],
+			publicName: null,
+		});
 	});
 
 	it("drops role names every object inherits", async () => {
@@ -100,7 +129,11 @@ describe("fetchCurrentUser", () => {
 				],
 			},
 		});
-		expect(await fetchCurrentUser()).toEqual({ id: 1, roles: ["admin"] });
+		expect(await fetchCurrentUser()).toEqual({
+			id: 1,
+			roles: ["admin"],
+			publicName: null,
+		});
 	});
 
 	it("keeps every role the API defines", async () => {
@@ -117,6 +150,10 @@ describe("fetchCurrentUser", () => {
 			dashboard: true,
 		} satisfies Record<Role, true>);
 		vi.mocked(api.get).mockResolvedValue({ data: { id: 1, roles: all } });
-		expect(await fetchCurrentUser()).toEqual({ id: 1, roles: all });
+		expect(await fetchCurrentUser()).toEqual({
+			id: 1,
+			roles: all,
+			publicName: null,
+		});
 	});
 });

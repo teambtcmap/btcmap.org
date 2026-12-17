@@ -6,6 +6,7 @@ import { API_BASE } from "#lib/api-base.js";
 import { BadResponseError } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import { authedClient } from "#lib/authedApi.js";
+import type { CurrentUser } from "#lib/currentUser.js";
 import { session } from "#lib/session.js";
 
 import type { PatchPlaceCommentArgs } from "$types/btcmap-api/PatchPlaceCommentArgs";
@@ -37,24 +38,27 @@ type PostCommentConfig = Pick<AxiosRequestConfig, "signal" | "timeout">;
 
 type CommentDraft = {
 	placeId: PostPlaceCommentArgs["place_id"];
-	text: string;
-	signedIn: boolean;
+	text: PostPlaceCommentArgs["comment"];
+	// The user the API confirmed for the session's token, or null
+	me: CurrentUser | null;
 	// The form's "Post as <name>" (#1764)
 	postAsMe: boolean;
 };
 
-// What the form orders. Signed in, the comment is linked to the account
-// either way, and is public only if the author opted in; signed out, the
-// API can't link it, so `anonymous` is left out (its default is true).
+// What the form orders. Only a user the API confirmed can post publicly:
+// signed out, or with a token it no longer takes, it sees no user, and a
+// comment ordered public would be stored public with no author. So without
+// one `anonymous` is left out (its default is true); with one, the comment
+// is linked to the account and is public only if they opted in.
 export const commentArgs = ({
 	placeId,
 	text,
-	signedIn,
+	me,
 	postAsMe,
 }: CommentDraft): PostPlaceCommentArgs => ({
 	place_id: placeId,
 	comment: text.trim(),
-	...(signedIn ? { anonymous: !postAsMe } : {}),
+	...(me ? { anonymous: !postAsMe } : {}),
 });
 
 // Orders the invoice that publishes a comment

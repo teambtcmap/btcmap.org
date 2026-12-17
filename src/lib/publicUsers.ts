@@ -57,8 +57,9 @@ export const getPublicUser = (
 
 // The name the API shows publicly: the display name when set, else the
 // username
-export const authorName = (user: PublicUser): string =>
-	user.display_name?.trim() || user.name;
+export const authorName = (
+	user: Pick<PublicUser, "name" | "display_name">,
+): string => user.display_name?.trim() || user.name;
 
 // 404 when the user has no avatar; the caller shows the account icon then
 export const userAvatarUrl = (id: PublicUser["id"], px: number): string =>

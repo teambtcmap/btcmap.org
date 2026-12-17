@@ -46,20 +46,26 @@ beforeEach(async () => {
 
 describe("commentArgs", () => {
 	const draft = { placeId: "20423", text: "  Paid in sats  " };
+	const me = { id: 3, roles: [], publicName: "alice" };
 
-	it("leaves `anonymous` out when signed out: the API can't link the comment anyway", () => {
-		expect(commentArgs({ ...draft, signedIn: false, postAsMe: false })).toEqual(
-			{ place_id: "20423", comment: "Paid in sats" },
-		);
+	it("leaves `anonymous` out without a confirmed user, whatever the box says", () => {
+		// Signed out, or a token the API no longer takes: it sees no user, so a
+		// comment ordered public would be stored public with no author
+		for (const postAsMe of [false, true]) {
+			expect(commentArgs({ ...draft, me: null, postAsMe })).toEqual({
+				place_id: "20423",
+				comment: "Paid in sats",
+			});
+		}
 	});
 
-	it("posts a signed-in comment anonymously unless the author opts in", () => {
-		expect(commentArgs({ ...draft, signedIn: true, postAsMe: false })).toEqual({
+	it("posts a confirmed user's comment anonymously unless they opt in", () => {
+		expect(commentArgs({ ...draft, me, postAsMe: false })).toEqual({
 			place_id: "20423",
 			comment: "Paid in sats",
 			anonymous: true,
 		});
-		expect(commentArgs({ ...draft, signedIn: true, postAsMe: true })).toEqual({
+		expect(commentArgs({ ...draft, me, postAsMe: true })).toEqual({
 			place_id: "20423",
 			comment: "Paid in sats",
 			anonymous: false,
