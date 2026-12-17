@@ -96,12 +96,12 @@ describe("latLongBoundsQuery", () => {
 	});
 
 	it("rounds the coordinates to four decimals", () => {
-		// New Zealand's box as btcmap-api serves it
+		// New Zealand's box as btcmap-api serves it (/v4/areas bbox)
 		expect(
 			latLongBoundsQuery([
-				174.77890625000003, -52.5703125, 178.53623046875003, -8.546484375,
+				-176.84765625, -52.5703125, 178.53623046875003, -8.546484375,
 			]),
-		).toBe("lat=-52.5703&long=174.7789&lat=-8.5465&long=178.5362");
+		).toBe("lat=-52.5703&long=-176.8477&lat=-8.5465&long=178.5362");
 	});
 
 	it("keeps the wider side of a box that wraps the antimeridian", () => {
