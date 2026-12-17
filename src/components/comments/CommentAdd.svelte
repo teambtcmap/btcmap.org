@@ -8,11 +8,18 @@ import { OutClick } from "svelte-outclick";
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
+import { fetchCurrentUser } from "#lib/currentUser.js";
 import { trapTab } from "#lib/focusTrap.js";
 import { _ } from "#lib/i18n/index.js";
-import { fetchCommentQuote, postPlaceComment } from "#lib/placeComments.js";
+import {
+	commentArgs,
+	fetchCommentQuote,
+	postPlaceComment,
+} from "#lib/placeComments.js";
 import { portal } from "#lib/portal.js";
+import { authorName, getPublicUser } from "#lib/publicUsers.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
+import { session } from "#lib/session.js";
 import { updateSinglePlace } from "#lib/sync/places.js";
 import { errToast } from "#lib/utils.js";
 import CloseButton from "$components/CloseButton.svelte";
@@ -55,6 +62,14 @@ let loading = $state(false);
 // The invoice step doesn't show the amount, so a failed quote says so.
 let fee = $state<number | null>(null);
 let feeUnavailable = $state(false);
+// "Post as <name>" (#1764): unticked, a signed-in comment stays anonymous
+// (the API's default); the author can switch it later on My comments
+let postAsMe = $state(false);
+// The name a public comment will show, as readers will see it (display
+// name, else username); the session's username until the lookup answers
+let myName = $state<string | null>(null);
+// What the ordered comment was, for comment_add_success once it's paid
+let orderedPublic = false;
 // The invoice request in flight: closing aborts it, so a late answer can't
 // put an abandoned comment's invoice on the next open.
 let invoiceRequest: AbortController | null = null;
@@ -91,6 +106,19 @@ $effect(() => {
 	};
 });
 
+$effect(() => {
+	if (!open || !$session) return;
+	let current = true;
+	fetchCurrentUser()
+		.then((me) => (me ? getPublicUser(me.id) : null))
+		.then((user) => {
+			if (current) myName = user ? authorName(user) : null;
+		});
+	return () => {
+		current = false;
+	};
+});
+
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
 // the field (#1410), not toasted, and typing clears it.
 type CommentValues = { comment: string };
@@ -108,10 +136,13 @@ const form = createForm(() => ({
 	onSubmit: ({ value }) => {
 		if (!elementId) return;
 		loading = true;
-		const args: PostPlaceCommentArgs = {
-			place_id: elementId,
-			comment: value.comment.trim(),
-		};
+		const args = commentArgs({
+			placeId: elementId,
+			text: value.comment,
+			signedIn: !!$session,
+			postAsMe,
+		});
+		orderedPublic = args.anonymous === false;
 		const controller = new AbortController();
 		invoiceRequest = controller;
 		postPlaceComment(args, { signal: controller.signal, timeout: 30000 })
@@ -174,7 +205,7 @@ const handlePaymentSuccess = async () => {
 	// The API publishes the comment while answering the status poll that
 	// reported the payment, so it is live now
 	stage = 2;
-	trackEvent("comment_add_success", { source });
+	trackEvent("comment_add_success", { source, public: orderedPublic });
 
 	// Update the place in localforage and store immediately, then let the host
 	// refresh its own view (after, so it reads the updated place)
@@ -219,7 +250,8 @@ const handlePaymentSuccess = async () => {
 						<p class="mb-2 text-xl font-bold text-primary dark:text-white">{$_("commentAdd.title")}</p>
 
 						<p class="text-sm text-body dark:text-white">
-							{$_("commentAdd.anonymousNote")}
+							{#if !$session}{$_("commentAdd.signedOutNote")}{/if}
+							{$_("commentAdd.feeNote")}
 						</p>
 						<!-- One line reserved, so the form doesn't shift when the quote lands -->
 						<p class="min-h-5 text-sm text-body dark:text-white">
@@ -244,6 +276,27 @@ const handlePaymentSuccess = async () => {
 							/>
 						{/snippet}
 					</form.Field>
+
+					{#if $session}
+						<div class="flex items-start gap-2">
+							<input
+								id="comment-post-as-me"
+								type="checkbox"
+								class="mt-0.5 h-4 w-4 shrink-0 accent-link"
+								aria-describedby="comment-post-as-me-hint"
+								bind:checked={postAsMe}
+							/>
+							<div>
+								<!-- block: inline, the line would take the 24px body line height and sit below the box -->
+								<label for="comment-post-as-me" class="block cursor-pointer text-sm font-semibold">
+									{$_("commentAdd.postAs", { values: { name: myName ?? $session.username } })}
+								</label>
+								<p id="comment-post-as-me-hint" class="text-sm text-body dark:text-white/70">
+									{$_("commentAdd.postAsHint")}
+								</p>
+							</div>
+						</div>
+					{/if}
 
 					<PrimaryButton style="w-full rounded-xl p-3" disabled={loading} type="submit" {loading}>
 						{$_("commentAdd.submitButton")}

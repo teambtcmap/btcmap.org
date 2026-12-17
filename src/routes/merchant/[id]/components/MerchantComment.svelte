@@ -1,12 +1,15 @@
 <script lang="ts">
 import { commentDomId } from "#lib/commentPermalink.js";
 import type { MerchantPageData } from "#lib/types.js";
+import CommentAuthor from "$components/comments/CommentAuthor.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 
 type Props = {
 	commentId: MerchantPageData["comments"][number]["id"];
 	text: MerchantPageData["comments"][number]["text"];
 	time: MerchantPageData["comments"][number]["created_at"];
+	// Set on public comments only (#1764)
+	authorId?: MerchantPageData["comments"][number]["user_id"];
 	compact?: boolean;
 	// Driven by the page from the current #comment-<id> hash. CSS :target
 	// can't do this: on a fresh load the comment renders after the i18n
@@ -18,6 +21,7 @@ let {
 	commentId,
 	text,
 	time,
+	authorId,
 	compact = false,
 	highlighted = false,
 }: Props = $props();
@@ -65,6 +69,9 @@ let {
 				class:text-center={!compact}
 				class:lg:inline={!compact}
 			>
+				{#if authorId !== undefined}
+					<CommentAuthor userId={authorId} />
+				{/if}
 				<a href="#{commentDomId(commentId)}" class="hover:underline">
 					<LocalTime timestamp={time} />
 				</a>

@@ -35,8 +35,29 @@ const COMMENTS_URL = `${API_BASE}/v4/place-comments`;
 
 type PostCommentConfig = Pick<AxiosRequestConfig, "signal" | "timeout">;
 
-// Orders the invoice that publishes a comment. It stays anonymous: the
-// API's default while `anonymous` is left out.
+type CommentDraft = {
+	placeId: PostPlaceCommentArgs["place_id"];
+	text: string;
+	signedIn: boolean;
+	// The form's "Post as <name>" (#1764)
+	postAsMe: boolean;
+};
+
+// What the form orders. Signed in, the comment is linked to the account
+// either way, and is public only if the author opted in; signed out, the
+// API can't link it, so `anonymous` is left out (its default is true).
+export const commentArgs = ({
+	placeId,
+	text,
+	signedIn,
+	postAsMe,
+}: CommentDraft): PostPlaceCommentArgs => ({
+	place_id: placeId,
+	comment: text.trim(),
+	...(signedIn ? { anonymous: !postAsMe } : {}),
+});
+
+// Orders the invoice that publishes a comment
 export const postPlaceComment = async (
 	args: PostPlaceCommentArgs,
 	config: PostCommentConfig,

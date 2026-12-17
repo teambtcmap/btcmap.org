@@ -8,6 +8,7 @@ import type { MobileNavIconName } from "#lib/icons/types.js";
 import type { AreaReport } from "$types/btcmap-api/AreaReport";
 import type { Event as ApiEvent } from "$types/btcmap-api/Event";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
+import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 
 // nominatim.openstreetmap.org API
 // https://nominatim.org/release-docs/latest/api/Search
@@ -122,11 +123,8 @@ export type Continents =
 	| "Oceania"
 	| "South America";
 
-export type MerchantComment = {
-	id: number;
-	text: string;
-	created_at: string;
-};
+// GET /v4/places/{id}/comments: `user_id` only on public comments (#1764)
+export type MerchantComment = PlaceComment;
 
 // Derived from Area — the /v4/places/{id}/areas endpoint returns a slightly
 // different shape: numeric id, extra alias field, no deleted_at.

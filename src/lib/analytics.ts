@@ -92,7 +92,7 @@ type EventPayloads = {
 	category_filter: { category: string; mode: MerchantListMode };
 	comment_add_click: { source: CommentSource };
 	comment_add_failure: { source: CommentSource; status: FailureStatus };
-	comment_add_success: { source: CommentSource };
+	comment_add_success: { source: CommentSource; public: boolean };
 	community_map_click: undefined;
 	drawer_collapse_button_click: undefined;
 	drawer_swipe_collapse: undefined;

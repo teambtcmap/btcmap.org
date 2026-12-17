@@ -39,6 +39,7 @@ import SaveButton from "$components/SaveButton.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 import { resolve } from "$app/paths";
+import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 
 type Props = {
 	merchant: Place;
@@ -133,7 +134,7 @@ let shareConfirm = $state(false);
 let shareTimeout: ReturnType<typeof setTimeout>;
 
 // Comments state
-let comments = $state<{ id: number; text: string; created_at: string }[]>([]);
+let comments = $state<PlaceComment[]>([]);
 let commentsLoading = $state(false);
 let commentsError = $state(false);
 // Plain variables: the fetch guard reads them, but writing them must not
@@ -522,7 +523,12 @@ async function fetchComments(placeId: number) {
 			{:else if comments.length > 0}
 				<div class="space-y-2">
 					{#each [...comments].reverse() as comment (comment.id)}
-						<MerchantComment text={comment.text} time={comment.created_at} compact={true} />
+						<MerchantComment
+							text={comment.text}
+							time={comment.created_at}
+							authorId={comment.user_id}
+							compact={true}
+						/>
 					{/each}
 				</div>
 			{:else}

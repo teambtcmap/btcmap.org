@@ -272,6 +272,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 									commentId={comment.id}
 									text={comment.text}
 									time={comment['created_at']}
+									authorId={comment.user_id}
 									highlighted={targetCommentAnchor === commentDomId(comment.id)}
 									compact
 								/>
