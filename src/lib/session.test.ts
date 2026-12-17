@@ -230,11 +230,29 @@ describe("session store", () => {
 				name: "alice",
 				password: "correct horse battery",
 			});
-			expect(post).toHaveBeenCalledWith(
-				`${API_BASE}/v4/users/alice/tokens`,
-				{ label: "BTC Map Web" },
-				{ headers: { Authorization: "Bearer correct horse battery" } },
+			expect(post).toHaveBeenCalledWith(`${API_BASE}/v4/users/alice/tokens`, {
+				label: "BTC Map Web",
+				password: "correct horse battery",
+			});
+		});
+
+		// A header carries Latin-1 at most and the API reads only ASCII
+		// there; the JSON body takes any UTF-8 password (#1772)
+		it("mints the token with a non-ASCII password in the body, not a header", async () => {
+			const post = await postMock();
+			post
+				.mockResolvedValueOnce({ data: { name: "алиса" } })
+				.mockResolvedValueOnce({ data: { token: "tok" } });
+			const session = await createTestSession();
+
+			await session.signUp({ username: "алиса", password: "пароль-ü-密码" });
+
+			const [url, body, config] = post.mock.calls[1];
+			expect(url).toBe(
+				`${API_BASE}/v4/users/${encodeURIComponent("алиса")}/tokens`,
 			);
+			expect(body).toEqual({ label: "BTC Map Web", password: "пароль-ü-密码" });
+			expect(config?.headers?.Authorization).toBeUndefined();
 		});
 
 		it("keeps a chosen password out of the stored session", async () => {

@@ -54,11 +54,10 @@ describe("loginWithPassword", () => {
 
 		const login = await loginWithPassword(" alice ", "pw");
 
-		expect(api.post).toHaveBeenCalledWith(
-			`${API_BASE}/v4/users/alice/tokens`,
-			{ label: "BTC Map Web" },
-			{ headers: { Authorization: "Bearer pw" } },
-		);
+		expect(api.post).toHaveBeenCalledWith(`${API_BASE}/v4/users/alice/tokens`, {
+			label: "BTC Map Web",
+			password: "pw",
+		});
 		expect(login.session).toMatchObject({ username: "alice", token: "tok" });
 		expect(trackEvent).toHaveBeenCalledWith("login_password_success");
 

@@ -5,6 +5,8 @@ import { BadResponseError, errorStatus } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import api from "#lib/axios.js";
 
+import type { CreateTokenArgs } from "$types/btcmap-api/CreateTokenArgs";
+
 // Session is the BTC Map account behind saved places/areas. Accounts are
 // created on /signup (or inline in the save prompt) with user-chosen
 // credentials, or resumed via /login. The token is persisted in
@@ -118,16 +120,18 @@ function normalizeCredentials(
 export const isUsernameTaken = (error: unknown): boolean =>
 	errorStatus(error) === 409;
 
-// Mints a Bearer token for a user — the password authenticates the mint
-// (sent as the Bearer on this one endpoint). Shared by login and signup.
+// Mints a Bearer token for a user; the password in the body authenticates
+// the mint. Shared by login and signup. Not as a Bearer header, which the
+// API still accepts: a header can't carry characters above U+00FF and the
+// API reads only ASCII there, so such a password could never sign in (#1772).
 export const mintToken = async (
 	username: string,
 	password: string,
 ): Promise<string> => {
+	const body: CreateTokenArgs = { label: "BTC Map Web", password };
 	const res = await api.post(
 		`${API_BASE}/v4/users/${encodeURIComponent(username)}/tokens`,
-		{ label: "BTC Map Web" },
-		{ headers: { Authorization: `Bearer ${password}` } },
+		body,
 	);
 	const token = res.data?.token;
 	if (typeof token !== "string" || !token) {
