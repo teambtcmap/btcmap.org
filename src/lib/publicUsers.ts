@@ -26,6 +26,9 @@ const cache = new Map<PublicUser["id"], Promise<PublicUser | null>>();
 
 export const resetPublicUserCache = () => cache.clear();
 
+// After the user renamed themselves (account.changeUsername)
+export const forgetPublicUser = (id: PublicUser["id"]) => cache.delete(id);
+
 // The user, or null when they're gone or the lookup failed: a comment then
 // shows no author, like an anonymous one
 export const getPublicUser = (

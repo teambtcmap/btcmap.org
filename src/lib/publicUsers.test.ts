@@ -1,6 +1,7 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { API_BASE } from "#lib/api-base.js";
 import api from "#lib/axios.js";
 
 import {
@@ -42,7 +43,7 @@ describe("getPublicUser", () => {
 		const third = await getPublicUser(124);
 
 		expect(api.get).toHaveBeenCalledTimes(1);
-		expect(api.get).toHaveBeenCalledWith("https://api.btcmap.org/v4/users/124");
+		expect(api.get).toHaveBeenCalledWith(`${API_BASE}/v4/users/124`);
 		expect([first, second, third]).toEqual([alice, alice, alice]);
 	});
 
@@ -85,7 +86,7 @@ describe("authorName", () => {
 describe("userAvatarUrl", () => {
 	it("asks for the avatar at the given size", () => {
 		expect(userAvatarUrl(124, 40)).toBe(
-			"https://api.btcmap.org/v4/users/124/avatar?w=40&h=40",
+			`${API_BASE}/v4/users/124/avatar?w=40&h=40`,
 		);
 	});
 });
