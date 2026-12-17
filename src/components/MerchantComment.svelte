@@ -1,9 +1,14 @@
 <script lang="ts">
+import type { MerchantComment } from "#lib/types.js";
 import LocalTime from "$components/LocalTime.svelte";
 
-export let text: string;
-export let time: string;
-export let compact = false;
+type Props = {
+	text: MerchantComment["text"];
+	time: MerchantComment["created_at"];
+	compact?: boolean;
+};
+
+let { text, time, compact = false }: Props = $props();
 </script>
 
 {#if compact}
