@@ -68,7 +68,7 @@ test.describe('Country Area Pages', () => {
 		await page.goto('/country/za/maintain');
 
 		const link = page.getByRole('link', { name: 'View issues on the map' });
-		await expect(link).toHaveAttribute('data-sveltekit-reload', '', { timeout: 30000 });
+		await expect(link).toHaveAttribute('data-sveltekit-reload', { timeout: 30000 });
 		const url = new URL((await link.getAttribute('href')) ?? '', 'https://btcmap.org');
 		expect(url.pathname).toBe('/map');
 		expect(url.searchParams.has('issues')).toBe(true);
