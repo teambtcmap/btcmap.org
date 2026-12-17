@@ -3,7 +3,7 @@
 // on this contract, so the MapLibre rewrite has to honor it even though
 // the in-page UI uses the hash format.
 
-import type { Bbox } from "#lib/map/bbox.js";
+import type { SphericalBbox } from "#lib/map/bbox.js";
 
 export type LatLongQuery =
 	| { kind: "point"; lat: number; lng: number }
@@ -57,7 +57,7 @@ export const latLongBoundsQuery = ([
 	south,
 	east,
 	north,
-]: Bbox): string => {
+]: SphericalBbox): string => {
 	let [w, e] = [west, east];
 	if (west > east) {
 		// The part from west to 180 against the part from -180 to east

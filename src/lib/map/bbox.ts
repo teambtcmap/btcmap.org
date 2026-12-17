@@ -26,6 +26,10 @@ import type {
 
 export type Bbox = [number, number, number, number];
 
+// [west, south, east, north] on the sphere (d3's geoBounds): unlike a Bbox,
+// west > east for a box that crosses the antimeridian.
+export type SphericalBbox = [number, number, number, number];
+
 export const computeBbox = (g: GeoJSON): Bbox | null => {
 	let minX = Number.POSITIVE_INFINITY;
 	let minY = Number.POSITIVE_INFINITY;
