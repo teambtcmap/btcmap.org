@@ -1,10 +1,11 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 
 import { trackEvent } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
 import { commentDomId } from "#lib/commentPermalink.js";
-import { _ } from "#lib/i18n/index.js";
+import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import {
 	askCommentDelete,
 	cancelCommentDelete,
@@ -12,9 +13,10 @@ import {
 	switchCommentVisibility,
 } from "#lib/myComments.js";
 import { fetchMyComments } from "#lib/placeComments.js";
-import { placeLabel } from "#lib/placeLabel.js";
+import { loadPlaceNames, placeLabel } from "#lib/placeLabel.js";
 import { session } from "#lib/session.js";
 import { placesById } from "#lib/store.js";
+import type { Place } from "#lib/types.js";
 import DeleteConfirm from "$components/DeleteConfirm.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
@@ -30,6 +32,16 @@ import type { PlaceCommentListItem } from "$types/btcmap-api/PlaceCommentListIte
 // comment switches between public and anonymous, and has a delete.
 
 const SKELETON_ROWS = 3;
+
+// Places looked up for their names; $places rows carry none
+const namedPlaces = new SvelteMap<Place["id"], Place>();
+const placeName = (id: Place["id"]) =>
+	placeLabel(
+		namedPlaces.get(id) ?? $placesById.get(id),
+		id,
+		getDisplayLang($locale),
+		$_,
+	);
 
 let comments = $state<PlaceCommentListItem[]>([]);
 let loading = $state(true);
@@ -85,6 +97,11 @@ onMount(async () => {
 	}
 	try {
 		comments = await fetchMyComments();
+		void loadPlaceNames(
+			comments.map((item) => item.place_id),
+			$placesById,
+			(place) => namedPlaces.set(place.id, place),
+		);
 	} catch (error) {
 		console.error("my comments: load failed", errorStatus(error));
 		loadError = true;
@@ -135,7 +152,7 @@ onMount(async () => {
 								onclick={() => trackEvent("my_comments_place_click")}
 								class="font-semibold text-primary hover:text-link dark:text-white"
 							>
-								{placeLabel($placesById, comment.place_id, $_)}
+								{placeName(comment.place_id)}
 							</a>
 							· <LocalTime timestamp={comment.created_at} />
 							· {comment.anonymous ? $_("myComments.anonymous") : $_("myComments.public")}

@@ -1,11 +1,12 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 
 import type { PlacePhotoSource } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
-import { _ } from "#lib/i18n/index.js";
-import { placeLabel } from "#lib/placeLabel.js";
+import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import { loadPlaceNames, placeLabel } from "#lib/placeLabel.js";
 import {
 	askPhotoDelete,
 	cancelPhotoDelete,
@@ -14,6 +15,7 @@ import {
 import { fetchMyPlacePhotos, placePhotoUrl } from "#lib/placePhotos.js";
 import { session } from "#lib/session.js";
 import { placesById } from "#lib/store.js";
+import type { Place } from "#lib/types.js";
 import DeleteConfirm from "$components/DeleteConfirm.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
@@ -32,6 +34,16 @@ const TILE_HEIGHT = 160;
 // One row on desktop (4 columns), two on phones
 const SKELETON_CARDS = 4;
 const SOURCE: PlacePhotoSource = "my_photos";
+
+// Places looked up for their names; $places rows carry none
+const namedPlaces = new SvelteMap<Place["id"], Place>();
+const placeName = (id: Place["id"]) =>
+	placeLabel(
+		namedPlaces.get(id) ?? $placesById.get(id),
+		id,
+		getDisplayLang($locale),
+		$_,
+	);
 
 let photos = $state<PlaceImage[]>([]);
 let loading = $state(true);
@@ -71,6 +83,11 @@ onMount(async () => {
 	}
 	try {
 		photos = await fetchMyPlacePhotos();
+		void loadPlaceNames(
+			photos.map((item) => item.place_id),
+			$placesById,
+			(place) => namedPlaces.set(place.id, place),
+		);
 	} catch (error) {
 		console.error("my photos: load failed", errorStatus(error));
 		loadError = true;
@@ -121,7 +138,7 @@ onMount(async () => {
 					>
 						<img
 							src={placePhotoUrl(photo.place_id, photo.id, { h: TILE_HEIGHT * 2 })}
-							alt={placeLabel($placesById, photo.place_id, $_)}
+							alt={placeName(photo.place_id)}
 							loading="lazy"
 							decoding="async"
 							referrerpolicy="no-referrer"
@@ -134,7 +151,7 @@ onMount(async () => {
 							onclick={() => trackEvent("my_photos_tile_click", { link: "place" })}
 							class="block truncate text-sm font-semibold text-primary hover:text-link dark:text-white"
 						>
-							{placeLabel($placesById, photo.place_id, $_)}
+							{placeName(photo.place_id)}
 						</a>
 						<p class="text-xs text-body dark:text-white/70">
 							<LocalTime timestamp={photo.created_at} relative />
