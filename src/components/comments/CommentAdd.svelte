@@ -7,9 +7,10 @@ import { OutClick } from "svelte-outclick";
 
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
-import { API_BASE } from "#lib/api-base.js";
+import { errorStatus } from "#lib/apiError.js";
 import { trapTab } from "#lib/focusTrap.js";
 import { _ } from "#lib/i18n/index.js";
+import { fetchCommentQuote, postPlaceComment } from "#lib/placeComments.js";
 import { portal } from "#lib/portal.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { updateSinglePlace } from "#lib/sync/places.js";
@@ -21,7 +22,6 @@ import InvoicePaymentStage from "$components/InvoicePaymentStage.svelte";
 import PrimaryButton from "$components/PrimaryButton.svelte";
 
 import type { PostPlaceCommentArgs } from "$types/btcmap-api/PostPlaceCommentArgs";
-import type { PostPlaceCommentResponse } from "$types/btcmap-api/PostPlaceCommentResponse";
 
 type Props = {
 	open?: boolean;
@@ -50,6 +50,11 @@ let commentInput = $state<HTMLTextAreaElement>();
 let invoice = $state("");
 let invoiceId = $state("");
 let loading = $state(false);
+// What the comment will cost this caller (an admin or root pays the admin
+// price), once the API has quoted it; the fee line stays empty until then.
+// The invoice step doesn't show the amount, so a failed quote says so.
+let fee = $state<number | null>(null);
+let feeUnavailable = $state(false);
 // The invoice request in flight: closing aborts it, so a late answer can't
 // put an abandoned comment's invoice on the next open.
 let invoiceRequest: AbortController | null = null;
@@ -65,6 +70,26 @@ const closeModal = () => {
 	invoiceId = "";
 	loading = false;
 };
+
+// Quoted afresh on every open; an answer for an earlier opening, landing
+// after the form closed or reopened, is dropped
+$effect(() => {
+	if (!open) return;
+	let current = true;
+	fee = null;
+	feeUnavailable = false;
+	fetchCommentQuote()
+		.then((quote) => {
+			if (current) fee = quote;
+		})
+		.catch((error) => {
+			console.error("comment quote failed", errorStatus(error));
+			if (current) feeUnavailable = true;
+		});
+	return () => {
+		current = false;
+	};
+});
 
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
 // the field (#1410), not toasted, and typing clears it.
@@ -89,14 +114,10 @@ const form = createForm(() => ({
 		};
 		const controller = new AbortController();
 		invoiceRequest = controller;
-		axios
-			.post<PostPlaceCommentResponse>(`${API_BASE}/v4/place-comments`, args, {
-				signal: controller.signal,
-				timeout: 30000,
-			})
-			.then((response) => {
-				invoice = response.data.invoice;
-				invoiceId = response.data.invoice_id;
+		postPlaceComment(args, { signal: controller.signal, timeout: 30000 })
+			.then((ordered) => {
+				invoice = ordered.invoice;
+				invoiceId = ordered.invoice_id;
 				stage = 1;
 				loading = false;
 			})
@@ -200,7 +221,14 @@ const handlePaymentSuccess = async () => {
 						<p class="text-sm text-body dark:text-white">
 							{$_("commentAdd.anonymousNote")}
 						</p>
-						<p class="text-sm text-body dark:text-white">{$_("commentAdd.currentFee")}</p>
+						<!-- One line reserved, so the form doesn't shift when the quote lands -->
+						<p class="min-h-5 text-sm text-body dark:text-white">
+							{#if fee !== null}
+								{$_("commentAdd.currentFee", { values: { sats: fee } })}
+							{:else if feeUnavailable}
+								{$_("commentAdd.feeUnavailable")}
+							{/if}
+						</p>
 					</legend>
 
 					<form.Field name="comment">
