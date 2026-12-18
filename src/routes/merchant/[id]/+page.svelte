@@ -86,7 +86,7 @@ $: metaDescription = merchantMetaDescription(
 	$locale,
 );
 // schema.org data for search engines; none for a removed place
-$: jsonLd = placeJsonLd(data.placeData, canonicalUrl);
+$: jsonLd = placeJsonLd(data.placeData, canonicalUrl, data.countryCode);
 $: heroIcon = deletedAt
 	? "skull"
 	: icon && icon !== "question_mark"

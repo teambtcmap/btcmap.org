@@ -54,6 +54,7 @@ export type AreaTags = {
 	url_alias: string;
 	geo_json: GeoJSON;
 	"icon:square": string; // countries don't have this tag yet
+	iso_a2?: string; // countries only: ISO 3166-1 alpha-2, e.g. "DE"
 	organization?: string;
 	language?: string;
 	population?: string;
@@ -142,6 +143,8 @@ export type MerchantPageData = {
 	lon: number;
 	comments: MerchantComment[];
 	areas: MerchantArea[];
+	// ISO 3166-1 alpha-2 code of the country area the place sits in
+	countryCode?: AreaTags["iso_a2"];
 	activity: MerchantActivityEvent[];
 	// Additional fields from Element data
 	icon?: string;

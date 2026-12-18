@@ -104,6 +104,43 @@ describe("placeJsonLd", () => {
 		expect(street(undefined)).toBe("Main Street 12");
 	});
 
+	it("takes the country from the place's country area when the tag is missing", () => {
+		expect(
+			placeJsonLd(
+				{
+					...minimal,
+					"osm:addr:street": "Jalan Hujan Emas 8",
+					"osm:addr:housenumber": "101",
+				},
+				url,
+				"my",
+			)?.address,
+		).toEqual({
+			"@type": "PostalAddress",
+			streetAddress: "101 Jalan Hujan Emas 8",
+			addressCountry: "MY",
+		});
+	});
+
+	it("prefers the place's own addr:country tag to its country area", () => {
+		expect(
+			placeJsonLd(
+				{
+					...minimal,
+					"osm:addr:street": "Schützenplatz",
+					"osm:addr:housenumber": "1",
+					"osm:addr:country": "DE",
+				},
+				url,
+				"US",
+			)?.address,
+		).toEqual({
+			"@type": "PostalAddress",
+			streetAddress: "Schützenplatz 1",
+			addressCountry: "DE",
+		});
+	});
+
 	it("falls back to the address text when the place has no address tags", () => {
 		expect(
 			placeJsonLd({ ...minimal, address: "1 Schützenplatz Dresden 01067" }, url)

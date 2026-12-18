@@ -87,12 +87,14 @@ const openingHours = (value: string | undefined): string[] | undefined => {
 		: undefined;
 };
 
-const postalAddress = (place: JsonLdPlace) => {
+// `areaCountry` is the ISO code of the country area the place sits in: only
+// about one place in ten has an addr:country tag
+const postalAddress = (place: JsonLdPlace, areaCountry?: string) => {
 	const street = place["osm:addr:street"];
 	const number = place["osm:addr:housenumber"];
 	const postcode = place["osm:addr:postcode"];
 	const city = place["osm:addr:city"];
-	const country = place["osm:addr:country"]?.toUpperCase();
+	const country = (place["osm:addr:country"] ?? areaCountry)?.toUpperCase();
 
 	if (!street && !number && !postcode && !city) return place.address;
 
@@ -113,6 +115,7 @@ const postalAddress = (place: JsonLdPlace) => {
 export const placeJsonLd = (
 	place: JsonLdPlace,
 	url: string,
+	areaCountry?: string,
 ): Record<string, unknown> | undefined => {
 	if (place.deleted_at || !place.name) return undefined;
 
@@ -124,7 +127,7 @@ export const placeJsonLd = (
 		(link): link is string => !!link,
 	);
 	const telephone = place.phone ?? place["osm:contact:phone"];
-	const address = postalAddress(place);
+	const address = postalAddress(place, areaCountry);
 	const hours = openingHours(place.opening_hours);
 
 	return {
