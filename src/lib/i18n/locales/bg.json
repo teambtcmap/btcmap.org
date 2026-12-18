@@ -405,7 +405,12 @@
 		"community": "Общност",
 		"supertagger": "Supertagger",
 		"communityFallbackDescription": "{name}: намерете места, където можете да плащате с биткойн. Разгледайте търговците, статистиката на общността и се свържете с местни контакти.",
-		"countryFallbackDescription": "{name}: намерете места, където можете да плащате с биткойн. Разгледайте търговците, статистиката на държавата и местните общности."
+		"countryFallbackDescription": "{name}: намерете места, където можете да плащате с биткойн. Разгледайте търговците, статистиката на държавата и местните общности.",
+		"merchantDescription": "{name} приема биткойн ({methods}).",
+		"merchantDescriptionNoMethods": "{name} приема биткойн.",
+		"merchantDescriptionAddress": "Адрес: {address}.",
+		"merchantDescriptionVerified": "Последна проверка: {date}",
+		"merchantDescriptionDeleted": "Мястото „{name}“ е премахнато от BTC Map и може вече да не приема биткойн."
 	},
 	"forms": {
 		"address": "Адрес",

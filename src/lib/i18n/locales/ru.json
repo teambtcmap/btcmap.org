@@ -462,7 +462,12 @@
 		"community": "Сообщество",
 		"supertagger": "Редактор",
 		"communityFallbackDescription": "{name}: места, где можно расплатиться биткоином. Смотрите список мест, статистику сообщества и его контакты.",
-		"countryFallbackDescription": "{name}: места, где можно расплатиться биткоином. Смотрите список мест, статистику страны и местные сообщества."
+		"countryFallbackDescription": "{name}: места, где можно расплатиться биткоином. Смотрите список мест, статистику страны и местные сообщества.",
+		"merchantDescription": "{name} принимает биткоин ({methods}).",
+		"merchantDescriptionNoMethods": "{name} принимает биткоин.",
+		"merchantDescriptionAddress": "Адрес: {address}.",
+		"merchantDescriptionVerified": "Последняя проверка: {date}",
+		"merchantDescriptionDeleted": "Место «{name}» удалено с BTC Map и, возможно, больше не принимает биткоин."
 	},
 	"communityMap": {
 		"viewCommunity": "Посмотреть сообщество",

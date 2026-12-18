@@ -103,7 +103,8 @@ onDestroy(() => {
 </script>
 
 <svelte:head>
-	{#if !data.pathname.startsWith('/community/') && !data.pathname.startsWith('/country/')}
+	<!-- Pages that write their own description: one tag each, not two -->
+	{#if !data.pathname.startsWith('/community/') && !data.pathname.startsWith('/country/') && !data.pathname.startsWith('/merchant/')}
 		<meta
 			name="description"
 			content="Find places to spend sats wherever you are."
