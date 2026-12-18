@@ -1,4 +1,5 @@
 <script lang="ts">
+import { trackEvent } from "#lib/analytics.js";
 import { createCountryName } from "#lib/countryNames.svelte.js";
 import { locale } from "#lib/i18n/index.js";
 import type { MerchantCountry } from "#lib/types.js";
@@ -24,6 +25,7 @@ const name = createCountryName({
 
 <a
 	href={resolve(`country/${encodeURIComponent(country.alias)}`)}
+	onclick={() => trackEvent('merchant_country_click')}
 	class="flex w-20 flex-col items-center gap-1 transition-transform hover:scale-105"
 >
 	<img

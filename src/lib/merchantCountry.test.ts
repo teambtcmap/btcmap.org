@@ -32,6 +32,23 @@ describe("merchantCountry", () => {
 		expect(merchantCountry([area("my", { name: "" })])?.name).toBe("MY");
 	});
 
+	it("takes the smallest country of a place in several, whatever their order", () => {
+		const puertoRico = area("pr", { name: "Puerto Rico", area_km2: 8963.48 });
+		const unitedStates = area("us", {
+			name: "United States of America",
+			area_km2: 9460550.49,
+		});
+		expect(merchantCountry([puertoRico, unitedStates])?.alias).toBe("pr");
+		expect(merchantCountry([unitedStates, puertoRico])?.alias).toBe("pr");
+	});
+
+	it("ranks a country without a usable size after the sized ones", () => {
+		const unsized = area("xx", { name: "Unsized" });
+		const guam = area("gu", { name: "Guam", area_km2: 544.94 });
+		expect(merchantCountry([unsized, guam])?.alias).toBe("gu");
+		expect(merchantCountry([unsized])?.alias).toBe("xx");
+	});
+
 	it("skips an area without an alias, which has no page to link", () => {
 		expect(merchantCountry([area("", { name: "Nowhere" })])).toBeUndefined();
 	});
