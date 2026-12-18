@@ -1,10 +1,11 @@
 import { API_BASE } from "#lib/api-base.js";
-import { BadResponseError, errorMessage, errorStatus } from "#lib/apiError.js";
+import { BadResponseError, errorMessage } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import { authedClient } from "#lib/authedApi.js";
 import { resetCurrentUserCache } from "#lib/currentUser.js";
 import { NOSTR_LINK_URL } from "#lib/nostr.js";
 import { forgetPublicUser } from "#lib/publicUsers.js";
+import { isUsernameInvalid, isUsernameTaken } from "#lib/session.js";
 
 import type { ChangePasswordArgs } from "$types/btcmap-api/ChangePasswordArgs";
 import type { MeResponse } from "$types/btcmap-api/MeResponse";
@@ -14,12 +15,14 @@ import type { UpdateUsernameArgs } from "$types/btcmap-api/UpdateUsernameArgs";
 // Account settings (#1541): straight against the API as the signed-in user
 // (authedApi.ts, #1348). Each call takes the caller's client when the flow
 // writes the result back to the session (client.stillCurrent()). The API
-// validates nothing on these calls; the forms bring their own rules
-// (accountValidation.ts). Expected refusals come back as outcomes for the
-// form to show, anything else throws.
+// checks a new username's characters (#1799) and nothing else on these
+// calls; the forms bring their own rules (accountValidation.ts). Expected
+// refusals come back as outcomes for the form to show, anything else throws.
 
 export type UsernameChange =
-	{ status: "changed"; username: MeResponse["name"] } | { status: "taken" };
+	| { status: "changed"; username: MeResponse["name"] }
+	| { status: "taken" }
+	| { status: "invalid" };
 
 export const changeUsername = async (
 	username: UpdateUsernameArgs["username"],
@@ -41,9 +44,9 @@ export const changeUsername = async (
 		if (typeof res.data.id === "number") forgetPublicUser(res.data.id);
 		return { status: "changed", username: name };
 	} catch (error) {
-		// The API answers a taken name with 409 Conflict
-		// (teambtcmap/btcmap-api#119)
-		if (errorStatus(error) === 409) return { status: "taken" };
+		// The same refusals as signup's: a taken name, other characters
+		if (isUsernameTaken(error)) return { status: "taken" };
+		if (isUsernameInvalid(error)) return { status: "invalid" };
 		throw error;
 	}
 };

@@ -157,6 +157,8 @@
 		"creating": "Creating account...",
 		"error": "Could not create account. Please try again.",
 		"usernameTaken": "That username is already taken. Try another one.",
+		"usernameHint": "Letters A–Z, numbers and _ only. Saved in lowercase.",
+		"usernameInvalid": "Only letters A–Z, numbers and _ are allowed.",
 		"haveAccount": "Already have an account?",
 		"signIn": "Log in with a password or Nostr"
 	},
@@ -1533,6 +1535,8 @@
 			"description": "Shown on your comments, photos and the leaderboard. You also log in with it.",
 			"label": "Username",
 			"required": "Enter a username.",
+			"hint": "Letters A–Z, numbers and _ only. Saved in lowercase.",
+			"invalid": "Only letters A–Z, numbers and _ are allowed.",
 			"taken": "That username is already taken. Try another one.",
 			"save": "Save username",
 			"success": "Username changed.",

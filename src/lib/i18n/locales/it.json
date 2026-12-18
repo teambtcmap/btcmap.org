@@ -157,6 +157,8 @@
 		"creating": "Creazione account...",
 		"error": "Impossibile creare l'account. Riprova.",
 		"usernameTaken": "Questo nome utente è già in uso. Provane un altro.",
+		"usernameHint": "Solo lettere A–Z, numeri e _. Salvato in minuscolo.",
+		"usernameInvalid": "Usa solo lettere A–Z, numeri e _.",
 		"haveAccount": "Hai già un account?",
 		"signIn": "Accedi con password o Nostr"
 	},
@@ -1533,6 +1535,8 @@
 			"description": "Mostrato sui tuoi commenti, sulle foto e nella classifica. Lo usi anche per accedere.",
 			"label": "Nome utente",
 			"required": "Inserisci un nome utente.",
+			"hint": "Solo lettere A–Z, numeri e _. Salvato in minuscolo.",
+			"invalid": "Usa solo lettere A–Z, numeri e _.",
 			"taken": "Questo nome utente è già in uso. Provane un altro.",
 			"save": "Salva nome utente",
 			"success": "Nome utente modificato.",
