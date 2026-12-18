@@ -507,6 +507,19 @@ export type Place = {
 	"osm:addr:postcode"?: string;
 	"osm:addr:city"?: string;
 	"osm:addr:country"?: string;
+	// What kind of place and what it offers, for the place page (#1778)
+	"osm:shop"?: string;
+	"osm:tourism"?: string;
+	"osm:leisure"?: string;
+	"osm:craft"?: string;
+	"osm:office"?: string;
+	"osm:diet:vegan"?: string;
+	"osm:diet:vegetarian"?: string;
+	"osm:wheelchair"?: string;
+	"osm:outdoor_seating"?: string;
+	"osm:takeaway"?: string;
+	"osm:delivery"?: string;
+	"osm:internet_access"?: string;
 	// OSM tags that might be useful
 	"osm:survey:date"?: string;
 	"osm:check_date"?: string;

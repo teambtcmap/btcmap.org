@@ -304,6 +304,91 @@
 		"communities": "Community di {name}",
 		"fallbackName": "Luogo #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Ristorante",
+			"atm": "Bancomat",
+			"fuel": "Distributore di carburante",
+			"cafe": "Caffè",
+			"fast_food": "Fast food",
+			"bar": "Bar",
+			"bureau_de_change": "Cambiavalute",
+			"ice_cream": "Gelateria",
+			"pub": "Pub",
+			"dentist": "Dentista",
+			"doctors": "Studio medico",
+			"clinic": "Clinica",
+			"pharmacy": "Farmacia",
+			"car_wash": "Autolavaggio",
+			"marketplace": "Mercato",
+			"car_rental": "Autonoleggio",
+			"taxi": "Taxi",
+			"veterinary": "Veterinario",
+			"bank": "Banca"
+		},
+		"shop": {
+			"hairdresser": "Parrucchiere",
+			"supermarket": "Supermercato",
+			"car_repair": "Officina meccanica",
+			"clothes": "Negozio di abbigliamento",
+			"convenience": "Minimarket",
+			"beauty": "Centro estetico",
+			"department_store": "Grande magazzino",
+			"farm": "Spaccio aziendale",
+			"tattoo": "Studio di tatuaggi",
+			"jewelry": "Gioielleria",
+			"bakery": "Panetteria",
+			"massage": "Massaggi",
+			"computer": "Negozio di informatica",
+			"alcohol": "Enoteca",
+			"electronics": "Negozio di elettronica",
+			"gift": "Negozio di articoli da regalo",
+			"mobile_phone": "Negozio di telefonia",
+			"furniture": "Negozio di mobili",
+			"car": "Concessionaria auto",
+			"butcher": "Macelleria",
+			"shoes": "Negozio di scarpe",
+			"florist": "Fiorista",
+			"pet": "Negozio di animali",
+			"sports": "Negozio di articoli sportivi",
+			"hardware": "Ferramenta",
+			"travel_agency": "Agenzia di viaggi"
+		},
+		"tourism": {
+			"hotel": "Hotel",
+			"guest_house": "Affittacamere",
+			"apartment": "Casa vacanze",
+			"hostel": "Ostello",
+			"chalet": "Chalet"
+		},
+		"leisure": {
+			"fitness_centre": "Palestra"
+		},
+		"craft": {
+			"electronics_repair": "Riparazione elettronica",
+			"photographer": "Fotografo"
+		},
+		"office": {
+			"lawyer": "Avvocato",
+			"estate_agent": "Agenzia immobiliare"
+		},
+		"feature": {
+			"vegan": "Vegano",
+			"vegetarian": "Vegetariano",
+			"veganOptions": "Opzioni vegane",
+			"vegetarianOptions": "Opzioni vegetariane",
+			"wheelchair": "Accessibile in sedia a rotelle",
+			"wheelchairLimited": "Parzialmente accessibile in sedia a rotelle",
+			"noWheelchair": "Non accessibile in sedia a rotelle",
+			"outdoorSeating": "Posti all'aperto",
+			"takeaway": "Da asporto",
+			"takeawayOnly": "Solo da asporto",
+			"delivery": "Consegna a domicilio",
+			"wifi": "Wi-Fi",
+			"internet": "Accesso a Internet"
+		},
+		"features": "Cosa offre"
+	},
 	"verification": {
 		"verified": "Verificato",
 		"outdated": "Obsoleto",

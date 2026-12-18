@@ -12,6 +12,7 @@ import {
 	merchantMetaDescription,
 } from "#lib/merchantMeta.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
+import { placeCategoryKey, placeFeatures } from "#lib/placeKind.js";
 import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
@@ -87,6 +88,9 @@ $: metaDescription = merchantMetaDescription(
 );
 // schema.org data for search engines; none for a removed place
 $: jsonLd = placeJsonLd(data.placeData, canonicalUrl, data.countryCode);
+// What kind of place it is and what it offers, from its OSM tags (#1778)
+$: categoryKey = placeCategoryKey(data.placeData);
+$: features = placeFeatures(data.placeData);
 $: heroIcon = deletedAt
 	? "skull"
 	: icon && icon !== "question_mark"
@@ -195,7 +199,9 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			<MerchantHero
 				id={data.id}
 				name={displayName}
+				category={categoryKey ? $_(categoryKey) : undefined}
 				{address}
+				{features}
 				icon={heroIcon}
 				{lat}
 				{long}

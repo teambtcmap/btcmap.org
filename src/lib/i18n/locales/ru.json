@@ -227,6 +227,91 @@
 		"communities": "Сообщества {name}",
 		"fallbackName": "Место #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Ресторан",
+			"atm": "Банкомат",
+			"fuel": "АЗС",
+			"cafe": "Кафе",
+			"fast_food": "Фастфуд",
+			"bar": "Бар",
+			"bureau_de_change": "Обмен валюты",
+			"ice_cream": "Мороженое",
+			"pub": "Паб",
+			"dentist": "Стоматология",
+			"doctors": "Врач",
+			"clinic": "Клиника",
+			"pharmacy": "Аптека",
+			"car_wash": "Автомойка",
+			"marketplace": "Рынок",
+			"car_rental": "Прокат автомобилей",
+			"taxi": "Такси",
+			"veterinary": "Ветеринарная клиника",
+			"bank": "Банк"
+		},
+		"shop": {
+			"hairdresser": "Парикмахерская",
+			"supermarket": "Супермаркет",
+			"car_repair": "Автосервис",
+			"clothes": "Магазин одежды",
+			"convenience": "Магазин у дома",
+			"beauty": "Салон красоты",
+			"department_store": "Универмаг",
+			"farm": "Фермерский магазин",
+			"tattoo": "Тату-салон",
+			"jewelry": "Ювелирный магазин",
+			"bakery": "Пекарня",
+			"massage": "Массаж",
+			"computer": "Компьютерный магазин",
+			"alcohol": "Алкогольный магазин",
+			"electronics": "Магазин электроники",
+			"gift": "Магазин подарков",
+			"mobile_phone": "Салон сотовой связи",
+			"furniture": "Мебельный магазин",
+			"car": "Автосалон",
+			"butcher": "Мясная лавка",
+			"shoes": "Обувной магазин",
+			"florist": "Цветочный магазин",
+			"pet": "Зоомагазин",
+			"sports": "Спортивный магазин",
+			"hardware": "Хозяйственный магазин",
+			"travel_agency": "Турагентство"
+		},
+		"tourism": {
+			"hotel": "Отель",
+			"guest_house": "Гостевой дом",
+			"apartment": "Апартаменты",
+			"hostel": "Хостел",
+			"chalet": "Шале"
+		},
+		"leisure": {
+			"fitness_centre": "Фитнес-центр"
+		},
+		"craft": {
+			"electronics_repair": "Ремонт электроники",
+			"photographer": "Фотограф"
+		},
+		"office": {
+			"lawyer": "Юрист",
+			"estate_agent": "Агентство недвижимости"
+		},
+		"feature": {
+			"vegan": "Веганское меню",
+			"vegetarian": "Вегетарианское меню",
+			"veganOptions": "Есть веганские блюда",
+			"vegetarianOptions": "Есть вегетарианские блюда",
+			"wheelchair": "Доступно для инвалидных колясок",
+			"wheelchairLimited": "Частично доступно для инвалидных колясок",
+			"noWheelchair": "Недоступно для инвалидных колясок",
+			"outdoorSeating": "Места на улице",
+			"takeaway": "Еда навынос",
+			"takeawayOnly": "Только навынос",
+			"delivery": "Доставка",
+			"wifi": "Wi-Fi",
+			"internet": "Доступ в интернет"
+		},
+		"features": "Что здесь есть"
+	},
 	"verification": {
 		"verified": "Подтверждено",
 		"outdated": "Устарело",

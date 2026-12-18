@@ -227,6 +227,91 @@
 		"communities": "Comunidades de {name}",
 		"fallbackName": "Lugar #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Restaurante",
+			"atm": "Caixa eletrônico",
+			"fuel": "Posto de combustível",
+			"cafe": "Café",
+			"fast_food": "Lanchonete",
+			"bar": "Bar",
+			"bureau_de_change": "Casa de câmbio",
+			"ice_cream": "Sorveteria",
+			"pub": "Pub",
+			"dentist": "Dentista",
+			"doctors": "Consultório médico",
+			"clinic": "Clínica",
+			"pharmacy": "Farmácia",
+			"car_wash": "Lava-rápido",
+			"marketplace": "Mercado",
+			"car_rental": "Aluguel de carros",
+			"taxi": "Táxi",
+			"veterinary": "Veterinário",
+			"bank": "Banco"
+		},
+		"shop": {
+			"hairdresser": "Cabeleireiro",
+			"supermarket": "Supermercado",
+			"car_repair": "Oficina mecânica",
+			"clothes": "Loja de roupas",
+			"convenience": "Loja de conveniência",
+			"beauty": "Salão de beleza",
+			"department_store": "Loja de departamentos",
+			"farm": "Venda de produtor",
+			"tattoo": "Estúdio de tatuagem",
+			"jewelry": "Joalheria",
+			"bakery": "Padaria",
+			"massage": "Massagem",
+			"computer": "Loja de informática",
+			"alcohol": "Loja de bebidas",
+			"electronics": "Loja de eletrônicos",
+			"gift": "Loja de presentes",
+			"mobile_phone": "Loja de celulares",
+			"furniture": "Loja de móveis",
+			"car": "Concessionária",
+			"butcher": "Açougue",
+			"shoes": "Loja de calçados",
+			"florist": "Floricultura",
+			"pet": "Pet shop",
+			"sports": "Loja de artigos esportivos",
+			"hardware": "Loja de ferragens",
+			"travel_agency": "Agência de viagens"
+		},
+		"tourism": {
+			"hotel": "Hotel",
+			"guest_house": "Pousada",
+			"apartment": "Apartamento de temporada",
+			"hostel": "Hostel",
+			"chalet": "Chalé"
+		},
+		"leisure": {
+			"fitness_centre": "Academia"
+		},
+		"craft": {
+			"electronics_repair": "Conserto de eletrônicos",
+			"photographer": "Fotógrafo"
+		},
+		"office": {
+			"lawyer": "Advogado",
+			"estate_agent": "Imobiliária"
+		},
+		"feature": {
+			"vegan": "Vegano",
+			"vegetarian": "Vegetariano",
+			"veganOptions": "Opções veganas",
+			"vegetarianOptions": "Opções vegetarianas",
+			"wheelchair": "Acessível para cadeira de rodas",
+			"wheelchairLimited": "Parcialmente acessível para cadeira de rodas",
+			"noWheelchair": "Não acessível para cadeira de rodas",
+			"outdoorSeating": "Mesas ao ar livre",
+			"takeaway": "Para viagem",
+			"takeawayOnly": "Somente para viagem",
+			"delivery": "Entrega",
+			"wifi": "Wi-Fi",
+			"internet": "Acesso à internet"
+		},
+		"features": "O que oferece"
+	},
 	"verification": {
 		"verified": "Verificado",
 		"outdated": "Desatualizado",
