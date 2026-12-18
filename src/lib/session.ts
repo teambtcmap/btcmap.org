@@ -118,6 +118,12 @@ function normalizeCredentials(
 export const isUsernameTaken = (error: unknown): boolean =>
 	errorStatus(error) === 409;
 
+// The API refused the chosen username for its characters: a new name takes
+// only a-z, A-Z, 0-9 and _ (stored lowercased), and that is the only 400
+// on signup and rename (btcmap-api a0b424d, #1799)
+export const isUsernameInvalid = (error: unknown): boolean =>
+	errorStatus(error) === 400;
+
 // Mints a Bearer token for a user — the password authenticates the mint
 // (sent as the Bearer on this one endpoint). Shared by login and signup.
 export const mintToken = async (

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { descriptionAtFocus, ERROR_RED, recordDescriptionAtFocus } from './helpers';
+import { descriptionAtFocus, ERROR_RED, fulfillJson, recordDescriptionAtFocus } from './helpers';
 
 // The signup password states its length rule up front and a too-short one
 // is marked inline (#1411), like add-location's payment group (#1397):
@@ -67,5 +67,43 @@ test.describe('Signup — inline validation', () => {
 		await expect(password).not.toHaveAttribute('aria-invalid', 'true');
 		await expect(password).toHaveAccessibleDescription(RULE);
 		expect(posts).toBe(0);
+	});
+
+	// The API's rule for new names (#1799): told up front, checked by the
+	// API, and its 400 turns the rule line into the error. The answer is
+	// faked, so nothing is created on production.
+	test('a name the API refuses for its characters is marked on the field', async ({
+		page
+	}) => {
+		const USERNAME_RULE = 'Letters A–Z, numbers and _ only. Saved in lowercase.';
+		const USERNAME_ERROR = 'Only letters A–Z, numbers and _ are allowed.';
+		await page.route('**/v4/users', (route) =>
+			fulfillJson(
+				route,
+				{ code: 'invalid_input', message: 'username may only contain a-z, A-Z, 0-9 and _' },
+				400
+			)
+		);
+		await page.goto('/signup');
+
+		const username = page.locator('#signup-username');
+		await expect(username).toBeVisible();
+		await expect(username).toHaveAttribute('autocapitalize', 'none');
+		await expect(username).toHaveAccessibleDescription(USERNAME_RULE);
+
+		await username.fill('satoshi-1');
+		await page.getByLabel('Password', { exact: true }).fill('long enough');
+		await page.getByRole('button', { name: 'Create account' }).click();
+
+		await expect(username).toBeFocused();
+		await expect(username).toHaveAttribute('aria-invalid', 'true');
+		await expect(username).toHaveAccessibleDescription(USERNAME_ERROR);
+		await expect(page.locator('#signup-username-rule')).toHaveText(USERNAME_ERROR);
+		await expect(username).toHaveCSS('border-top-color', ERROR_RED);
+
+		// An edit answers it: the rule line returns
+		await username.fill('satoshi_1');
+		await expect(username).not.toHaveAttribute('aria-invalid', 'true');
+		await expect(username).toHaveAccessibleDescription(USERNAME_RULE);
 	});
 });

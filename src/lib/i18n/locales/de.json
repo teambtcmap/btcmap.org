@@ -1439,6 +1439,8 @@
 		"creating": "Konto wird erstellt...",
 		"error": "Konto konnte nicht erstellt werden. Bitte versuche es erneut.",
 		"usernameTaken": "Dieser Benutzername ist bereits vergeben. Versuche einen anderen.",
+		"usernameHint": "Nur Buchstaben A–Z, Zahlen und _. Wird in Kleinbuchstaben gespeichert.",
+		"usernameInvalid": "Erlaubt sind nur Buchstaben A–Z, Zahlen und _.",
 		"haveAccount": "Du hast bereits ein Konto?",
 		"signIn": "Mit Passwort oder Nostr anmelden"
 	},
@@ -1527,6 +1529,8 @@
 			"description": "Wird bei deinen Kommentaren, Fotos und in der Bestenliste angezeigt. Du meldest dich auch damit an.",
 			"label": "Benutzername",
 			"required": "Gib einen Benutzernamen ein.",
+			"hint": "Nur Buchstaben A–Z, Zahlen und _. Wird in Kleinbuchstaben gespeichert.",
+			"invalid": "Erlaubt sind nur Buchstaben A–Z, Zahlen und _.",
 			"taken": "Dieser Benutzername ist bereits vergeben. Versuche einen anderen.",
 			"save": "Benutzernamen speichern",
 			"success": "Benutzername geändert.",

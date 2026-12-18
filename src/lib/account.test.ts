@@ -82,6 +82,16 @@ describe("changeUsername", () => {
 		expect(await changeUsername("bob")).toEqual({ status: "taken" });
 	});
 
+	// Only a-z, A-Z, 0-9 and _ (btcmap-api a0b424d, #1799)
+	it("reads a 400 as a name with other characters", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		vi.mocked(api.put).mockRejectedValue(
+			apiError(400, "username may only contain a-z, A-Z, 0-9 and _"),
+		);
+
+		expect(await changeUsername("bob-1")).toEqual({ status: "invalid" });
+	});
+
 	it("rethrows other failures", async () => {
 		const { default: api } = await import("#lib/axios.js");
 		vi.mocked(api.put).mockRejectedValue(apiError(401, "Unauthorized"));

@@ -25,8 +25,9 @@ const ANALYTICS_HOSTNAME = "btcmap.org";
 // place, not at the end. Keys already in Umami keep their names, casing
 // included, so its reports stay continuous.
 // A *_failure status (failureStatus in apiError.ts), or the refusal the
-// flow names itself: the name, or the Nostr key, belongs to someone else
-type FailureOrTaken = FailureStatus | "taken";
+// flow names itself: the name belongs to someone else, or has other
+// characters than the API takes (#1799)
+type UsernameFailure = FailureStatus | "taken" | "invalid";
 
 type EventPayloads = {
 	account_button_click: { logged_in: boolean };
@@ -49,7 +50,7 @@ type EventPayloads = {
 	};
 	account_password_change_success: undefined;
 	account_username_save_click: undefined;
-	account_username_save_failure: { status: FailureOrTaken };
+	account_username_save_failure: { status: UsernameFailure };
 	account_username_save_success: undefined;
 	add_location_click: undefined;
 	add_place_address_jump: undefined;
@@ -217,7 +218,7 @@ type EventPayloads = {
 	signup_button_click: { source: SignupEntry };
 	signup_create_account_failure: {
 		source: SignupSource;
-		status: FailureOrTaken;
+		status: UsernameFailure;
 	};
 	signup_create_account_success: { source: SignupSource };
 	// The signup password's Show/Hide button (#1720)
