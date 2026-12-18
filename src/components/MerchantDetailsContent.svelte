@@ -5,6 +5,7 @@ import { onDestroy, untrack } from "svelte";
 import type {
 	CommentSource,
 	NavigateSource,
+	OpeningHoursSource,
 	PlacePhotoSource,
 	VerifyPromptSource,
 } from "#lib/analytics.js";
@@ -32,6 +33,7 @@ import LoadingStatus from "$components/LoadingStatus.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import MerchantIssuesRow from "$components/MerchantIssuesRow.svelte";
 import NavigateLink from "$components/NavigateLink.svelte";
+import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
@@ -65,6 +67,8 @@ type Props = {
 	verifySource?: VerifyPromptSource;
 	// Analytics source for the Navigate link, same split
 	navigateSource?: Extract<NavigateSource, "map_drawer" | "area_drawer">;
+	// Analytics source for the week of opening hours, same split
+	hoursSource?: Extract<OpeningHoursSource, "map_drawer" | "area_drawer">;
 };
 let {
 	merchant,
@@ -79,6 +83,7 @@ let {
 	commentSource = "map_drawer",
 	verifySource = "map_drawer",
 	navigateSource = "map_drawer",
+	hoursSource = "map_drawer",
 }: Props = $props();
 
 // #1620: a place not verified in a year asks "still accepts bitcoin?" in
@@ -307,7 +312,14 @@ async function fetchComments(placeId: number) {
 				icon="schedule"
 				type="material"
 			/>
-			<span class="text-sm text-body dark:text-white">{merchant.opening_hours}</span>
+			<div class="min-w-0 text-sm text-body dark:text-white">
+				<OpeningHoursWeek
+					hours={merchant.opening_hours}
+					lat={merchant.lat}
+					lon={merchant.lon}
+					source={hoursSource}
+				/>
+			</div>
 		</div>
 	{/if}
 

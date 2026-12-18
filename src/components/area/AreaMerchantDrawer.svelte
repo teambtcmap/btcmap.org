@@ -132,6 +132,7 @@ function handleKeydown(event: KeyboardEvent) {
 						commentSource="area_drawer"
 						verifySource="area_drawer"
 						navigateSource="area_drawer"
+						hoursSource="area_drawer"
 						{isUpToDate}
 						{isBoosted}
 						{boostLoading}

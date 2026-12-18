@@ -1,10 +1,11 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
 import type { MerchantPageData } from "#lib/types.js";
-import { areaIconSrc, formatOpeningHours } from "#lib/utils.js";
+import { areaIconSrc } from "#lib/utils.js";
 import { websiteLink } from "#lib/websiteLink.js";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
+import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 
 import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
@@ -95,9 +96,14 @@ const withProtocol = (value: string, base: string): string =>
 		{#if data.hours}
 			<div class="flex items-start justify-between gap-4 py-3">
 				<dt class={labelClass}>{$_('info.hours')}</dt>
-				<dd class="flex flex-col items-end text-right text-sm text-primary dark:text-white">
-					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-					{@html formatOpeningHours(data.hours)}
+				<dd class="text-sm text-primary dark:text-white">
+					<OpeningHoursWeek
+						hours={data.hours}
+						lat={data.lat}
+						lon={data.lon}
+						source="merchant_page"
+						align="end"
+					/>
 				</dd>
 			</div>
 		{/if}

@@ -525,6 +525,7 @@
 		"from": "Heure d'ouverture",
 		"to": "Heure de fermeture",
 		"closed": "Fermé",
+		"today": "Aujourd'hui",
 		"addRange": "Ajouter une plage",
 		"removeRange": "Supprimer cette plage horaire",
 		"copyToAll": "Copier le premier jour ouvert sur tous les jours",

@@ -1,0 +1,78 @@
+<script lang="ts">
+import type { OpeningHoursSource } from "#lib/analytics.js";
+import { trackEvent } from "#lib/analytics.js";
+import { _, locale } from "#lib/i18n/index.js";
+import {
+	formatDayHours,
+	openingHoursParts,
+	upcomingOpeningHours,
+	weekdayName,
+} from "#lib/openingHoursWeek.js";
+import Icon from "$components/Icon.svelte";
+
+// A place's opening hours: today's on a line that opens the six days after
+// it, with day names and times in the app language (#1783). A value the week
+// can't show stays as its raw rules, one per line.
+type Props = {
+	hours: string;
+	lat: number;
+	lon: number;
+	source: OpeningHoursSource;
+	// The place page's Details sets its values on the right
+	align?: "start" | "end";
+};
+
+let { hours, lat, lon, source, align = "start" }: Props = $props();
+
+// Today is the visitor's, which the server can't know: the raw rules stand in
+// until the browser takes over
+let now = $state<Date>();
+$effect(() => {
+	now = new Date();
+});
+
+const days = $derived(
+	now ? upcomingOpeningHours(hours, now, { lat, lon }) : null,
+);
+const language = $derived($locale ?? "en");
+const labels = $derived({
+	closed: $_("openingHours.closed"),
+	allDay: $_("openingHours.allDay"),
+});
+</script>
+
+{#if days}
+	<details
+		class="group {align === 'end' ? 'text-right' : 'text-left'}"
+		ontoggle={(event) =>
+			trackEvent('opening_hours_toggle', { open: event.currentTarget.open, source })}
+	>
+		<summary
+			class="inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden"
+		>
+			<span class="font-semibold">{$_('openingHours.today')}</span>
+			<span>{formatDayHours(days[0], language, labels)}</span>
+			<Icon
+				w="16"
+				h="16"
+				icon="expand_more"
+				type="material"
+				class="shrink-0 transition-transform group-open:rotate-180"
+			/>
+		</summary>
+		<ul class="mt-2 w-fit space-y-1 {align === 'end' ? 'ml-auto' : ''}">
+			{#each days as day, i (day.date.getTime())}
+				<li class="flex justify-between gap-6 {i === 0 ? 'font-semibold' : ''}">
+					<span class="text-left">{weekdayName(day.date, language)}</span>
+					<span class="text-right">{formatDayHours(day, language, labels)}</span>
+				</li>
+			{/each}
+		</ul>
+	</details>
+{:else}
+	<div class="flex flex-col {align === 'end' ? 'items-end text-right' : 'items-start'}">
+		{#each openingHoursParts(hours) as part, i (i)}
+			<span>{part}</span>
+		{/each}
+	</div>
+{/if}
