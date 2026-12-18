@@ -91,11 +91,27 @@ const CATEGORY_TAGS: readonly CategoryTag[] = [
 	"office",
 ];
 
-export const placeCategoryKey = (place: PlaceKindTags): string | undefined => {
+// The i18n key of each category, e.g. placeKind.amenity.cafe
+type PlaceCategoryKey = {
+	[Tag in CategoryTag]: `placeKind.${Tag}.${(typeof PLACE_CATEGORY_VALUES)[Tag][number]}`;
+}[CategoryTag];
+
+const CATEGORY_KEYS = new Set<string>(
+	CATEGORY_TAGS.flatMap((tag) =>
+		PLACE_CATEGORY_VALUES[tag].map((value) => `placeKind.${tag}.${value}`),
+	),
+);
+
+const isCategoryKey = (key: string): key is PlaceCategoryKey =>
+	CATEGORY_KEYS.has(key);
+
+export const placeCategoryKey = (
+	place: PlaceKindTags,
+): PlaceCategoryKey | undefined => {
 	for (const tag of CATEGORY_TAGS) {
 		const value = place[`osm:${tag}`];
-		const values: readonly string[] = PLACE_CATEGORY_VALUES[tag];
-		if (value && values.includes(value)) return `placeKind.${tag}.${value}`;
+		const key = `placeKind.${tag}.${value}`;
+		if (value && isCategoryKey(key)) return key;
 	}
 	return undefined;
 };
@@ -130,8 +146,23 @@ const dietFeatures = (place: PlaceKindTags): PlaceFeature[] => {
 
 const WHEELCHAIR: Record<string, PlaceFeature> = {
 	yes: "wheelchair",
+	// Built for wheelchairs: more than yes, same chip
+	designated: "wheelchair",
 	limited: "wheelchairLimited",
 	no: "noWheelchair",
+};
+
+// Besides yes, mappers name where the seats are; any of those is seating
+// outside. Not "anything but no": a stray value (a URL, once) says nothing.
+const OUTDOOR_SEATING: Record<string, PlaceFeature> = {
+	yes: "outdoorSeating",
+	only: "outdoorSeating",
+	terrace: "outdoorSeating",
+	sidewalk: "outdoorSeating",
+	patio: "outdoorSeating",
+	garden: "outdoorSeating",
+	pedestrian_zone: "outdoorSeating",
+	street: "outdoorSeating",
 };
 
 const TAKEAWAY: Record<string, PlaceFeature> = {
@@ -158,9 +189,7 @@ export const placeFeatures = (place: PlaceKindTags): PlaceFeature[] => {
 	return [
 		...dietFeatures(place),
 		...lookup(WHEELCHAIR, place["osm:wheelchair"]),
-		...(place["osm:outdoor_seating"] === "yes"
-			? (["outdoorSeating"] as const)
-			: []),
+		...lookup(OUTDOOR_SEATING, place["osm:outdoor_seating"]),
 		...lookup(TAKEAWAY, place["osm:takeaway"]),
 		...(delivery === "yes" || delivery === "only"
 			? (["delivery"] as const)

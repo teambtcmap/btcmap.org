@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import en from "#lib/i18n/locales/en.json";
 import {
@@ -41,6 +41,14 @@ describe("placeCategoryKey", () => {
 		expect(placeCategoryKey({ "osm:office": "lawyer" })).toBe(
 			"placeKind.office.lawyer",
 		);
+	});
+
+	it("is typed as the keys it can name, not any string", () => {
+		type CategoryKey = NonNullable<ReturnType<typeof placeCategoryKey>>;
+		expectTypeOf<"placeKind.amenity.cafe">().toExtend<CategoryKey>();
+		expectTypeOf<"placeKind.tourism.hotel">().toExtend<CategoryKey>();
+		expectTypeOf<"placeKind.amenity.hotel">().not.toExtend<CategoryKey>();
+		expectTypeOf<string>().not.toExtend<CategoryKey>();
 	});
 
 	it("gives nothing for values without a label", () => {
@@ -109,6 +117,34 @@ describe("placeFeatures", () => {
 			"wheelchairLimited",
 		]);
 		expect(placeFeatures({ "osm:wheelchair": "no" })).toEqual(["noWheelchair"]);
+		// designated: built for wheelchairs, more than yes
+		expect(placeFeatures({ "osm:wheelchair": "designated" })).toEqual([
+			"wheelchair",
+		]);
+	});
+
+	it("counts seating outside whatever kind it names, but not a stray value", () => {
+		// The values in use besides yes (Dec 2026): where the seats are
+		for (const value of [
+			"yes",
+			"only",
+			"terrace",
+			"sidewalk",
+			"patio",
+			"garden",
+			"pedestrian_zone",
+			"street",
+		]) {
+			expect(placeFeatures({ "osm:outdoor_seating": value })).toEqual([
+				"outdoorSeating",
+			]);
+		}
+		expect(placeFeatures({ "osm:outdoor_seating": "no" })).toEqual([]);
+		expect(
+			placeFeatures({
+				"osm:outdoor_seating": "https://example.com/#order-menu",
+			}),
+		).toEqual([]);
 	});
 
 	it("tells takeaway from takeaway only, and counts any delivery", () => {
