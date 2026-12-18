@@ -11,10 +11,6 @@ import type {
 } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
-import {
-	CATEGORY_COLOR_CLASSES,
-	getIconColorWithFallback,
-} from "#lib/categoryMapping.js";
 import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import type { Place } from "#lib/types.js";
@@ -24,6 +20,7 @@ import type { VerifyAnswer } from "#lib/verifyLocation.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
 import { websiteLink } from "#lib/websiteLink.js";
 import BoostCard from "$components/BoostCard.svelte";
+import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
 import CommentAddButton from "$components/comments/CommentAddButton.svelte";
@@ -255,14 +252,7 @@ async function fetchComments(placeId: number) {
 	{/if}
 
 	<div class="flex items-start gap-3">
-		<!-- Category icon -->
-		<div
-			class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {CATEGORY_COLOR_CLASSES[
-				getIconColorWithFallback(merchant.icon)
-			] || 'bg-primary/10 text-primary dark:bg-white/10 dark:text-white'}"
-		>
-			<Icon w="26" h="26" icon={merchant.icon || 'currency_bitcoin'} type="material" />
-		</div>
+		<CategoryIconTile icon={merchant.icon} size="lg" />
 
 		<div class="min-w-0 flex-1">
 			{#if displayName}
