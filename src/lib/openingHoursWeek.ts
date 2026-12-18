@@ -28,6 +28,10 @@ const DAYS_SHOWN = 7;
 // it would write a console.error and throw, so these skip it
 const HOLIDAY_RULE = /\b(PH|SH)\b/;
 
+// A comment is a quoted string anywhere in the value, also on a closed rule
+// or on months outside the week, where no open interval carries it
+const COMMENT = /"/;
+
 const startOfDay = (date: Date, offset = 0) =>
 	new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
 
@@ -40,7 +44,9 @@ export const upcomingOpeningHours = (
 	now: Date,
 	coords: Coords,
 ): DayHours[] | null => {
-	if (!value.trim() || HOLIDAY_RULE.test(value)) return null;
+	if (!value.trim() || HOLIDAY_RULE.test(value) || COMMENT.test(value)) {
+		return null;
+	}
 
 	let intervals: [Date, Date, boolean, string | undefined][];
 	const days = Array.from({ length: DAYS_SHOWN }, (_, i) => startOfDay(now, i));
@@ -62,18 +68,25 @@ export const upcomingOpeningHours = (
 	} catch {
 		return null;
 	}
-	if (intervals.some(([, , unknown, comment]) => unknown || comment)) {
-		return null;
-	}
+	if (intervals.some(([, , unknown]) => unknown)) return null;
 
+	// The library joins touching days into one interval: Mo-Fr 00:00-24:00 and
+	// Sa 00:00-14:00 come back as one, Monday to Saturday 14:00. A day it covers
+	// is all day; where it starts or ends inside a day, that day gets the part
+	// it holds. An ordinary late range (Fr 22:00-02:00) stays on its start day.
 	return days.map((date) => {
 		const end = startOfDay(date, 1);
 		const allDay = intervals.some(([from, to]) => from <= date && to >= end);
-		const ranges = allDay
-			? []
-			: intervals
-					.filter(([from]) => from >= date && from < end)
-					.map(([from, to]) => ({ from, to }));
+		if (allDay) return { date, allDay, ranges: [] };
+		const ranges = intervals.flatMap(([from, to]): OpenRange[] => {
+			if (from >= date && from < end) {
+				return [{ from, to: to >= startOfDay(date, 2) ? end : to }];
+			}
+			if (from <= startOfDay(date, -1) && to > date && to < end) {
+				return [{ from: date, to }];
+			}
+			return [];
+		});
 		return { date, allDay, ranges };
 	});
 };

@@ -98,6 +98,31 @@ describe("upcomingOpeningHours", () => {
 		});
 	});
 
+	it("keeps the hours of a day that a run of full days ends in", () => {
+		// The library joins Mo-Fr and Saturday's 00:00 start into one interval
+		// that ends Saturday 14:00: Saturday still opens, it just doesn't start
+		expect(summary("Mo-Fr 00:00-24:00; Sa 00:00-14:00")).toEqual([
+			{ date: 16, allDay: true, ranges: [] },
+			{ date: 17, allDay: true, ranges: [] },
+			{ date: 18, allDay: true, ranges: [] },
+			{ date: 19, allDay: false, ranges: ["19 00:00-19 14:00"] },
+			{ date: 20, allDay: false, ranges: [] },
+			{ date: 21, allDay: true, ranges: [] },
+			{ date: 22, allDay: true, ranges: [] },
+		]);
+	});
+
+	it("ends a range at midnight when a full day follows it", () => {
+		// One interval from Wednesday 18:00 to Friday 02:00
+		expect(
+			summary("We 18:00-24:00; Th 00:00-24:00; Fr 00:00-02:00")?.slice(0, 3),
+		).toEqual([
+			{ date: 16, allDay: false, ranges: ["16 18:00-17 00:00"] },
+			{ date: 17, allDay: true, ranges: [] },
+			{ date: 18, allDay: false, ranges: ["18 00:00-18 02:00"] },
+		]);
+	});
+
 	it("crosses a change of clocks without losing a day", () => {
 		// Berlin goes to summer time on Sunday 29 March 2026
 		const days = upcomingOpeningHours(
@@ -129,6 +154,18 @@ describe("upcomingOpeningHours", () => {
 		).toBeNull();
 		expect(
 			upcomingOpeningHours("by appointment", wednesdayNoon(), DRESDEN),
+		).toBeNull();
+		// A comment on a closed rule, or on months outside the week, still says
+		// something the week's "Closed" would hide
+		expect(
+			upcomingOpeningHours(
+				'Mo-Th 10:00-16:00; Fr-Sa off "by appointment"',
+				wednesdayNoon(),
+				DRESDEN,
+			),
+		).toBeNull();
+		expect(
+			upcomingOpeningHours('May-Oct "Check Website"', wednesdayNoon(), DRESDEN),
 		).toBeNull();
 		expect(
 			upcomingOpeningHours(
