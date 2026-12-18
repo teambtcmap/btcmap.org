@@ -1,7 +1,5 @@
-import { isAxiosError } from "axios";
-
 import { API_BASE } from "#lib/api-base.js";
-import { BadResponseError, errorStatus } from "#lib/apiError.js";
+import { BadResponseError, errorMessage, errorStatus } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import { authedClient } from "#lib/authedApi.js";
 import { NOSTR_LINK_URL } from "#lib/nostr.js";
@@ -17,15 +15,6 @@ import type { UpdateUsernameArgs } from "$types/btcmap-api/UpdateUsernameArgs";
 // validates nothing on these calls; the forms bring their own rules
 // (accountValidation.ts). Expected refusals come back as outcomes for the
 // form to show, anything else throws.
-
-// btcmap-api answers errors with { code, message }; a few of these calls
-// only tell their refusals apart by the message.
-const errorMessage = (error: unknown): string | undefined => {
-	if (!isAxiosError(error)) return undefined;
-	const message = (error.response?.data as { message?: unknown } | undefined)
-		?.message;
-	return typeof message === "string" ? message : undefined;
-};
 
 export type UsernameChange =
 	{ status: "changed"; username: MeResponse["name"] } | { status: "taken" };
