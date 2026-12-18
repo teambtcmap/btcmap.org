@@ -497,6 +497,12 @@ export type Place = {
 	// OSM category fields
 	"osm:amenity"?: string;
 	"osm:category"?: string;
+	// OSM address parts, for the merchant page's structured data
+	"osm:addr:street"?: string;
+	"osm:addr:housenumber"?: string;
+	"osm:addr:postcode"?: string;
+	"osm:addr:city"?: string;
+	"osm:addr:country"?: string;
 	// OSM tags that might be useful
 	"osm:survey:date"?: string;
 	"osm:check_date"?: string;

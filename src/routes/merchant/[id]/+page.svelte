@@ -11,6 +11,7 @@ import {
 	merchantCanonicalUrl,
 	merchantMetaDescription,
 } from "#lib/merchantMeta.js";
+import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
 import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
@@ -84,6 +85,8 @@ $: metaDescription = merchantMetaDescription(
 	(key, values) => $_(key, { values }),
 	$locale,
 );
+// schema.org data for search engines; none for a removed place
+$: jsonLd = placeJsonLd(data.placeData, canonicalUrl);
 $: heroIcon = deletedAt
 	? "skull"
 	: icon && icon !== "question_mark"
@@ -163,6 +166,10 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	<meta name="description" content={metaDescription} />
 	<meta property="og:description" content={metaDescription} />
 	<meta name="twitter:description" content={metaDescription} />
+	{#if jsonLd}
+		<!-- Every value comes from OSM: jsonLdScript escapes it for the tag -->
+		{@html jsonLdScript(jsonLd)}
+	{/if}
 	<meta property="og:image" content={ogImage} />
 	<meta property="og:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
 	<meta name="twitter:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
