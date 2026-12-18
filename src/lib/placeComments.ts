@@ -8,12 +8,15 @@ import type { AuthedClient } from "#lib/authedApi.js";
 import { authedClient } from "#lib/authedApi.js";
 import { session } from "#lib/session.js";
 
+import type { PatchPlaceCommentArgs } from "$types/btcmap-api/PatchPlaceCommentArgs";
+import type { PlaceCommentListItem } from "$types/btcmap-api/PlaceCommentListItem";
 import type { PlaceCommentQuote } from "$types/btcmap-api/PlaceCommentQuote";
 import type { PostPlaceCommentArgs } from "$types/btcmap-api/PostPlaceCommentArgs";
 import type { PostPlaceCommentResponse } from "$types/btcmap-api/PostPlaceCommentResponse";
 
-// Posting a comment needs no account, so unlike the other authed calls
-// these work signed out too. Signed in, they carry the Bearer: the API then
+// The btcmap API's place comments. Posting one needs no account, so unlike
+// the other authed calls the post and its quote work signed out too. Signed
+// in, they carry the Bearer: the API then
 // links the comment to the account, so its author can manage it later
 // (#1764), and quotes an admin or root the admin price. The API reads an
 // unknown or revoked token as no token, so a stale session can't block a
@@ -57,4 +60,60 @@ export const fetchCommentQuote = async (
 		throw new BadResponseError("comment quote returned an unexpected response");
 	}
 	return quote;
+};
+
+// Managing a comment takes its author's account: the list ("My comments",
+// #1765), the public/anonymous switch and the delete.
+
+const isComment = (item: unknown): item is PlaceCommentListItem => {
+	if (typeof item !== "object" || item === null) return false;
+	const c = item as Record<string, unknown>;
+	return (
+		typeof c.id === "number" &&
+		typeof c.place_id === "number" &&
+		typeof c.text === "string" &&
+		typeof c.anonymous === "boolean" &&
+		typeof c.created_at === "string"
+	);
+};
+
+const newestFirst = (a: PlaceCommentListItem, b: PlaceCommentListItem) =>
+	Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id;
+
+// The comments the user posted while signed in, newest first by when each
+// was posted: the API lists them by their last edit, oldest first, and a
+// visibility switch counts as an edit. Deleted ones only come with
+// include_deleted, never asked for; dropped all the same.
+export const fetchMyComments = async (
+	client: AuthedClient = authedClient(),
+): Promise<PlaceCommentListItem[]> => {
+	const res = await client.get<unknown>(`${API_BASE}/v4/users/me/comments`);
+	if (!Array.isArray(res.data)) {
+		throw new BadResponseError("my comments returned an unexpected response");
+	}
+	return res.data
+		.filter(isComment)
+		.filter((c) => !c.deleted_at)
+		.sort(newestFirst);
+};
+
+const commentUrl = (id: PlaceCommentListItem["id"]) => `${COMMENTS_URL}/${id}`;
+
+export const patchPlaceComment = async (
+	id: PlaceCommentListItem["id"],
+	args: PatchPlaceCommentArgs,
+	client: AuthedClient = authedClient(),
+): Promise<PlaceCommentListItem> => {
+	const res = await client.patch<unknown>(commentUrl(id), args);
+	if (!isComment(res.data)) {
+		throw new BadResponseError("comment patch returned an unexpected response");
+	}
+	return res.data;
+};
+
+export const deletePlaceComment = async (
+	id: PlaceCommentListItem["id"],
+	client: AuthedClient = authedClient(),
+): Promise<void> => {
+	await client.delete(commentUrl(id));
 };

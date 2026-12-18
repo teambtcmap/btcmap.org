@@ -61,6 +61,7 @@
 		"signup": "Cadastrar",
 		"logout": "Sair",
 		"myPhotos": "Minhas fotos",
+		"myComments": "Meus comentários",
 		"myNotes": "Minhas notas"
 	},
 	"saved": {
@@ -223,7 +224,8 @@
 		"closesAt": "Fecha às {time}",
 		"opensAt": "Abre às {time}",
 		"activity": "Atividade de {name}",
-		"communities": "Comunidades de {name}"
+		"communities": "Comunidades de {name}",
+		"fallbackName": "Lugar #{id}"
 	},
 	"verification": {
 		"verified": "Verificado",
@@ -1383,8 +1385,25 @@
 	"myPhotos": {
 		"title": "Minhas fotos",
 		"empty": "Você ainda não adicionou fotos. Abra um lugar e toque em \"Adicionar foto\".",
-		"loadError": "Não foi possível carregar suas fotos. Tente novamente.",
-		"unknownPlace": "Lugar #{id}"
+		"loadError": "Não foi possível carregar suas fotos. Tente novamente."
+	},
+	"myComments": {
+		"title": "Meus comentários",
+		"intro": "Os comentários que você publica com a sessão iniciada. Comentários anteriores não estão vinculados à sua conta, por isso não aparecem aqui.",
+		"empty": "Ainda não há comentários.",
+		"loadError": "Não foi possível carregar seus comentários. Tente novamente.",
+		"public": "Público",
+		"anonymous": "Anônimo",
+		"makePublic": "Tornar público",
+		"makeAnonymous": "Tornar anônimo",
+		"madePublic": "Seu comentário agora é público.",
+		"madeAnonymous": "Seu comentário agora é anônimo.",
+		"visibilityFailed": "Não foi possível alterar seu comentário. Tente novamente.",
+		"delete": "Excluir",
+		"deleteConfirm": "Excluir este comentário?",
+		"deleted": "Comentário excluído.",
+		"deleteFailed": "Não foi possível excluir seu comentário. Tente novamente.",
+		"gone": "Este comentário já foi excluído."
 	},
 	"account": {
 		"title": "Conta",

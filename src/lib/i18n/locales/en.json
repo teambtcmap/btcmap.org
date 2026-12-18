@@ -62,6 +62,7 @@
 		"signup": "Sign up",
 		"logout": "Log out",
 		"myPhotos": "My photos",
+		"myComments": "My comments",
 		"myNotes": "My notes"
 	},
 	"saved": {
@@ -300,7 +301,8 @@
 		"closesAt": "Closes {time}",
 		"opensAt": "Opens {time}",
 		"activity": "{name} Activity",
-		"communities": "{name} Communities"
+		"communities": "{name} Communities",
+		"fallbackName": "Place #{id}"
 	},
 	"verification": {
 		"verified": "Verified",
@@ -1413,8 +1415,25 @@
 	"myPhotos": {
 		"title": "My photos",
 		"empty": "You haven't added any photos yet. Open a place and tap \"Add photo\".",
-		"loadError": "Couldn't load your photos. Please try again.",
-		"unknownPlace": "Place #{id}"
+		"loadError": "Couldn't load your photos. Please try again."
+	},
+	"myComments": {
+		"title": "My comments",
+		"intro": "Comments you post while signed in. Earlier comments aren't linked to your account, so they don't show up here.",
+		"empty": "No comments yet.",
+		"loadError": "Couldn't load your comments. Please try again.",
+		"public": "Public",
+		"anonymous": "Anonymous",
+		"makePublic": "Make public",
+		"makeAnonymous": "Make anonymous",
+		"madePublic": "Your comment is now public.",
+		"madeAnonymous": "Your comment is now anonymous.",
+		"visibilityFailed": "Couldn't change your comment. Please try again.",
+		"delete": "Delete",
+		"deleteConfirm": "Delete this comment?",
+		"deleted": "Comment deleted.",
+		"deleteFailed": "Couldn't delete your comment. Please try again.",
+		"gone": "This comment was already deleted."
 	},
 	"account": {
 		"title": "Account",

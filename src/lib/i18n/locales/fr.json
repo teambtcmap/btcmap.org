@@ -61,6 +61,7 @@
 		"signup": "S'inscrire",
 		"logout": "Se déconnecter",
 		"myPhotos": "Mes photos",
+		"myComments": "Mes commentaires",
 		"myNotes": "Mes notes"
 	},
 	"saved": {
@@ -223,7 +224,8 @@
 		"closesAt": "Ferme à {time}",
 		"opensAt": "Ouvre à {time}",
 		"activity": "Activité de {name}",
-		"communities": "Communautés de {name}"
+		"communities": "Communautés de {name}",
+		"fallbackName": "Lieu #{id}"
 	},
 	"verification": {
 		"verified": "Vérifié",
@@ -1409,8 +1411,25 @@
 	"myPhotos": {
 		"title": "Mes photos",
 		"empty": "Vous n'avez encore ajouté aucune photo. Ouvrez un lieu et touchez « Ajouter une photo ».",
-		"loadError": "Impossible de charger vos photos. Veuillez réessayer.",
-		"unknownPlace": "Lieu #{id}"
+		"loadError": "Impossible de charger vos photos. Veuillez réessayer."
+	},
+	"myComments": {
+		"title": "Mes commentaires",
+		"intro": "Les commentaires que vous publiez en étant connecté. Les commentaires plus anciens ne sont pas liés à votre compte et n'apparaissent donc pas ici.",
+		"empty": "Aucun commentaire pour l'instant.",
+		"loadError": "Impossible de charger vos commentaires. Veuillez réessayer.",
+		"public": "Public",
+		"anonymous": "Anonyme",
+		"makePublic": "Rendre public",
+		"makeAnonymous": "Rendre anonyme",
+		"madePublic": "Votre commentaire est maintenant public.",
+		"madeAnonymous": "Votre commentaire est maintenant anonyme.",
+		"visibilityFailed": "Impossible de modifier votre commentaire. Veuillez réessayer.",
+		"delete": "Supprimer",
+		"deleteConfirm": "Supprimer ce commentaire ?",
+		"deleted": "Commentaire supprimé.",
+		"deleteFailed": "Impossible de supprimer votre commentaire. Veuillez réessayer.",
+		"gone": "Ce commentaire a déjà été supprimé."
 	},
 	"account": {
 		"title": "Compte",

@@ -1,10 +1,12 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import { SvelteMap } from "svelte/reactivity";
 
 import type { PlacePhotoSource } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
-import { _ } from "#lib/i18n/index.js";
+import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import { loadPlaceNames, placeLabel } from "#lib/placeLabel.js";
 import {
 	askPhotoDelete,
 	cancelPhotoDelete,
@@ -13,10 +15,11 @@ import {
 import { fetchMyPlacePhotos, placePhotoUrl } from "#lib/placePhotos.js";
 import { session } from "#lib/session.js";
 import { placesById } from "#lib/store.js";
+import type { Place } from "#lib/types.js";
+import DeleteConfirm from "$components/DeleteConfirm.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import LocalTime from "$components/LocalTime.svelte";
-import PhotoDeleteConfirm from "$components/PhotoDeleteConfirm.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 import { goto } from "$app/navigation";
@@ -32,18 +35,22 @@ const TILE_HEIGHT = 160;
 const SKELETON_CARDS = 4;
 const SOURCE: PlacePhotoSource = "my_photos";
 
+// Places looked up for their names; $places rows carry none
+const namedPlaces = new SvelteMap<Place["id"], Place>();
+const placeName = (id: Place["id"]) =>
+	placeLabel(
+		namedPlaces.get(id) ?? $placesById.get(id),
+		id,
+		getDisplayLang($locale),
+		$_,
+	);
+
 let photos = $state<PlaceImage[]>([]);
 let loading = $state(true);
 let loadError = $state(false);
 // The photo whose delete is waiting for confirmation, and the one in flight
 let confirmingId = $state<number | null>(null);
 let deletingId = $state<number | null>(null);
-
-// Places come from the app-wide sync; a place that's gone (or not synced
-// yet) still gets a readable label
-const placeName = (placeId: number) =>
-	$placesById.get(placeId)?.name ||
-	$_("myPhotos.unknownPlace", { values: { id: placeId } });
 
 const askDelete = (imageId: number) => {
 	confirmingId = imageId;
@@ -76,6 +83,11 @@ onMount(async () => {
 	}
 	try {
 		photos = await fetchMyPlacePhotos();
+		void loadPlaceNames(
+			photos.map((item) => item.place_id),
+			$placesById,
+			(place) => namedPlaces.set(place.id, place),
+		);
 	} catch (error) {
 		console.error("my photos: load failed", errorStatus(error));
 		loadError = true;
@@ -146,7 +158,7 @@ onMount(async () => {
 						</p>
 						{#if confirmingId === photo.id}
 							<div class="flex items-center gap-2">
-								<PhotoDeleteConfirm
+								<DeleteConfirm
 									size="xs"
 									deleting={deletingId === photo.id}
 									onCancel={cancelDelete}
