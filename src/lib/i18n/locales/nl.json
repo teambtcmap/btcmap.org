@@ -885,7 +885,8 @@
 		"issueOutdated": "Verouderd, moet opnieuw worden geverifieerd",
 		"issueOutdatedSoon": "Binnenkort verouderd, moet opnieuw worden geverifieerd",
 		"issueInvalidTagValue": "Tagwaarde heeft een ongeldige notatie ({code})",
-		"issueMisspelledTagName": "Foutieve spelling in tagnaam ({code})"
+		"issueMisspelledTagName": "Foutieve spelling in tagnaam ({code})",
+		"viewIssuesMap": "Bekijk problemen op de kaart"
 	},
 	"areaStats": {
 		"population": "Inwoneraantal",

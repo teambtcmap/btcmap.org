@@ -808,7 +808,8 @@
 		"issueOutdated": "Veraltet, muss erneut verifiziert werden",
 		"issueOutdatedSoon": "Bald veraltet, muss erneut verifiziert werden",
 		"issueInvalidTagValue": "Tag-Wert ist nicht korrekt formatiert ({code})",
-		"issueMisspelledTagName": "Rechtschreibfehler im Tag-Namen ({code})"
+		"issueMisspelledTagName": "Rechtschreibfehler im Tag-Namen ({code})",
+		"viewIssuesMap": "Probleme auf der Karte anzeigen"
 	},
 	"areaStats": {
 		"population": "Einwohner",

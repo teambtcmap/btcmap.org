@@ -808,7 +808,8 @@
 		"issueOutdated": "Desactualizado, necesita re-verificación",
 		"issueOutdatedSoon": "Pronto estará desactualizado, necesita re-verificación",
 		"issueInvalidTagValue": "El valor de la etiqueta no tiene el formato correcto ({code})",
-		"issueMisspelledTagName": "Error de ortografía en el nombre de la etiqueta ({code})"
+		"issueMisspelledTagName": "Error de ortografía en el nombre de la etiqueta ({code})",
+		"viewIssuesMap": "Ver problemas en el mapa"
 	},
 	"areaStats": {
 		"population": "Población",

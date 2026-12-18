@@ -885,7 +885,8 @@
 		"issueOutdated": "Obsoleto, richiede una nuova verifica",
 		"issueOutdatedSoon": "Presto obsoleto, richiede una nuova verifica",
 		"issueInvalidTagValue": "Il valore del tag non è formattato correttamente ({code})",
-		"issueMisspelledTagName": "Problema di ortografia nel nome del tag ({code})"
+		"issueMisspelledTagName": "Problema di ortografia nel nome del tag ({code})",
+		"viewIssuesMap": "Visualizza i problemi sulla mappa"
 	},
 	"areaStats": {
 		"population": "Popolazione",

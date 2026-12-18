@@ -885,7 +885,8 @@
 		"issueOutdated": "Outdated, needs re-verification",
 		"issueOutdatedSoon": "Soon to be outdated, needs re-verification",
 		"issueInvalidTagValue": "Tag value is not formatted properly ({code})",
-		"issueMisspelledTagName": "Spelling issue in tag name ({code})"
+		"issueMisspelledTagName": "Spelling issue in tag name ({code})",
+		"viewIssuesMap": "View issues on the map"
 	},
 	"areaStats": {
 		"population": "Population",
