@@ -6,6 +6,7 @@ import { websiteLink } from "#lib/websiteLink.js";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 
+import MerchantCountryLink from "./MerchantCountryLink.svelte";
 import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
 
@@ -145,6 +146,14 @@ const withProtocol = (value: string, base: string): string =>
 					</a>
 				{/if}
 			</div>
+		</div>
+	{/if}
+
+	<!-- country: the way up from the place to the rest of its country -->
+	{#if data.country}
+		<div class="space-y-3">
+			<h4 class={labelClass}>{$_('meta.country')}</h4>
+			<MerchantCountryLink country={data.country} />
 		</div>
 	{/if}
 

@@ -135,6 +135,13 @@ export type MerchantArea = Omit<Area, "id" | "deleted_at"> & {
 	alias: string;
 };
 
+// The country area a place sits in: its alias (the lowercase ISO code, also
+// its page's path) and OSM name
+export type MerchantCountry = {
+	alias: PlaceArea["alias"];
+	name: string;
+};
+
 export type MerchantPageData = {
 	id: string;
 	name?: string;
@@ -146,6 +153,8 @@ export type MerchantPageData = {
 	// Alias of the country area the place sits in: its ISO 3166-1 alpha-2
 	// code, lowercase ("de")
 	countryCode?: PlaceArea["alias"];
+	// The country page Details links to
+	country?: MerchantCountry;
 	activity: MerchantActivityEvent[];
 	// Additional fields from Element data
 	icon?: string;
