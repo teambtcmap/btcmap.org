@@ -21,6 +21,7 @@ import {
 	pinVariantFor,
 } from "#lib/map/maplibreSprites.js";
 import type { DerivedIssueCode } from "#lib/placeIssues.js";
+import { nameInLanguage } from "#lib/placeName.js";
 import type { Place } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
 
@@ -172,13 +173,11 @@ export const createPlacePinSource = (deps: PlacePinSourceDeps) => {
 		const issueCodes = deps.getIssueCodes?.() ?? null;
 		const resolveName = (p: Place): string => {
 			const enriched = enrichedCache.get(p.id);
-			// Priority: enriched localized name → enriched plain name →
-			// $places localized name → $places plain name → OSM amenity fallback.
+			// Priority: the enriched record's name (in the language, else plain)
+			// → the $places one → OSM amenity fallback.
 			return (
-				enriched?.localized_name?.[displayLang] ??
-				enriched?.name ??
-				p.localized_name?.[displayLang] ??
-				p.name ??
+				nameInLanguage(enriched?.name, enriched?.localized_name, displayLang) ??
+				nameInLanguage(p.name, p.localized_name, displayLang) ??
 				p["osm:amenity"] ??
 				""
 			);

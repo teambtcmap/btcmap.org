@@ -2,6 +2,7 @@
 import { trackEvent } from "#lib/analytics.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import type { NearbyListing } from "#lib/nearbyPlaces.js";
+import { nameInLanguage } from "#lib/placeName.js";
 import { formatDistance, isInUnitedStates } from "#lib/utils.js";
 import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
@@ -43,7 +44,7 @@ const language = $derived(getDisplayLang($locale));
 					<span class="min-w-0 flex-1">
 						<span class="flex items-baseline justify-between gap-2">
 							<span class="truncate text-sm font-medium text-primary dark:text-white">
-								{place.localizedName?.[language] || place.name}
+								{nameInLanguage(place.name, place.localizedName, language)}
 							</span>
 							<span class="shrink-0 text-xs text-body dark:text-white/60" aria-hidden="true">
 								{distance}

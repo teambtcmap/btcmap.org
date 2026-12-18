@@ -13,6 +13,7 @@ import { trackEvent } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
 import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import { nameInLanguage } from "#lib/placeName.js";
 import type { Place } from "#lib/types.js";
 import { formatVerifiedHuman, shareMerchant } from "#lib/utils.js";
 import { markVerifyAskShown, shouldAskVerify } from "#lib/verifyAsk.js";
@@ -109,7 +110,11 @@ const answerVerify = (answer: VerifyAnswer) => {
 };
 
 const displayName = $derived(
-	merchant.localized_name?.[getDisplayLang($locale)] || merchant.name,
+	nameInLanguage(
+		merchant.name,
+		merchant.localized_name,
+		getDisplayLang($locale),
+	),
 );
 
 const companionAppUrl = $derived(

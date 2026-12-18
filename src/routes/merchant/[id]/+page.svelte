@@ -13,6 +13,7 @@ import {
 } from "#lib/merchantMeta.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
 import { placeCategoryKey, placeFeatures } from "#lib/placeKind.js";
+import { nameInLanguage } from "#lib/placeName.js";
 import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
@@ -50,9 +51,7 @@ let lat: number;
 let long: number;
 let merchantEvents: MerchantActivityEvent[] = [];
 let name: string | undefined;
-let localizedName: string | undefined;
 
-$: localizedName = data.localizedName?.[getDisplayLang($locale)];
 $: icon = data.icon;
 $: address = data.address;
 $: description = data.description;
@@ -73,7 +72,11 @@ $: merchantEvents = data.activity;
 $: name = data.name;
 
 // The place's own name in the app language, without the generic fallback
-$: placeName = localizedName || name;
+$: placeName = nameInLanguage(
+	name,
+	data.localizedName,
+	getDisplayLang($locale),
+);
 $: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
 
