@@ -1,4 +1,7 @@
-import OpeningHours from "opening_hours";
+import type OpeningHours from "opening_hours";
+
+import type { Coords } from "#lib/openingHoursStatus.js";
+import { readOpeningHours } from "#lib/openingHoursStatus.js";
 
 // The opening hours of today and the six days after it, read with the same
 // library as the open-status pill (#1783), so a visitor sees today first and
@@ -6,8 +9,6 @@ import OpeningHours from "opening_hours";
 //
 // Days run on the visitor's clock, as the pill's state does: the place's own
 // time zone isn't known here.
-
-type Coords = { lat: number; lon: number };
 
 type OpenRange = { from: Date; to: Date };
 
@@ -23,10 +24,6 @@ export type DayHours = {
 type DayLabels = { closed: string; allDay: string };
 
 const DAYS_SHOWN = 7;
-
-// Public and school holidays need a country, which the library isn't given:
-// it would write a console.error and throw, so these skip it
-const HOLIDAY_RULE = /\b(PH|SH)\b/;
 
 // A comment is a quoted string anywhere in the value, also on a closed rule
 // or on months outside the week, where no open interval carries it
@@ -44,20 +41,14 @@ export const upcomingOpeningHours = (
 	now: Date,
 	coords: Coords,
 ): DayHours[] | null => {
-	if (!value.trim() || HOLIDAY_RULE.test(value) || COMMENT.test(value)) {
-		return null;
-	}
+	if (COMMENT.test(value)) return null;
+	// Null for holiday values too: they need a country
+	const oh = readOpeningHours(value, coords);
+	if (!oh) return null;
 
-	let intervals: [Date, Date, boolean, string | undefined][];
+	let intervals: ReturnType<OpeningHours["getOpenIntervals"]>;
 	const days = Array.from({ length: DAYS_SHOWN }, (_, i) => startOfDay(now, i));
 	try {
-		// Same nominatim stand-in as getOpenStatus: lat/lon as strings, as the
-		// library reads them, and no country, so no public holidays
-		const oh = new OpeningHours(value, {
-			lat: String(coords.lat),
-			lon: String(coords.lon),
-			address: { country_code: "", state: "" },
-		});
 		// From yesterday, so a late range that runs into today is known to be
 		// yesterday's; to the day after the last, so the last day's late range
 		// keeps its real end
