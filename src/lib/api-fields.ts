@@ -71,6 +71,12 @@ export const PLACE_FIELD_SETS = {
 		...PLACE_FIELDS.CORE,
 		...PLACE_FIELDS.SYNC,
 		...PLACE_FIELDS.POPUP,
+		// The merchant page's PostalAddress in its structured data
+		"osm:addr:street",
+		"osm:addr:housenumber",
+		"osm:addr:postcode",
+		"osm:addr:city",
+		"osm:addr:country",
 	],
 	LIST_ITEM: [
 		...PLACE_FIELDS.CORE,

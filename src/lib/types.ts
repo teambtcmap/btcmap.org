@@ -7,6 +7,7 @@ import type { MobileNavIconName } from "#lib/icons/types.js";
 // Aliased: this module also exports its own v2 activity `Event` type.
 import type { AreaReport } from "$types/btcmap-api/AreaReport";
 import type { Event as ApiEvent } from "$types/btcmap-api/Event";
+import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 
 // nominatim.openstreetmap.org API
 // https://nominatim.org/release-docs/latest/api/Search
@@ -142,6 +143,9 @@ export type MerchantPageData = {
 	lon: number;
 	comments: MerchantComment[];
 	areas: MerchantArea[];
+	// Alias of the country area the place sits in: its ISO 3166-1 alpha-2
+	// code, lowercase ("de")
+	countryCode?: PlaceArea["alias"];
 	activity: MerchantActivityEvent[];
 	// Additional fields from Element data
 	icon?: string;
@@ -497,6 +501,12 @@ export type Place = {
 	// OSM category fields
 	"osm:amenity"?: string;
 	"osm:category"?: string;
+	// OSM address parts, for the merchant page's structured data
+	"osm:addr:street"?: string;
+	"osm:addr:housenumber"?: string;
+	"osm:addr:postcode"?: string;
+	"osm:addr:city"?: string;
+	"osm:addr:country"?: string;
 	// OSM tags that might be useful
 	"osm:survey:date"?: string;
 	"osm:check_date"?: string;

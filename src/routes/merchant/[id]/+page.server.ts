@@ -20,6 +20,7 @@ import type {
 import { isValidPlaceId } from "#lib/utils.js";
 
 import type { PageServerLoad } from "./$types";
+import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 
 async function fetchJson<T>(
 	fetch: typeof globalThis.fetch,
@@ -70,27 +71,34 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 
 		const encodedId = encodeURIComponent(id);
 
-		// Fetch comments, areas, activity, and v2 element in parallel — failures return empty arrays / null
-		const [comments, areas, activity, elementV2] = await Promise.all([
-			fetchJson<MerchantComment[]>(
-				fetch,
-				`${API_BASE}/v4/places/${encodedId}/comments`,
-			).then((data) => data ?? []),
-			fetchJson<MerchantArea[]>(
-				fetch,
-				`${API_BASE}/v4/places/${encodedId}/areas?type=community`,
-			).then((data) => data ?? []),
-			fetchJson<MerchantActivityEvent[]>(
-				fetch,
-				`${API_BASE}/v4/places/${encodedId}/activity`,
-			).then((data) => data ?? []),
-			placeData.osm_id
-				? fetchJson<{ tags?: { issues?: Issue[] } }>(
-						fetch,
-						`${API_BASE}/v2/elements/${encodeURIComponent(placeData.osm_id)}`,
-					)
-				: Promise.resolve(null),
-		]);
+		// Fetch comments, community and country areas, activity, and v2 element in parallel — failures return empty arrays / null
+		const [comments, areas, countryAreas, activity, elementV2] =
+			await Promise.all([
+				fetchJson<MerchantComment[]>(
+					fetch,
+					`${API_BASE}/v4/places/${encodedId}/comments`,
+				).then((data) => data ?? []),
+				fetchJson<MerchantArea[]>(
+					fetch,
+					`${API_BASE}/v4/places/${encodedId}/areas?type=community`,
+				).then((data) => data ?? []),
+				// Its country's ISO code orders the structured data's street
+				// address: few places carry an addr:country tag of their own
+				fetchJson<PlaceArea[]>(
+					fetch,
+					`${API_BASE}/v4/places/${encodedId}/areas?type=country`,
+				).then((data) => data ?? []),
+				fetchJson<MerchantActivityEvent[]>(
+					fetch,
+					`${API_BASE}/v4/places/${encodedId}/activity`,
+				).then((data) => data ?? []),
+				placeData.osm_id
+					? fetchJson<{ tags?: { issues?: Issue[] } }>(
+							fetch,
+							`${API_BASE}/v2/elements/${encodeURIComponent(placeData.osm_id)}`,
+						)
+					: Promise.resolve(null),
+			]);
 
 		// Process all merchant data server-side
 		const icon = placeData.icon || "question_mark";
@@ -123,6 +131,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			lon,
 			comments,
 			areas,
+			countryCode: countryAreas[0]?.alias,
 			activity,
 			// Additional processed fields
 			icon,
