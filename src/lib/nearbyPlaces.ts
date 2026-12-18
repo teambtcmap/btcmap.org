@@ -1,3 +1,4 @@
+import type { Place } from "#lib/types.js";
 import { calculateDistance } from "#lib/utils.js";
 
 import type { SearchedPlace } from "$types/btcmap-api/SearchedPlace";
@@ -36,7 +37,7 @@ export type NearbyPlace = {
 };
 
 export const nearbyPlaces = (
-	origin: { id: number; lat: number; lon: number },
+	origin: Pick<Place, "id" | "lat" | "lon">,
 	rows: SearchedPlace[],
 ): NearbyPlace[] =>
 	rows
