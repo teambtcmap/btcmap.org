@@ -540,7 +540,12 @@
 		"community": "Community",
 		"supertagger": "Supertagger",
 		"communityFallbackDescription": "Trova posti dove spendere bitcoin a {name}. Sfoglia i commercianti, guarda le statistiche della community e connettiti con i contatti locali.",
-		"countryFallbackDescription": "Trova posti dove spendere bitcoin in {name}. Sfoglia i commercianti, guarda le statistiche del paese ed esplora le community locali."
+		"countryFallbackDescription": "Trova posti dove spendere bitcoin in {name}. Sfoglia i commercianti, guarda le statistiche del paese ed esplora le community locali.",
+		"merchantDescription": "{name} accetta bitcoin ({methods}).",
+		"merchantDescriptionNoMethods": "{name} accetta bitcoin.",
+		"merchantDescriptionAddress": "Indirizzo: {address}.",
+		"merchantDescriptionVerified": "Ultima verifica il {date}.",
+		"merchantDescriptionDeleted": "Il commerciante {name} è stato rimosso da BTC Map e potrebbe non accettare più bitcoin."
 	},
 	"communityMap": {
 		"viewCommunity": "Visualizza community",

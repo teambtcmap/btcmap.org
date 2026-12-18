@@ -494,6 +494,26 @@ export const formatVerifiedHuman = (
 	}).format(parsedDate);
 };
 
+// An absolute date for text that outlives the visit, such as meta tags:
+// "23 August 2026" / "23. August 2026". `new Date` reads a date-only string
+// as UTC midnight and the format reads it back in UTC, so `verified_at`
+// keeps its day on the server and in every reader's time zone.
+export const formatLongDate = (
+	isoDateString: string | undefined,
+	locale: string | null | undefined,
+): string | undefined => {
+	if (!isoDateString) return undefined;
+	const date = new Date(isoDateString);
+	if (Number.isNaN(date.getTime())) return undefined;
+
+	return new Intl.DateTimeFormat(dateLocale(supportedLocale(locale ?? "en")), {
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		timeZone: "UTC",
+	}).format(date);
+};
+
 // Cache for enhanced place data — keyed separately from the raw details
 // cache in #lib/placeDetails because the entries here carry the normalized
 // osm:contact:* social fallbacks

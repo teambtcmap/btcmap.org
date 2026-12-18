@@ -21,6 +21,7 @@ import {
 	buildMetaDescription,
 	calculateDistance,
 	formatDistance,
+	formatLongDate,
 	formatNearbyPillCount,
 	formatVerifiedHuman,
 	getCommunitiesAtCoordinates,
@@ -742,5 +743,27 @@ describe("formatVerifiedHuman", () => {
 			"3 days ago",
 		);
 		expect(formatVerifiedHuman(at(2026, 5, 15), "xx")).toBe("15 June");
+	});
+});
+
+describe("formatLongDate", () => {
+	it("writes day, month and year in the app language, day first in English", () => {
+		expect(formatLongDate("2026-08-23", "en")).toBe("23 August 2026");
+		expect(formatLongDate("2026-08-23", "de")).toBe("23. August 2026");
+	});
+
+	it("reads the date in UTC, so a timestamp near midnight keeps its day in every time zone", () => {
+		expect(formatLongDate("2026-08-23T23:30:00Z", "en")).toBe("23 August 2026");
+		expect(formatLongDate("2026-08-23T00:30:00Z", "en")).toBe("23 August 2026");
+	});
+
+	it("falls back to English for an unknown or malformed locale", () => {
+		expect(formatLongDate("2026-08-23", "xx")).toBe("23 August 2026");
+		expect(formatLongDate("2026-08-23", "en_US!")).toBe("23 August 2026");
+	});
+
+	it("returns undefined without a date or for one it can't read", () => {
+		expect(formatLongDate(undefined, "en")).toBeUndefined();
+		expect(formatLongDate("not a date", "en")).toBeUndefined();
 	});
 });

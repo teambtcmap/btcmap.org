@@ -7,6 +7,10 @@ import { toStore } from "svelte/store";
 import { startBoost } from "#lib/boost.js";
 import { commentAnchorFromHash, commentDomId } from "#lib/commentPermalink.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import {
+	merchantCanonicalUrl,
+	merchantMetaDescription,
+} from "#lib/merchantMeta.js";
 import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
@@ -69,6 +73,17 @@ $: name = data.name;
 $: placeName = localizedName || name;
 $: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
+
+// Both /merchant/<id> and /merchant/<osm type>:<osm id> name the numeric URL
+$: canonicalUrl = merchantCanonicalUrl(data.placeData.id);
+// $locale is passed so a language switch rebuilds the text: $_ keeps the
+// same function for every language
+$: metaDescription = merchantMetaDescription(
+	data.placeData,
+	displayName,
+	(key, values) => $_(key, { values }),
+	$locale,
+);
 $: heroIcon = deletedAt
 	? "skull"
 	: icon && icon !== "question_mark"
@@ -144,6 +159,10 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 <svelte:head>
 	<title>{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}</title>
+	<link rel="canonical" href={canonicalUrl} />
+	<meta name="description" content={metaDescription} />
+	<meta property="og:description" content={metaDescription} />
+	<meta name="twitter:description" content={metaDescription} />
 	<meta property="og:image" content={ogImage} />
 	<meta property="og:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />
 	<meta name="twitter:title" content="{placeName ? placeName + ' - ' : ''}BTC Map - {$_('meta.merchant')}" />

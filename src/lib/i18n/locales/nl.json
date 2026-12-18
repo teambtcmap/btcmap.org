@@ -540,7 +540,12 @@
 		"community": "Community",
 		"supertagger": "Supertagger",
 		"communityFallbackDescription": "Ontdek locaties in {name} waar je met Bitcoin kunt betalen. Bekijk het overzicht van ondernemers, de communitystatistieken en kom in contact met lokale leden.",
-		"countryFallbackDescription": "Ontdek locaties in {name} waar je met Bitcoin kunt betalen. Bekijk het overzicht van ondernemers, de nationale statistieken en leer lokale community's kennen."
+		"countryFallbackDescription": "Ontdek locaties in {name} waar je met Bitcoin kunt betalen. Bekijk het overzicht van ondernemers, de nationale statistieken en leer lokale community's kennen.",
+		"merchantDescription": "{name} accepteert bitcoin ({methods}).",
+		"merchantDescriptionNoMethods": "{name} accepteert bitcoin.",
+		"merchantDescriptionAddress": "Adres: {address}.",
+		"merchantDescriptionVerified": "Laatst geverifieerd op {date}.",
+		"merchantDescriptionDeleted": "{name} is van BTC Map verwijderd en accepteert mogelijk geen bitcoin meer."
 	},
 	"communityMap": {
 		"viewCommunity": "Bekijk Community",
