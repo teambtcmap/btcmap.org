@@ -156,8 +156,8 @@ onDestroy(() => {
 			{/if}
 
 			{#if openingHours}
-				<div class="flex items-center space-x-2">
-					<Icon w="16" h="16" icon="schedule" type="material" class="shrink-0" />
+				<div class="flex items-start space-x-2">
+					<Icon w="16" h="16" icon="schedule" type="material" class="mt-0.5 shrink-0" />
 					<div class="text-sm">
 						<OpeningHoursWeek
 							hours={openingHours}

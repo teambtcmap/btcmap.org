@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	formatDayHours,
+	formatDayRanges,
 	openingHoursParts,
 	upcomingOpeningHours,
 	weekdayName,
@@ -183,15 +184,15 @@ describe("upcomingOpeningHours", () => {
 	});
 });
 
-describe("formatDayHours", () => {
-	const day = (ranges: [Date, Date][], allDay = false) => ({
-		date: new Date(2026, 11, 16),
-		allDay,
-		ranges: ranges.map(([from, to]) => ({ from, to })),
-	});
-	const at = (date: number, hours: number, minutes = 0) =>
-		new Date(2026, 11, date, hours, minutes);
+const day = (ranges: [Date, Date][], allDay = false) => ({
+	date: new Date(2026, 11, 16),
+	allDay,
+	ranges: ranges.map(([from, to]) => ({ from, to })),
+});
+const at = (date: number, hours: number, minutes = 0) =>
+	new Date(2026, 11, date, hours, minutes);
 
+describe("formatDayHours", () => {
 	it("writes the times as the language does", () => {
 		const opening = day([[at(16, 9, 30), at(16, 16)]]);
 		expect(formatDayHours(opening, "en-US", LABELS)).toBe("9:30 AM – 4:00 PM");
@@ -214,6 +215,26 @@ describe("formatDayHours", () => {
 	it("says closed for a day without hours and all day for one open throughout", () => {
 		expect(formatDayHours(day([]), "en-US", LABELS)).toBe("Closed");
 		expect(formatDayHours(day([], true), "en-US", LABELS)).toBe("All day");
+	});
+});
+
+describe("formatDayRanges", () => {
+	it("gives each range of a day on its own, for a list that puts one per line", () => {
+		expect(
+			formatDayRanges(
+				day([
+					[at(16, 10), at(16, 13)],
+					[at(16, 15), at(16, 18)],
+				]),
+				"en-US",
+				LABELS,
+			),
+		).toEqual(["10:00 AM – 1:00 PM", "3:00 PM – 6:00 PM"]);
+	});
+
+	it("gives one line for a closed day and for one open all day", () => {
+		expect(formatDayRanges(day([]), "de", LABELS)).toEqual(["Closed"]);
+		expect(formatDayRanges(day([], true), "de", LABELS)).toEqual(["All day"]);
 	});
 });
 

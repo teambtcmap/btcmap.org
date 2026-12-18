@@ -4,6 +4,7 @@ import { trackEvent } from "#lib/analytics.js";
 import { _, locale } from "#lib/i18n/index.js";
 import {
 	formatDayHours,
+	formatDayRanges,
 	openingHoursParts,
 	upcomingOpeningHours,
 	weekdayName,
@@ -43,7 +44,7 @@ const labels = $derived({
 
 {#if days}
 	<details
-		class="group {align === 'end' ? 'text-right' : 'text-left'}"
+		class="group break-normal {align === 'end' ? 'text-right' : 'text-left'}"
 		ontoggle={(event) =>
 			trackEvent('opening_hours_toggle', { open: event.currentTarget.open, source })}
 	>
@@ -63,8 +64,12 @@ const labels = $derived({
 		<ul class="mt-2 w-fit space-y-1 {align === 'end' ? 'ml-auto' : ''}">
 			{#each days as day, i (day.date.getTime())}
 				<li class="flex justify-between gap-6 {i === 0 ? 'font-semibold' : ''}">
-					<span class="text-left">{weekdayName(day.date, language)}</span>
-					<span class="text-right">{formatDayHours(day, language, labels)}</span>
+					<span class="text-left whitespace-nowrap">{weekdayName(day.date, language)}</span>
+					<span class="flex flex-col items-end text-right whitespace-nowrap">
+						{#each formatDayRanges(day, language, labels) as range, r (r)}
+							<span>{range}</span>
+						{/each}
+					</span>
 				</li>
 			{/each}
 		</ul>

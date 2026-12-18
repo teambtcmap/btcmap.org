@@ -78,23 +78,31 @@ export const upcomingOpeningHours = (
 	});
 };
 
-export const formatDayHours = (
+// One entry per range, for the week's list, which puts each on its own line
+// so a narrow card doesn't break a range in two
+export const formatDayRanges = (
 	day: DayHours,
 	locale: string,
 	labels: DayLabels,
-): string => {
-	if (day.allDay) return labels.allDay;
-	if (!day.ranges.length) return labels.closed;
+): string[] => {
+	if (day.allDay) return [labels.allDay];
+	if (!day.ranges.length) return [labels.closed];
 	const time = new Intl.DateTimeFormat(locale, {
 		hour: "numeric",
 		minute: "2-digit",
 	});
 	// Each end on its own: formatRange writes the dates in full once a range
 	// runs past midnight
-	return day.ranges
-		.map(({ from, to }) => `${time.format(from)} – ${time.format(to)}`)
-		.join(", ");
+	return day.ranges.map(
+		({ from, to }) => `${time.format(from)} – ${time.format(to)}`,
+	);
 };
+
+export const formatDayHours = (
+	day: DayHours,
+	locale: string,
+	labels: DayLabels,
+): string => formatDayRanges(day, locale, labels).join(", ");
 
 export const weekdayName = (date: Date, locale: string): string =>
 	new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date);
