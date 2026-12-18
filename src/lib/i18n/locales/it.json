@@ -288,6 +288,7 @@
 		"commentsCount": "Commenti ({count})",
 		"unknown": "Sconosciuto",
 		"distanceAway": "{distance} di distanza",
+		"nearby": "Nelle vicinanze",
 		"deletedBanner": "Questo commerciante è stato rimosso.",
 		"deletedNotice": "Questo commerciante è stato rimosso da BTC Map e potrebbe non accettare più Bitcoin.",
 		"deletedDetail": "I dati mostrati di seguito sono obsoleti e solo a scopo di riferimento.",

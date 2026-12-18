@@ -32,6 +32,7 @@ import MerchantComment from "./components/MerchantComment.svelte";
 import MerchantDetailsPanel from "./components/MerchantDetailsPanel.svelte";
 import MerchantEvent from "./components/MerchantEvent.svelte";
 import MerchantHero from "./components/MerchantHero.svelte";
+import MerchantNearby from "./components/MerchantNearby.svelte";
 import MerchantTabs from "./components/MerchantTabs.svelte";
 import MerchantVerifyRow from "./components/MerchantVerifyRow.svelte";
 import { browser } from "$app/env";
@@ -192,7 +193,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 <div class="mx-auto my-10 max-w-5xl text-left md:my-16">
 	<div
-		class="space-y-4 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0"
+		class="space-y-4 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-8 lg:space-y-0"
 	>
 		<!-- identity + primary actions -->
 		<div class="space-y-4">
@@ -256,7 +257,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		</div>
 
 		<!-- content: static details (pinned) + comments / activity feed -->
-		<div class="space-y-6">
+		<div class="space-y-6 lg:row-span-2">
 			<!-- Semi-static reference info pinned above the feed so it never
 			     scrolls away behind dynamic comments/activity. -->
 			<section>
@@ -315,6 +316,15 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 				</svelte:fragment>
 			</MerchantTabs>
 		</div>
+
+		<!-- Nearby places: under the card column on desktop, after the feed on
+		     mobile (#1782). The feed spans both rows; the 1fr row takes its
+		     extra height, so this sits right below the card column. -->
+		{#if data.nearby.length}
+			<div class="pt-2 lg:col-start-1 lg:pt-0">
+				<MerchantNearby places={data.nearby} {lat} lon={long} />
+			</div>
+		{/if}
 	</div>
 </div>
 

@@ -3,6 +3,7 @@ import type { GeoJSON, Geometry, MultiPolygon, Polygon } from "geojson";
 import type { BoostSource } from "#lib/analytics.js";
 import type en from "#lib/i18n/locales/en.json";
 import type { MobileNavIconName } from "#lib/icons/types.js";
+import type { NearbyPlace } from "#lib/nearbyPlaces.js";
 
 // Aliased: this module also exports its own v2 activity `Event` type.
 import type { AreaReport } from "$types/btcmap-api/AreaReport";
@@ -153,6 +154,8 @@ export type MerchantPageData = {
 	countryCode?: PlaceArea["alias"];
 	// The country page Details links to
 	country?: MerchantCountry;
+	// The nearest places, nearest first (#1782)
+	nearby: NearbyPlace[];
 	activity: MerchantActivityEvent[];
 	// Additional fields from Element data
 	icon?: string;
