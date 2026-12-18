@@ -32,6 +32,9 @@ import { page } from "$app/state";
 
 let { data, children }: LayoutProps = $props();
 
+// Routes whose pages write their own description tags
+const OWN_DESCRIPTION_PREFIXES = ["/community/", "/country/", "/merchant/"];
+
 // Apply language from URL param site-wide (e.g. /map?language=bg for embedded maps).
 // On /communities/map, ?communityLang= filters communities; ?language= sets UI locale.
 // afterNavigate fires on mount and after every client-side navigation — the
@@ -103,8 +106,9 @@ onDestroy(() => {
 </script>
 
 <svelte:head>
-	<!-- Pages that write their own description: one tag each, not two -->
-	{#if !data.pathname.startsWith('/community/') && !data.pathname.startsWith('/country/') && !data.pathname.startsWith('/merchant/')}
+	<!-- Pages that write their own description: one tag each, not two. Their
+	     error pages write none, so they keep the site-wide one -->
+	{#if page.error || !OWN_DESCRIPTION_PREFIXES.some((prefix) => data.pathname.startsWith(prefix))}
 		<meta
 			name="description"
 			content="Find places to spend sats wherever you are."
