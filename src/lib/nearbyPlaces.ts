@@ -24,7 +24,7 @@ export const NEARBY_FIELDS = [
 	"opening_hours",
 ] as const satisfies (keyof SearchedPlace)[];
 
-export type NearbyPlace = {
+export type NearbyListing = {
 	id: SearchedPlace["id"];
 	name: SearchedPlace["name"];
 	localizedName?: SearchedPlace["localized_name"];
@@ -39,7 +39,7 @@ export type NearbyPlace = {
 export const nearbyPlaces = (
 	origin: Pick<Place, "id" | "lat" | "lon">,
 	rows: SearchedPlace[],
-): NearbyPlace[] =>
+): NearbyListing[] =>
 	rows
 		.filter(
 			(row) =>

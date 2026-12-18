@@ -5,7 +5,7 @@ import {
 	getIconColorWithFallback,
 } from "#lib/categoryMapping.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
-import type { NearbyPlace } from "#lib/nearbyPlaces.js";
+import type { NearbyListing } from "#lib/nearbyPlaces.js";
 import { formatDistance, isInUnitedStates } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
@@ -16,7 +16,7 @@ import { resolve } from "$app/paths";
 // when this one is closed, without going back to the map. Distances in the
 // units of the place's country, as the map list does for the visitor's.
 type Props = {
-	places: NearbyPlace[];
+	places: NearbyListing[];
 	lat: number;
 	lon: number;
 };
