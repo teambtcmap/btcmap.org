@@ -7,7 +7,8 @@ import SaveButton from "$components/SaveButton.svelte";
 import StaticMapPreview from "$components/StaticMapPreview.svelte";
 
 // Compact identity hero: a non-interactive map preview with Save +
-// "Open map" overlaid on top and the name/address on a scrim below.
+// "Open map" overlaid on top, and the name and address below the map, where
+// they wrap instead of being cut off (#1777).
 type Props = {
 	id: MerchantPageData["id"];
 	name: string;
@@ -36,11 +37,12 @@ let {
      fixes Blink/WebKit, but Firefox's GPU compositor ignores ancestor
      overflow AND clip-path for the canvas layer — only a radius on the
      canvas itself clips reliably everywhere. 23px = the section's 1.5rem
-     minus its 1px border, so the curves stay concentric. -->
+     minus its 1px border, so the curves stay concentric. Only the top
+     corners: the name block closes the card below the map. -->
 <section
-	class="isolate overflow-hidden rounded-3xl border border-gray-300 dark:border-white/20 dark:bg-white/5 [&_.maplibregl-canvas]:rounded-[23px]"
+	class="isolate overflow-hidden rounded-3xl border border-gray-300 dark:border-white/20 dark:bg-white/5 [&_.maplibregl-canvas]:rounded-t-[23px]"
 >
-	<div class="relative h-52">
+	<div class="relative h-40">
 		<StaticMapPreview {lat} {long} />
 
 		<!-- location marker, centred on the merchant -->
@@ -77,30 +79,28 @@ let {
 				</svg>
 			</a>
 		</div>
+	</div>
 
+	<div class="flex items-start gap-3 p-4">
 		<div
-			class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-3 bg-gradient-to-t from-white via-white/85 to-transparent px-4 pt-12 pb-4 dark:from-[#0f0f10] dark:via-[#0f0f10]/70"
+			class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full {deleted
+				? 'bg-gray-400 dark:bg-gray-600'
+				: boosted
+					? 'bg-bitcoin'
+					: 'bg-link'}"
 		>
-			<div
-				class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full ring-2 ring-white dark:ring-[#0f0f10] {deleted
-					? 'bg-gray-400 dark:bg-gray-600'
-					: boosted
-						? 'bg-bitcoin'
-						: 'bg-link'}"
-			>
-				<Icon w="26" h="26" class="text-white" {icon} type="material" />
-			</div>
-			<div class="min-w-0">
-				<h1 class="truncate text-2xl leading-tight font-semibold text-primary dark:text-white">
-					{name}
-					{#if deleted}
-						<span class="text-base text-red-600 dark:text-red-400">(Deleted)</span>
-					{/if}
-				</h1>
-				{#if address}
-					<p class="truncate text-sm text-body dark:text-white/70">{address}</p>
+			<Icon w="26" h="26" class="text-white" {icon} type="material" />
+		</div>
+		<div class="min-w-0">
+			<h1 class="text-2xl leading-tight font-semibold break-words text-primary dark:text-white">
+				{name}
+				{#if deleted}
+					<span class="text-base text-red-600 dark:text-red-400">(Deleted)</span>
 				{/if}
-			</div>
+			</h1>
+			{#if address}
+				<p class="mt-1 text-sm break-words text-body dark:text-white/70">{address}</p>
+			{/if}
 		</div>
 	</div>
 </section>
