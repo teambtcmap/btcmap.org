@@ -20,6 +20,7 @@ import type {
 import { isValidPlaceId } from "#lib/utils.js";
 
 import type { PageServerLoad } from "./$types";
+import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 
 async function fetchJson<T>(
 	fetch: typeof globalThis.fetch,
@@ -83,7 +84,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 				).then((data) => data ?? []),
 				// Its country's ISO code orders the structured data's street
 				// address: few places carry an addr:country tag of their own
-				fetchJson<MerchantArea[]>(
+				fetchJson<PlaceArea[]>(
 					fetch,
 					`${API_BASE}/v4/places/${encodedId}/areas?type=country`,
 				).then((data) => data ?? []),
@@ -130,7 +131,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			lon,
 			comments,
 			areas,
-			countryCode: countryAreas[0]?.tags.iso_a2,
+			countryCode: countryAreas[0]?.alias,
 			activity,
 			// Additional processed fields
 			icon,

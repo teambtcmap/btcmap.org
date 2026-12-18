@@ -7,6 +7,7 @@ import type { MobileNavIconName } from "#lib/icons/types.js";
 // Aliased: this module also exports its own v2 activity `Event` type.
 import type { AreaReport } from "$types/btcmap-api/AreaReport";
 import type { Event as ApiEvent } from "$types/btcmap-api/Event";
+import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 
 // nominatim.openstreetmap.org API
 // https://nominatim.org/release-docs/latest/api/Search
@@ -54,7 +55,6 @@ export type AreaTags = {
 	url_alias: string;
 	geo_json: GeoJSON;
 	"icon:square": string; // countries don't have this tag yet
-	iso_a2?: string; // countries only: ISO 3166-1 alpha-2, e.g. "DE"
 	organization?: string;
 	language?: string;
 	population?: string;
@@ -143,8 +143,9 @@ export type MerchantPageData = {
 	lon: number;
 	comments: MerchantComment[];
 	areas: MerchantArea[];
-	// ISO 3166-1 alpha-2 code of the country area the place sits in
-	countryCode?: AreaTags["iso_a2"];
+	// Alias of the country area the place sits in: its ISO 3166-1 alpha-2
+	// code, lowercase ("de")
+	countryCode?: PlaceArea["alias"];
 	activity: MerchantActivityEvent[];
 	// Additional fields from Element data
 	icon?: string;

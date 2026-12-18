@@ -1,5 +1,6 @@
+import { OSM_DAYS } from "#lib/openingHours.js";
 import { safeHttpUrl } from "#lib/safeUrl.js";
-import type { Place } from "#lib/types.js";
+import type { MerchantPageData, Place } from "#lib/types.js";
 
 // schema.org structured data for the merchant page: what kind of business a
 // place is, where it is, when it opens and that it takes bitcoin. Every value
@@ -70,26 +71,65 @@ const PAYMENT_METHODS = [
 // One rule of a plain week: "Mo-Fr 09:00-18:00", "Sa,Su 10:00-14:00". OSM
 // allows far more (holidays, "off", several spans, 24/7); a value with any
 // other rule gets no openingHours rather than a wrong one.
-const DAY = "(?:Mo|Tu|We|Th|Fr|Sa|Su)";
+type OsmDay = (typeof OSM_DAYS)[number];
+const DAY = `(?:${OSM_DAYS.join("|")})`;
 const DAYS = `${DAY}(?:-${DAY})?`;
 const PLAIN_RULE = new RegExp(
-	`^${DAYS}(?:,${DAYS})* \\d{2}:\\d{2}-\\d{2}:\\d{2}$`,
+	`^(${DAYS}(?:,${DAYS})*) (\\d{2}):(\\d{2})-(\\d{2}):(\\d{2})$`,
 );
 
-const openingHours = (value: string | undefined): string[] | undefined => {
+const DAY_INDEX = new Map<string, number>(OSM_DAYS.map((day, i) => [day, i]));
+
+// "Fr-Mo" is Fr, Sa, Su and Mo
+const ruleDays = (list: string): OsmDay[] =>
+	list.split(",").flatMap((range) => {
+		const [from = "", to = from] = range.split("-");
+		const start = DAY_INDEX.get(from) ?? 0;
+		const end = DAY_INDEX.get(to) ?? 0;
+		const length = ((end - start + 7) % 7) + 1;
+		return Array.from({ length }, (_, i) => OSM_DAYS[(start + i) % 7]);
+	});
+
+// 00:00 to 24:00: OSM writes past midnight as 26:00, schema.org doesn't
+const isClockTime = (hours = "", minutes = ""): boolean =>
+	Number(minutes) < 60 && Number(hours) * 60 + Number(minutes) <= 24 * 60;
+
+const plainOpeningHoursRules = (
+	value: string | undefined,
+): string[] | undefined => {
 	if (!value) return undefined;
 	const rules = value
 		.split(";")
 		.map((rule) => rule.trim())
 		.filter(Boolean);
-	return rules.length > 0 && rules.every((rule) => PLAIN_RULE.test(rule))
-		? rules
-		: undefined;
+	if (rules.length === 0) return undefined;
+
+	// In OSM a later rule replaces an earlier one for the days they share;
+	// schema.org adds them up, so a shared day would gain hours it hasn't
+	const covered = new Set<OsmDay>();
+	for (const rule of rules) {
+		const match = PLAIN_RULE.exec(rule);
+		if (!match) return undefined;
+		const [, days = "", fromHours, fromMinutes, toHours, toMinutes] = match;
+		if (
+			!isClockTime(fromHours, fromMinutes) ||
+			!isClockTime(toHours, toMinutes)
+		) {
+			return undefined;
+		}
+		const ruleDaySet = new Set(ruleDays(days));
+		if ([...ruleDaySet].some((day) => covered.has(day))) return undefined;
+		for (const day of ruleDaySet) covered.add(day);
+	}
+	return rules;
 };
 
 // `areaCountry` is the ISO code of the country area the place sits in: only
 // about one place in ten has an addr:country tag
-const postalAddress = (place: JsonLdPlace, areaCountry?: string) => {
+const postalAddress = (
+	place: JsonLdPlace,
+	areaCountry: MerchantPageData["countryCode"],
+) => {
 	const street = place["osm:addr:street"];
 	const number = place["osm:addr:housenumber"];
 	const postcode = place["osm:addr:postcode"];
@@ -115,7 +155,7 @@ const postalAddress = (place: JsonLdPlace, areaCountry?: string) => {
 export const placeJsonLd = (
 	place: JsonLdPlace,
 	url: string,
-	areaCountry?: string,
+	areaCountry?: MerchantPageData["countryCode"],
 ): Record<string, unknown> | undefined => {
 	if (place.deleted_at || !place.name) return undefined;
 
@@ -128,7 +168,7 @@ export const placeJsonLd = (
 	);
 	const telephone = place.phone ?? place["osm:contact:phone"];
 	const address = postalAddress(place, areaCountry);
-	const hours = openingHours(place.opening_hours);
+	const hours = plainOpeningHoursRules(place.opening_hours);
 
 	return {
 		"@context": "https://schema.org",

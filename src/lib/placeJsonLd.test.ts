@@ -167,6 +167,37 @@ describe("placeJsonLd", () => {
 		expect(hours("Mo-Fr 09:00-12:00,13:00-18:00")).toBeUndefined();
 	});
 
+	it("gives no opening hours when a later rule replaces an earlier one's day", () => {
+		const hours = (opening_hours: string) =>
+			placeJsonLd({ ...minimal, opening_hours }, url)?.openingHours;
+		// In OSM, Mo-Fr here means evenings only; schema.org would add the lunch
+		expect(hours("Mo-Sa 11:30-14:00; Mo-Fr 19:00-22:00")).toBeUndefined();
+		expect(hours("Mo-Fr 09:00-18:00; Fr 09:00-14:00")).toBeUndefined();
+		expect(hours("Mo,We 09:00-18:00; Tu,Th 10:00-14:00")).toEqual([
+			"Mo,We 09:00-18:00",
+			"Tu,Th 10:00-14:00",
+		]);
+	});
+
+	it("handles day ranges that wrap past Sunday", () => {
+		const hours = (opening_hours: string) =>
+			placeJsonLd({ ...minimal, opening_hours }, url)?.openingHours;
+		expect(hours("Fr-Mo 10:00-18:00; Tu-Th 12:00-20:00")).toEqual([
+			"Fr-Mo 10:00-18:00",
+			"Tu-Th 12:00-20:00",
+		]);
+		expect(hours("Sa-Mo 10:00-18:00; Mo 12:00-20:00")).toBeUndefined();
+	});
+
+	it("gives no opening hours for times past midnight", () => {
+		const hours = (opening_hours: string) =>
+			placeJsonLd({ ...minimal, opening_hours }, url)?.openingHours;
+		expect(hours("Fr,Sa 18:00-26:00")).toBeUndefined();
+		expect(hours("Mo-Fr 24:30-25:00")).toBeUndefined();
+		expect(hours("Mo-Fr 09:60-18:00")).toBeUndefined();
+		expect(hours("Mo-Fr 00:00-24:00")).toEqual(["Mo-Fr 00:00-24:00"]);
+	});
+
 	it("links only an http(s) website", () => {
 		expect(
 			placeJsonLd({ ...minimal, website: "javascript:alert(1)" }, url)?.sameAs,
