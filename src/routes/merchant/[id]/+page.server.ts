@@ -1,6 +1,7 @@
 import { error, isHttpError } from "@sveltejs/kit";
 
 import { API_BASE } from "#lib/api-base.js";
+import { merchantCountry } from "#lib/merchantCountry.js";
 import { completePlaceUrl } from "#lib/placeDetails.js";
 import {
 	buildOsmTags,
@@ -82,8 +83,9 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 					fetch,
 					`${API_BASE}/v4/places/${encodedId}/areas?type=community`,
 				).then((data) => data ?? []),
-				// Its country's ISO code orders the structured data's street
-				// address: few places carry an addr:country tag of their own
+				// The country the place sits in: its ISO code orders the structured
+				// data's street address (few places carry an addr:country tag of
+				// their own), and Details links to its country page
 				fetchJson<PlaceArea[]>(
 					fetch,
 					`${API_BASE}/v4/places/${encodedId}/areas?type=country`,
@@ -132,6 +134,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			comments,
 			areas,
 			countryCode: countryAreas[0]?.alias,
+			country: merchantCountry(countryAreas),
 			activity,
 			// Additional processed fields
 			icon,

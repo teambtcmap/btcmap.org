@@ -20,6 +20,16 @@ export const communityAreaConfig: AreaSectionConfig = {
 		!!tags.continent,
 };
 
+// The tags a country page needs besides its outline. A place's country area
+// comes without the outline, so the place page checks these alone before it
+// links the country (#1784)
+export const hasCountryPageTags = (tags: Record<string, unknown>): boolean =>
+	tags.type === "country" &&
+	typeof tags.name === "string" &&
+	!!tags.name &&
+	!!tags.url_alias &&
+	validateContinents(tags.continent);
+
 export const countryAreaConfig: AreaSectionConfig = {
 	notFoundMessage: "Country Not Found",
 	// Alphanumeric, underscores, and hyphens only.
@@ -27,12 +37,7 @@ export const countryAreaConfig: AreaSectionConfig = {
 	// The tags the section pages render from — previously enforced client-side
 	// via the $areas-lookup filter. (The old lookup's two-letter-id
 	// disambiguation is obsolete: the v3 slug fetch resolves directly.)
-	hasRequiredTags: (tags) =>
-		tags.type === "country" &&
-		!!tags.geo_json &&
-		!!tags.name &&
-		!!tags.continent &&
-		validateContinents(tags.continent),
+	hasRequiredTags: (tags) => hasCountryPageTags(tags) && !!tags.geo_json,
 };
 
 // The literal section loaders (one per type × section) differ only in

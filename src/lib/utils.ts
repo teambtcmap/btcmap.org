@@ -232,7 +232,10 @@ export function debounce(func: (e?: any) => void, timeout = 500) {
 	return debouncedFn;
 }
 
-export const validateContinents = (continent: Continents) =>
+export const validateContinents = (
+	continent: unknown,
+): continent is Continents =>
+	typeof continent === "string" &&
 	[
 		"africa",
 		"asia",

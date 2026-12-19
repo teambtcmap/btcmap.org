@@ -122,6 +122,7 @@ type EventPayloads = {
 	login_nostr_saved_click: { method: "saved" };
 	login_nostr_success: { method: NostrSignMethod };
 	login_password_success: undefined;
+	merchant_country_click: undefined;
 	merchant_list_item_click: { mode: MerchantListMode };
 	merchant_name_click: undefined;
 	merchant_profile_click: undefined;
