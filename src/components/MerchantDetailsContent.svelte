@@ -474,10 +474,12 @@ async function fetchComments(placeId: number) {
 	{/if}
 
 	<!-- Comments Section: always shown with its entry point, except on a deleted
-	     place without comments -->
+	     place without comments. The label, the empty state, the box and the
+	     list sit 12 px apart, so the box neither runs into the hint above it
+	     nor reads as the first card of the list below it -->
 	{#if !merchant.deleted_at || comments.length > 0 || commentsLoading || commentsError}
-		<div class="border-t border-gray-200 pt-4 dark:border-white/10">
-			<span class="mb-2 block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
+		<div class="flex flex-col gap-3 border-t border-gray-200 pt-4 dark:border-white/10">
+			<span class="block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
 			<CommentEntry
 				layout="drawer"
 				empty={!commentsLoading && !commentsError && comments.length === 0}
