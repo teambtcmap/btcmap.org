@@ -5,6 +5,7 @@ import { SvelteSet } from "svelte/reactivity";
 import type { PlacePhotoOpenVia, PlacePhotoSource } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
+import type { PlaceLayout } from "#lib/placeLayout.js";
 import type { StripScrollState } from "#lib/placePhotos.js";
 import {
 	leadSlideIndex,
@@ -22,13 +23,17 @@ import StripChevron from "$components/StripChevron.svelte";
 
 import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
 
-// The place page's photo lead (#1779). Below lg the first photo fills the
-// width and swipes on to the rest, with a counter. At lg+ a grid: the first
-// photo large over two 200px rows, up to two beside it, with Add photo and
-// All photos (N) on the last tile. PlacePhotos owns the data, the uploads and
-// the viewer; this draws the photos and reports clicks.
+// The photo lead (#1779). On the page below lg, and in the map drawer at
+// every width, the first photo fills the width and swipes on to the rest,
+// with a counter. On the page at lg+ a grid: the first photo large over two
+// 200px rows, up to two beside it, with Add photo and All photos (N) on the
+// last tile. PlacePhotos owns the data, the uploads and the viewer; this
+// draws the photos and reports clicks.
 type Props = {
 	placeId: number;
+	// drawer: the swipe alone, inside the drawer's padding, rounded. The
+	// drawer is phone-wide on desktop too, so the grid never applies there.
+	layout: PlaceLayout;
 	photos: PlaceImage[];
 	// Uploads in flight and where their photos will land (see PlacePhotos)
 	uploading: number;
@@ -43,6 +48,7 @@ type Props = {
 
 let {
 	placeId,
+	layout,
 	photos,
 	uploading,
 	uploadSpot,
@@ -170,8 +176,15 @@ const PILL_CLASS =
 	"flex w-fit items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-left text-sm font-semibold text-primary shadow-md transition-colors hover:bg-white dark:bg-dark/90 dark:text-white dark:hover:bg-dark";
 // Below lg: a 4:3 photo across the screen, capped so a tablet's isn't
 // taller than the screen. lg+: the grid cell.
-const SLIDE_SIZE_CLASS =
+const PAGE_SLIDE_SIZE_CLASS =
 	"aspect-[4/3] max-h-[28rem] w-full lg:aspect-auto lg:h-full lg:max-h-none";
+// The breakpoint classes below answer the viewport, not the drawer's width:
+// in the drawer they are left out
+const page = $derived(layout === "page");
+const slideSize = $derived(
+	page ? PAGE_SLIDE_SIZE_CLASS : "aspect-[4/3] w-full rounded-xl",
+);
+const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 </script>
 
 {#snippet uploadSpinner(size: 'slide' | 'pill')}
@@ -188,10 +201,10 @@ const SLIDE_SIZE_CLASS =
 	{#each { length: uploading } as _placeholder, i (i)}
 		<!-- The status sits inside: the list's children stay listitems -->
 		<li
-			class="w-full shrink-0 snap-start lg:col-span-full lg:row-span-2 {photos.length ? 'lg:hidden' : ''}"
+			class="w-full shrink-0 snap-start {page ? `lg:col-span-full lg:row-span-2 ${photos.length ? 'lg:hidden' : ''}` : ''}"
 			data-upload-spot={i === 0 ? '' : undefined}
 		>
-			<div class="flex items-center justify-center bg-gray-100 lg:rounded-xl dark:bg-white/5 {SLIDE_SIZE_CLASS}">
+			<div class="flex items-center justify-center bg-gray-100 dark:bg-white/5 {slideCorners} {slideSize}">
 				{@render uploadSpinner('slide')}
 			</div>
 		</li>
@@ -200,18 +213,18 @@ const SLIDE_SIZE_CLASS =
 
 <!-- Full-bleed below lg; the bleed sits on this wrapper so the chevrons and
      the counter line up with the strip's edges -->
-<div class="relative -mx-4 lg:mx-0">
+<div class="relative {page ? '-mx-4 lg:mx-0' : ''}">
 	<div
 		bind:this={strip}
 		onscroll={updateScrollState}
-		class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+		class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden {page ? 'lg:overflow-visible' : ''}"
 	>
 		<!-- role="list": Tailwind's list-style: none makes Safari/VoiceOver drop
 		     the implicit list role, and with it "list, 6 items" -->
 		<ul
 			bind:this={slideList}
 			role="list"
-			class="flex w-full lg:grid lg:grid-rows-[200px_200px] lg:gap-2 {grid.columns === 2 ? 'lg:grid-cols-[2fr_1fr]' : 'lg:grid-cols-1'}"
+			class="flex w-full {page ? `lg:grid lg:grid-rows-[200px_200px] lg:gap-2 ${grid.columns === 2 ? 'lg:grid-cols-[2fr_1fr]' : 'lg:grid-cols-1'}` : 'gap-2'}"
 		>
 			{#each photos as photo, i (photo.id)}
 				{#if i === uploadSpot}
@@ -220,7 +233,7 @@ const SLIDE_SIZE_CLASS =
 				<!-- The first tile, and a lone second one, span both rows; the
 				     photos past the grid stay in the phone's swipe -->
 				<li
-					class="relative w-full shrink-0 snap-start {i === 0 || (i === 1 && grid.tiles === 2) ? 'lg:row-span-2' : ''} {i >= grid.tiles ? 'lg:hidden' : ''}"
+					class="relative w-full shrink-0 snap-start {page && (i === 0 || (i === 1 && grid.tiles === 2)) ? 'lg:row-span-2' : ''} {page && i >= grid.tiles ? 'lg:hidden' : ''}"
 					data-photo-index={i}
 				>
 					<!-- A link: the tile has a real URL (the merchant page with this
@@ -232,7 +245,7 @@ const SLIDE_SIZE_CLASS =
 						href={photoPagePath(placeId, photo.id)}
 						bind:this={tileEls[i]}
 						onclickcapture={(event) => handleTileClick(event, i)}
-						class="group relative block overflow-hidden bg-link/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-link lg:rounded-xl dark:bg-white/10 {SLIDE_SIZE_CLASS} {loadedIds.has(photo.id) ? '' : 'animate-pulse'}"
+						class="group relative block overflow-hidden bg-link/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-link dark:bg-white/10 {slideCorners} {slideSize} {loadedIds.has(photo.id) ? '' : 'animate-pulse'}"
 						aria-haspopup="dialog"
 					>
 						<!-- The alt names the link: it survives translation tools and
@@ -252,7 +265,7 @@ const SLIDE_SIZE_CLASS =
 						     the grid's buttons, which sit in the same corner. -->
 						<span
 							aria-hidden="true"
-							class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pt-4 pb-2 text-xs leading-tight text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 {i === grid.tiles - 1 ? 'lg:hidden' : ''}"
+							class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pt-4 pb-2 text-xs leading-tight text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 {page && i === grid.tiles - 1 ? 'lg:hidden' : ''}"
 						>
 							<span class="block truncate font-semibold">
 								{photoAuthorName(photo) ?? $_('placePhotos.communityPhoto')}
@@ -262,7 +275,7 @@ const SLIDE_SIZE_CLASS =
 							</span>
 						</span>
 					</a>
-					{#if i === grid.tiles - 1}
+					{#if page && i === grid.tiles - 1}
 						<!-- Beside the link, not in it: a link can't hold buttons -->
 						<div class="absolute right-3 bottom-3 left-3 hidden flex-col items-end gap-2 lg:flex">
 							{#if canAdd}
@@ -305,7 +318,7 @@ const SLIDE_SIZE_CLASS =
 	{#if photos.length > 1 && shownPhoto !== null}
 		<span
 			aria-hidden="true"
-			class="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white tabular-nums lg:hidden"
+			class="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white tabular-nums {page ? 'lg:hidden' : ''}"
 		>
 			{shownPhoto + 1} / {photos.length}
 		</span>
@@ -314,7 +327,7 @@ const SLIDE_SIZE_CLASS =
 	<!-- Pointer devices below lg only: touch users swipe, and the grid doesn't
 	     scroll. No edge fade: the slides are whole photos, and a fade would
 	     dim the one on screen. -->
-	<div class="lg:hidden">
+	<div class={page ? 'lg:hidden' : ''}>
 		{#if scrollState.canScrollBack}
 			<StripChevron direction="back" onclick={() => scrollStrip('back')} />
 		{/if}

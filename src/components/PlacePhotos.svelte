@@ -1,6 +1,5 @@
 <script lang="ts">
 import { tick } from "svelte";
-import { SvelteSet } from "svelte/reactivity";
 
 import type {
 	PlacePhotoAddEntry,
@@ -15,21 +14,15 @@ import type { CurrentUser } from "#lib/currentUser.js";
 import { fetchCurrentUser } from "#lib/currentUser.js";
 import { _ } from "#lib/i18n/index.js";
 import type { PlaceLayout } from "#lib/placeLayout.js";
-import type { StripScrollState } from "#lib/placePhotos.js";
 import {
 	canReorderPhotos,
 	deepLinkTarget,
 	fetchPlacePhotos,
 	firstUnarrangedIndex,
 	MAX_PHOTOS_PER_PICK,
-	opensInPlace,
-	photoAuthorName,
-	photoPagePath,
-	placePhotoUrl,
 	prepareUpload,
 	prependUploaded,
 	splitPick,
-	stripScrollState,
 	undoUploads,
 	uploadPlacePhoto,
 	uploadPlacePhotos,
@@ -44,20 +37,18 @@ import PlacePhotoLead from "$components/PlacePhotoLead.svelte";
 import PlacePhotoReorder from "$components/PlacePhotoReorder.svelte";
 import PlacePhotoViewer from "$components/PlacePhotoViewer.svelte";
 import Skeleton from "$components/Skeleton.svelte";
-import StripChevron from "$components/StripChevron.svelte";
 
 import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
 
 // Community photos for a place (#1469): a "Photos N · Add photo" header over
 // the photos, a full-screen viewer, and a one-row invitation when there are
-// no photos yet. The drawer shows a strip of square thumbnails; the page
-// hands the photos to PlacePhotoLead (#1779).
+// no photos yet. PlacePhotoLead draws the photos (#1779): on the page and in
+// the drawer the first photo leads, large.
 type Props = {
 	placeId: number;
 	// Shown in the viewer's caption, so a shared photo says where it is
 	placeName: string;
-	// page: PlacePhotoLead. drawer: a strip of square 88px tiles with scroll
-	// chevrons on pointer devices.
+	// drawer: the lead's swipe at every width, never the page's lg+ grid
 	layout?: PlaceLayout;
 	// Deleted places keep their photos but take no new ones
 	canAdd?: boolean;
@@ -77,7 +68,7 @@ let {
 	expectPhotos = false,
 }: Props = $props();
 
-// The drawer's tiles, and the viewer's filmstrip
+// The viewer's filmstrip
 const tileHeight = $derived(layout === "drawer" ? 88 : 112);
 
 // undefined = loading, [] = none
@@ -85,13 +76,7 @@ let photos = $state<PlaceImage[] | undefined>(undefined);
 let uploading = $state(0);
 let viewerIndex = $state<number | null>(null);
 let fileInput = $state<HTMLInputElement>();
-let strip = $state<HTMLDivElement>();
 let lead = $state<PlacePhotoLead>();
-const tileEls: HTMLAnchorElement[] = $state([]);
-let scrollState = $state<StripScrollState>({
-	canScrollBack: false,
-	canScrollForward: false,
-});
 let showAuthPrompt = $state(false);
 let reorderOpen = $state(false);
 // Roles decide whether to offer Reorder (admin/root); null while signed out
@@ -119,14 +104,13 @@ let addButton = $state<HTMLButtonElement>();
 let highlightAdd = $state(false);
 // Briefly marks whichever add control is on screen after sign-in
 const HIGHLIGHT_ADD_CLASS = "animate-pulse bg-link/10 ring-2 ring-link";
-const loadedIds = new SvelteSet<number>();
 
 // The map drawer reuses this component across merchants, so refetch on
 // every placeId change and drop answers for a place we already left.
 // Through a $derived: a legacy parent's prop getter (placeId={merchant.id})
 // makes every refresh of its merchant object a dependency, and re-running
 // on the same id would close an open viewer (e.g. a ?photo= deep link).
-// A failed load hides the strip: "Be the first to add a photo" would be a
+// A failed load hides the photos: "Be the first to add a photo" would be a
 // false claim about a place whose photos just didn't arrive
 let loadFailed = $state(false);
 const currentPlaceId = $derived(placeId);
@@ -151,30 +135,6 @@ $effect(() => {
 		});
 });
 
-const updateScrollState = () => {
-	if (strip) scrollState = stripScrollState(strip);
-};
-
-// Re-measure when the tiles change or the strip resizes
-$effect(() => {
-	void photos?.length;
-	void uploading;
-	if (!strip) return;
-	updateScrollState();
-	const observer = new ResizeObserver(updateScrollState);
-	observer.observe(strip);
-	return () => observer.disconnect();
-});
-
-const scrollStrip = (direction: "back" | "forward") => {
-	trackEvent("place_photo_strip_scroll", { source, direction });
-	const step = (strip?.clientWidth ?? 0) * 0.8;
-	strip?.scrollBy({
-		left: direction === "forward" ? step : -step,
-		behavior: "smooth",
-	});
-};
-
 // Mirror the shown photo in ?photo=<id> without a navigation. Plain
 // history.replaceState like the map's own hash writer (src/lib/map/mapHash.ts),
 // so SvelteKit's page store doesn't re-run the drawer's URL logic.
@@ -196,18 +156,9 @@ const openViewer = (index: number, via: PlacePhotoOpenVia = "tile") => {
 	if (photos?.[index]) syncPhotoParam(photos[index].id);
 };
 
-// Capture phase, on the element itself, so preventDefault lands before
-// SvelteKit's link router sees the click
-const handleTileClick = (event: MouseEvent, index: number) => {
-	if (!opensInPlace(event)) return;
-	event.preventDefault();
-	openViewer(index);
-};
-
-// The page lead knows which of its tiles are on screen
+// The lead knows which of its tiles are on screen
 const focusTile = (index: number) => {
-	if (layout === "page") lead?.focusPhoto(index);
-	else tileEls[index]?.focus();
+	lead?.focusPhoto(index);
 };
 
 // Close the viewer and drop ?photo= from the URL
@@ -312,29 +263,8 @@ const undoUpload = async (
 	}
 };
 
-// New tiles land at uploadSpot (the strip's start unless an admin arranged
-// photos), but scroll snapping re-snaps to the tile that was already snapped
-// and pushes them out of view: bring that spot back so the spinner, and then
-// the new photo, are seen
-const showUploadSpot = async () => {
-	if (lead) return lead.showUploadSpot();
-	await tick();
-	if (uploadSpot === 0) {
-		strip?.scrollTo({ left: 0 });
-		return;
-	}
-	// The spinner while uploading, the first new photo once it's in
-	const spot =
-		strip?.querySelector<HTMLElement>("[data-upload-spot]") ??
-		tileEls[uploadSpot];
-	if (!strip || !spot) return;
-	// Sideways only: scrollIntoView would also scroll the page or drawer,
-	// pulling back someone who scrolled away while the upload ran
-	strip.scrollBy({
-		left:
-			spot.getBoundingClientRect().left - strip.getBoundingClientRect().left,
-	});
-};
+// The lead brings the spot where new photos land back into view
+const showUploadSpot = () => lead?.showUploadSpot();
 
 const handleReorderClick = () => {
 	trackEvent("place_photo_reorder_click", { source });
@@ -415,29 +345,6 @@ const handleFiles = async (event: Event) => {
 };
 </script>
 
-<!-- Uploads in progress, where the new photos will land (uploadSpot) -->
-{#snippet uploadPlaceholders()}
-	{#each { length: uploading } as _placeholder, i (i)}
-		<!-- The status sits inside: the list's children stay listitems -->
-		<li class="shrink-0 snap-start" data-upload-spot={i === 0 ? '' : undefined}>
-			<div
-				class="flex size-(--tile) items-center justify-center rounded-xl bg-gray-100 dark:bg-white/5"
-			>
-				<LoadingStatus label={$_('placePhotos.uploading')} />
-				<span class="h-6 w-6 animate-spin rounded-full border-2 border-link border-t-transparent"></span>
-			</div>
-		</li>
-	{/each}
-{/snippet}
-
-<!-- The edge fade blends into the drawer's white panel behind the strip -->
-{#snippet stripChevron(direction: 'back' | 'forward')}
-	<div
-		class="pointer-events-none absolute inset-y-0 hidden w-12 from-transparent to-white pointer-fine:block dark:to-dark {direction === 'back' ? 'left-0 bg-gradient-to-l' : 'right-0 bg-gradient-to-r'}"
-	></div>
-	<StripChevron {direction} onclick={() => scrollStrip(direction)} />
-{/snippet}
-
 {#if loadFailed}
 	<!-- Nothing: see loadFailed -->
 {:else if photos === undefined && layout === 'page'}
@@ -450,15 +357,8 @@ const handleFiles = async (event: Event) => {
 		<Skeleton class="block h-16 rounded-2xl" />
 	{/if}
 {:else if photos === undefined}
-	<div
-		class="flex gap-2 overflow-hidden"
-		style:--tile="{tileHeight}px"
-	>
-		<LoadingStatus />
-		{#each [0, 1, 2] as i (i)}
-			<Skeleton class="size-(--tile) shrink-0 rounded-xl" />
-		{/each}
-	</div>
+	<LoadingStatus />
+	<Skeleton class="block aspect-[4/3] w-full rounded-xl" />
 {:else if photos.length || uploading}
 	<!-- The page's lead photo comes first: below lg the header moves under it
 	     (the page puts the photos at the top), at lg+ the grid carries Add photo
@@ -505,89 +405,19 @@ const handleFiles = async (event: Event) => {
 			{/if}
 		</div>
 
-		{#if layout === 'page'}
-			<PlacePhotoLead
-				bind:this={lead}
-				{placeId}
-				{photos}
-				{uploading}
-				{uploadSpot}
-				{canAdd}
-				highlightClass={highlightAdd ? HIGHLIGHT_ADD_CLASS : ''}
-				{source}
-				onOpen={openViewer}
-				onAdd={() => handleAddClick('grid')}
-			/>
-		{:else}
-			<!-- The wrapper lines the chevrons and fades up with the strip's edges -->
-			<div class="relative">
-				<div
-					bind:this={strip}
-					onscroll={updateScrollState}
-					class="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-					style:--tile="{tileHeight}px"
-				>
-					<!-- role="list": Tailwind's list-style: none makes Safari/VoiceOver drop
-					     the implicit list role, and with it "list, 6 items" -->
-					<ul role="list" class="flex gap-2">
-						{#each photos as photo, i (photo.id)}
-							{#if i === uploadSpot}
-								{@render uploadPlaceholders()}
-							{/if}
-							<li class="shrink-0 snap-start">
-								<!-- A link: the tile has a real URL (the merchant page with this
-								     photo open), so new-tab clicks and "Copy link" just work;
-								     plain clicks open the viewer in place -->
-								<a
-									href={photoPagePath(placeId, photo.id)}
-									bind:this={tileEls[i]}
-									onclickcapture={(event) => handleTileClick(event, i)}
-									class="group relative block size-(--tile) overflow-hidden rounded-xl bg-link/50 focus-visible:ring-2 focus-visible:ring-link dark:bg-white/10 {loadedIds.has(photo.id) ? '' : 'animate-pulse'}"
-									aria-haspopup="dialog"
-								>
-									<!-- The alt names the link: it survives translation tools and
-									     shows if the image fails -->
-									<img
-										src={placePhotoUrl(placeId, photo.id, { h: tileHeight * 2 })}
-										alt={$_('placePhotos.photoAlt', { values: { n: i + 1, total: photos.length } })}
-										loading="lazy"
-										decoding="async"
-										referrerpolicy="no-referrer"
-										onload={() => loadedIds.add(photo.id)}
-										onerror={() => loadedIds.add(photo.id)}
-										class="h-full w-full object-cover transition-opacity duration-300 {loadedIds.has(photo.id) ? 'opacity-100' : 'opacity-0'}"
-									/>
-									<!-- Hover/focus caption, like the viewer's credit line. aria-hidden:
-									     the alt already names the link -->
-									<span
-										aria-hidden="true"
-										class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pt-4 pb-1.5 text-[11px] leading-tight text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-									>
-										<!-- The uploader's name alone: 88px squares have no room for
-										     "Photo by …" or the date -->
-										<span class="block truncate font-semibold">
-											{photoAuthorName(photo) ?? $_('placePhotos.communityPhoto')}
-										</span>
-									</span>
-								</a>
-							</li>
-						{/each}
-						{#if uploadSpot === photos.length}
-							{@render uploadPlaceholders()}
-						{/if}
-					</ul>
-				</div>
-
-				<!-- Pointer devices only: touch users swipe, and a fade over a
-				     swipeable strip would just hide part of a photo -->
-				{#if scrollState.canScrollBack}
-					{@render stripChevron('back')}
-				{/if}
-				{#if scrollState.canScrollForward}
-					{@render stripChevron('forward')}
-				{/if}
-			</div>
-		{/if}
+		<PlacePhotoLead
+			bind:this={lead}
+			{placeId}
+			{layout}
+			{photos}
+			{uploading}
+			{uploadSpot}
+			{canAdd}
+			highlightClass={highlightAdd ? HIGHLIGHT_ADD_CLASS : ''}
+			{source}
+			onOpen={openViewer}
+			onAdd={() => handleAddClick('grid')}
+		/>
 	</svelte:element>
 {:else if canAdd}
 	<button
