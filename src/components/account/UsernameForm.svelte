@@ -24,8 +24,10 @@ import PrimaryButton from "$components/PrimaryButton.svelte";
 
 let usernameInput = $state<HTMLInputElement>();
 const save = createAccountAction("Username change");
-// Set when the API refused the last name as taken; cleared on edit
+// Set when the API refused the last name as taken, or for its characters
+// (#1799); cleared on edit
 let taken = $state(false);
+let invalid = $state(false);
 
 const validation = ruleValidation({
 	order: USERNAME_FIELD_ORDER,
@@ -43,9 +45,12 @@ const form = createForm(() => ({
 			$_("account.username.error"),
 			async () => {
 				const result = await changeUsername(value.username.trim(), client);
-				if (result.status === "taken") {
-					trackEvent("account_username_save_failure", { status: "taken" });
-					taken = true;
+				if (result.status === "taken" || result.status === "invalid") {
+					trackEvent("account_username_save_failure", {
+						status: result.status,
+					});
+					taken = result.status === "taken";
+					invalid = result.status === "invalid";
 					usernameInput?.focus();
 					return;
 				}
@@ -83,19 +88,37 @@ function handleSubmit(event: SubmitEvent) {
 				id="account-username"
 				label={$_("account.username.label")}
 				autocomplete="username"
+				autocapitalize="none"
+				spellcheck="false"
 				maxlength={USERNAME_MAX_LENGTH}
 				error={rule
 					? $_("account.username.required")
 					: taken
 						? $_("account.username.taken")
 						: undefined}
-				{...inputProps(field)}
-				oninput={(event: Event) => {
-					taken = false;
-					field.handleChange((event.currentTarget as HTMLInputElement).value);
-				}}
+				aria-describedby="account-username-rule"
+				aria-invalid={invalid ? "true" : undefined}
+				{...inputProps(field, {
+					onEdit: () => {
+						taken = false;
+						invalid = false;
+					},
+				})}
 				bind:element={usernameInput}
-			/>
+			>
+				<!-- The API's rule for new names (#1799); its refusal turns this
+				     line into the error, as on signup -->
+				{#snippet hint()}
+					<p
+						id="account-username-rule"
+						class="-mt-1 mb-2 text-sm {invalid
+							? 'font-semibold text-error'
+							: 'text-body dark:text-white/50'}"
+					>
+						{invalid ? $_("account.username.invalid") : $_("account.username.hint")}
+					</p>
+				{/snippet}
+			</TextField>
 		{/snippet}
 	</form.Field>
 
