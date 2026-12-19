@@ -281,7 +281,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 						<div class="space-y-2">
 							{#each [...comments].reverse() as comment (comment.id)}
 								<MerchantComment
-									size="page"
+									layout="page"
 									commentId={comment.id}
 									text={comment.text}
 									time={comment['created_at']}

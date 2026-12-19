@@ -147,6 +147,64 @@ test.describe('Map drawer — add comment', () => {
 		await expect(drawer.getByText('Satoshi N.')).toHaveCount(1);
 	});
 
+	// One public comment by user 3, the only card in the drawer
+	const authoredComment = [
+		{
+			id: 1,
+			text: 'Great place!',
+			anonymous: false,
+			user_id: 3,
+			created_at: '2025-01-15T12:00:00Z'
+		}
+	];
+
+	test('an author without a picture (404) gets the account icon', async ({ page }) => {
+		await stubAuthor(page);
+		const drawer = await openDrawer(page, 1, authoredComment);
+		const card = drawer.locator('article', { hasText: 'Great place!' });
+		await expect(card.getByText('Satoshi N.')).toBeVisible({ timeout: 10000 });
+		await expect(card.locator('svg').first()).toBeVisible();
+		await expect(card.locator('img')).toHaveCount(0);
+	});
+
+	test('an author with a picture gets it instead of the icon', async ({ page }) => {
+		await page.route('**/v4/users/3', (route) =>
+			fulfillJson(route, { id: 3, name: 'satoshi', display_name: 'Satoshi N.' })
+		);
+		await page.route('**/v4/users/3/avatar*', (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'image/png',
+				// A 1x1 transparent PNG
+				body: Buffer.from(
+					'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+					'base64'
+				)
+			})
+		);
+		const drawer = await openDrawer(page, 1, authoredComment);
+		const card = drawer.locator('article', { hasText: 'Great place!' });
+		await expect(card.locator('img')).toBeVisible({ timeout: 10000 });
+		await expect(card.locator('svg')).toHaveCount(0);
+	});
+
+	// The author may well exist: a failed lookup names no one rather than
+	// calling them anonymous
+	test('an author whose lookup fails is neither named nor anonymous', async ({ page }) => {
+		let lookups = 0;
+		await page.route('**/v4/users/3', (route) => {
+			lookups++;
+			return fulfillJson(route, { message: 'Internal error' }, 500);
+		});
+		const drawer = await openDrawer(page, 1, authoredComment);
+		const card = drawer.locator('article', { hasText: 'Great place!' });
+		await expect(card).toBeVisible({ timeout: 10000 });
+		await expect.poll(() => lookups).toBeGreaterThan(0);
+		await expect(card.locator('[class*="animate-pulse"]')).toHaveCount(0);
+		await expect(card.getByText('Anonymous')).toHaveCount(0);
+		await expect(card.getByText('Satoshi N.')).toHaveCount(0);
+	});
+
 	test('signed in, the comment is public only when "Post as" is ticked', async ({ page }) => {
 		await page.addInitScript(() => {
 			localStorage.setItem(

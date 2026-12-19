@@ -29,8 +29,9 @@ export const resetPublicUserCache = () => cache.clear();
 // After the user renamed themselves (account.changeUsername)
 export const forgetPublicUser = (id: PublicUser["id"]) => cache.delete(id);
 
-// The user, or null when they're gone or the lookup failed: a comment then
-// shows no author, like an anonymous one
+// The user, or null when they're gone (404). Rejects when the lookup failed
+// (network, 5xx, a response that isn't a user): that says nothing about the
+// author, so a comment card must not call them anonymous.
 export const getPublicUser = (
 	id: PublicUser["id"],
 ): Promise<PublicUser | null> => {
@@ -38,21 +39,20 @@ export const getPublicUser = (
 	if (cached) return cached;
 	const request = api
 		.get<unknown>(`${API_BASE}/v4/users/${id}`)
+		.catch((error) => {
+			if (errorStatus(error) === 404) return null;
+			throw error;
+		})
 		.then((res) => {
-			if (!isPublicUser(res.data)) {
-				console.error(`public user ${id}: unexpected response`);
-				cache.delete(id);
-				return null;
-			}
+			if (res === null) return null;
+			if (!isPublicUser(res.data))
+				throw new Error(`public user ${id}: unexpected response`);
 			return res.data;
 		})
 		.catch((error) => {
-			const status = errorStatus(error);
-			if (status !== 404) {
-				console.error(`public user ${id}: lookup failed`, status);
-				cache.delete(id);
-			}
-			return null;
+			console.warn(`public user ${id}: lookup failed`, errorStatus(error));
+			cache.delete(id);
+			throw error;
 		});
 	cache.set(id, request);
 	return request;
@@ -65,26 +65,31 @@ export const authorName = (
 ): string => user.display_name?.trim() || user.name;
 
 // Who a comment card names (#1793): the author once their profile is
-// known; anonymous for a comment posted without a name, and for one whose
-// author is gone or couldn't be looked up; pending while the lookup runs
+// known; anonymous for a comment posted without a name and for one whose
+// author is gone (404); unknown, with no name at all, when the lookup failed,
+// as the author may well exist; pending while the lookup runs
 export type CommentAuthor =
 	| { kind: "pending" }
 	| { kind: "anonymous" }
+	| { kind: "unknown" }
 	| { kind: "user"; user: PublicUser };
 
-// `lookup`: getPublicUser's answer, undefined until it arrives. An answer
-// about another user (a reused card that switched comments) is still
-// pending for this one.
+// What getPublicUser answered: the user, null for a gone one, "failed" when
+// it rejected; undefined until it settles
+export type PublicUserLookup = PublicUser | null | "failed" | undefined;
+
+// An answer about another user (a reused card that switched comments) is
+// still pending for this one.
 export const commentAuthor = (
 	authorId: PublicUser["id"] | undefined,
-	lookup: PublicUser | null | undefined,
+	lookup: PublicUserLookup,
 ): CommentAuthor => {
 	if (authorId === undefined || lookup === null) return { kind: "anonymous" };
+	if (lookup === "failed") return { kind: "unknown" };
 	if (lookup === undefined || lookup.id !== authorId)
 		return { kind: "pending" };
 	return { kind: "user", user: lookup };
 };
-
 // 404 when the user has no avatar; the caller shows the account icon then
 export const userAvatarUrl = (id: PublicUser["id"], px: number): string =>
 	`${API_BASE}/v4/users/${id}/avatar?w=${px}&h=${px}`;
