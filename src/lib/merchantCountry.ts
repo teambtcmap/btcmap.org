@@ -1,3 +1,4 @@
+import { hasCountryPageTags } from "#lib/area/routeConfigs.js";
 import type { MerchantCountry } from "#lib/types.js";
 
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
@@ -9,7 +10,8 @@ import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 //
 // A place in a territory sits in two country areas, e.g. Puerto Rico and the
 // United States; the smaller one is the more specific, so it wins, whatever
-// order the API lists them in.
+// order the API lists them in. A country whose page wouldn't open (it lacks
+// a tag the page needs) isn't linked: the next smallest is.
 const areaSize = (area: PlaceArea): number => {
 	const size = area.tags.area_km2;
 	return typeof size === "number" && Number.isFinite(size) ? size : Infinity;
@@ -19,7 +21,9 @@ export const merchantCountry = (
 	areas: PlaceArea[],
 ): MerchantCountry | undefined => {
 	const area = areas
-		.filter((candidate) => candidate.alias)
+		.filter(
+			(candidate) => candidate.alias && hasCountryPageTags(candidate.tags),
+		)
 		.reduce<PlaceArea | undefined>(
 			(smallest, candidate) =>
 				smallest && areaSize(smallest) <= areaSize(candidate)
@@ -28,9 +32,6 @@ export const merchantCountry = (
 			undefined,
 		);
 	if (!area) return undefined;
-	const name = area.tags.name;
-	return {
-		alias: area.alias,
-		name: typeof name === "string" && name ? name : area.alias.toUpperCase(),
-	};
+	// hasCountryPageTags made sure the name is a string
+	return { alias: area.alias, name: String(area.tags.name) };
 };

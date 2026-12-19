@@ -12,30 +12,35 @@ const area = (alias: string, tags: PlaceArea["tags"]): PlaceArea => ({
 	updated_at: "2026-12-01T00:00:00Z",
 });
 
+// A country area with the tags its country page needs
+const country = (
+	alias: string,
+	name: string,
+	tags: PlaceArea["tags"] = {},
+): PlaceArea =>
+	area(alias, {
+		type: "country",
+		name,
+		url_alias: alias,
+		continent: "Europe",
+		...tags,
+	});
+
 describe("merchantCountry", () => {
 	it("takes the alias and OSM name of the place's country area", () => {
-		expect(
-			merchantCountry([area("de", { type: "country", name: "Germany" })]),
-		).toEqual({ alias: "de", name: "Germany" });
+		expect(merchantCountry([country("de", "Germany")])).toEqual({
+			alias: "de",
+			name: "Germany",
+		});
 	});
 
 	it("has no country when the place sits in none", () => {
 		expect(merchantCountry([])).toBeUndefined();
 	});
 
-	it("names the country by its code when the area has no usable name", () => {
-		expect(merchantCountry([area("my", { type: "country" })])).toEqual({
-			alias: "my",
-			name: "MY",
-		});
-		expect(merchantCountry([area("my", { name: 42 })])?.name).toBe("MY");
-		expect(merchantCountry([area("my", { name: "" })])?.name).toBe("MY");
-	});
-
 	it("takes the smallest country of a place in several, whatever their order", () => {
-		const puertoRico = area("pr", { name: "Puerto Rico", area_km2: 8963.48 });
-		const unitedStates = area("us", {
-			name: "United States of America",
+		const puertoRico = country("pr", "Puerto Rico", { area_km2: 8963.48 });
+		const unitedStates = country("us", "United States of America", {
 			area_km2: 9460550.49,
 		});
 		expect(merchantCountry([puertoRico, unitedStates])?.alias).toBe("pr");
@@ -43,13 +48,38 @@ describe("merchantCountry", () => {
 	});
 
 	it("ranks a country without a usable size after the sized ones", () => {
-		const unsized = area("xx", { name: "Unsized" });
-		const guam = area("gu", { name: "Guam", area_km2: 544.94 });
+		const unsized = country("xx", "Unsized");
+		const guam = country("gu", "Guam", { area_km2: 544.94 });
 		expect(merchantCountry([unsized, guam])?.alias).toBe("gu");
 		expect(merchantCountry([unsized])?.alias).toBe("xx");
 	});
 
 	it("skips an area without an alias, which has no page to link", () => {
-		expect(merchantCountry([area("", { name: "Nowhere" })])).toBeUndefined();
+		expect(merchantCountry([country("", "Nowhere")])).toBeUndefined();
+	});
+
+	it("links no country whose page would answer 404", () => {
+		// Mauritius, the Maldives, Saint Helena and the Seychelles sit in the
+		// "Seven seas" continent, which the country pages don't take
+		expect(
+			merchantCountry([
+				country("mu", "Mauritius", { continent: "Seven seas (open ocean)" }),
+			]),
+		).toBeUndefined();
+		expect(
+			merchantCountry([area("my", { type: "country", continent: "Asia" })]),
+		).toBeUndefined();
+		expect(
+			merchantCountry([country("my", "Malaysia", { url_alias: undefined })]),
+		).toBeUndefined();
+	});
+
+	it("falls back to the larger country when the smaller one's page wouldn't open", () => {
+		const territory = country("xt", "Territory", {
+			area_km2: 100,
+			continent: "Seven seas (open ocean)",
+		});
+		const mainland = country("xm", "Mainland", { area_km2: 100000 });
+		expect(merchantCountry([territory, mainland])?.alias).toBe("xm");
 	});
 });
