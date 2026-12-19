@@ -1,15 +1,26 @@
 <script lang="ts">
+import type { MerchantComment } from "#lib/types.js";
+import CommentAuthor from "$components/comments/CommentAuthor.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 
-export let text: string;
-export let time: string;
-export let compact = false;
+type Props = {
+	text: MerchantComment["text"];
+	time: MerchantComment["created_at"];
+	// Set on public comments only (#1764)
+	authorId?: MerchantComment["user_id"];
+	compact?: boolean;
+};
+
+let { text, time, authorId, compact = false }: Props = $props();
 </script>
 
 {#if compact}
 	<div class="rounded-lg bg-gray-50 p-3 dark:bg-white/5">
 		<p class="text-sm text-primary dark:text-white">{text}</p>
 		<span class="mt-1 block text-xs text-body dark:text-white/50">
+			{#if authorId !== undefined}
+				<CommentAuthor userId={authorId} size={14} />
+			{/if}
 			<LocalTime timestamp={time} relative live={60000} />
 		</span>
 	</div>
@@ -28,6 +39,9 @@ export let compact = false;
 				<span
 					class="block text-center font-semibold text-taggerTime dark:text-white/70 lg:inline"
 				>
+					{#if authorId !== undefined}
+						<CommentAuthor userId={authorId} />
+					{/if}
 					<LocalTime timestamp={time} />
 				</span>
 			</div>

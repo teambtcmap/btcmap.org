@@ -3,14 +3,22 @@ import { get } from "svelte/store";
 import { API_BASE } from "#lib/api-base.js";
 import { errorStatus } from "#lib/apiError.js";
 import { authedClient } from "#lib/authedApi.js";
+import { authorName } from "#lib/publicUsers.js";
 import { session } from "#lib/session.js";
 
+import type { MeResponse } from "$types/btcmap-api/MeResponse";
 import type { Role } from "$types/btcmap-api/Role";
 
-// The signed-in user's id and roles. The session only keeps the username
-// and token, but ownership checks (e.g. who may delete a place photo) need
-// the numeric id that the API attributes content to.
-export type CurrentUser = { id: number; roles: Role[] };
+// The signed-in user's id, roles and public name. The session only keeps
+// the username and token, but ownership checks (e.g. who may delete a place
+// photo) need the numeric id that the API attributes content to.
+export type CurrentUser = {
+	id: MeResponse["id"];
+	roles: Role[];
+	// What their public comments show (display name, else username), null
+	// if the response names no one (#1764)
+	publicName: string | null;
+};
 
 // Every role of the generated Role type, as a value to filter with: a role
 // the API adds fails the typecheck here until it's listed. A role from a
@@ -41,11 +49,19 @@ export const resetCurrentUserCache = () => cache.clear();
 
 const parseCurrentUser = (data: unknown): CurrentUser | null => {
 	if (typeof data !== "object" || data === null) return null;
-	const { id, roles } = data as Record<string, unknown>;
+	const { id, roles, name, display_name } = data as Record<string, unknown>;
 	if (typeof id !== "number") return null;
 	return {
 		id,
 		roles: Array.isArray(roles) ? roles.filter(isRole) : [],
+		publicName:
+			typeof name === "string"
+				? authorName({
+						name,
+						display_name:
+							typeof display_name === "string" ? display_name : null,
+					})
+				: null,
 	};
 };
 

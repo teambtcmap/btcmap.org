@@ -7,6 +7,7 @@ import { authedClient } from "#lib/authedApi.js";
 import { session } from "#lib/session.js";
 
 import {
+	commentArgs,
 	deletePlaceComment,
 	fetchCommentQuote,
 	fetchMyComments,
@@ -43,6 +44,35 @@ beforeEach(async () => {
 	vi.clearAllMocks();
 });
 
+describe("commentArgs", () => {
+	const draft = { placeId: "20423", text: "  Paid in sats  " };
+	const me = { id: 3, roles: [], publicName: "alice" };
+
+	it("leaves `anonymous` out without a confirmed user, whatever the box says", () => {
+		// Signed out, or a token the API no longer takes: it sees no user, so a
+		// comment ordered public would be stored public with no author
+		for (const postAsMe of [false, true]) {
+			expect(commentArgs({ ...draft, me: null, postAsMe })).toEqual({
+				place_id: "20423",
+				comment: "Paid in sats",
+			});
+		}
+	});
+
+	it("posts a confirmed user's comment anonymously unless they opt in", () => {
+		expect(commentArgs({ ...draft, me, postAsMe: false })).toEqual({
+			place_id: "20423",
+			comment: "Paid in sats",
+			anonymous: true,
+		});
+		expect(commentArgs({ ...draft, me, postAsMe: true })).toEqual({
+			place_id: "20423",
+			comment: "Paid in sats",
+			anonymous: false,
+		});
+	});
+});
+
 describe("postPlaceComment", () => {
 	it("sends the signed-in user's Bearer, so the API links the comment to the account", async () => {
 		const { default: api } = await import("#lib/axios.js");
@@ -62,16 +92,17 @@ describe("postPlaceComment", () => {
 		expect(axios.post).not.toHaveBeenCalled();
 	});
 
-	it("leaves `anonymous` out, so the API keeps the comment anonymous", async () => {
+	it("sends the author's choice as given", async () => {
 		const { default: api } = await import("#lib/axios.js");
 		vi.mocked(api.post).mockResolvedValue({ data: ordered });
 		session.login("alice", "tok");
 
-		await postPlaceComment(args, { timeout: 30000 });
+		await postPlaceComment({ ...args, anonymous: false }, { timeout: 30000 });
 
-		expect(vi.mocked(api.post).mock.calls[0][1]).not.toHaveProperty(
-			"anonymous",
-		);
+		expect(vi.mocked(api.post).mock.calls[0][1]).toEqual({
+			...args,
+			anonymous: false,
+		});
 	});
 
 	it("posts without a Bearer when signed out", async () => {

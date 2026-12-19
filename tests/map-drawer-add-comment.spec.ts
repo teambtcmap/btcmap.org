@@ -26,7 +26,13 @@ test.describe('Map drawer — add comment', () => {
 	const openDrawer = async (
 		page: import('@playwright/test').Page,
 		count: number,
-		comments: { id: number; text: string; created_at: string }[]
+		comments: {
+			id: number;
+			text: string;
+			created_at: string;
+			anonymous?: boolean;
+			user_id?: number;
+		}[]
 	) => {
 		await page.route('**/v4/places/*/comments', async (route) => {
 			await fulfillJson(route, comments);
@@ -111,6 +117,80 @@ test.describe('Map drawer — add comment', () => {
 		expect(body?.place_id).toBe('6556');
 		expect(typeof body?.place_id).toBe('string');
 		expect(body?.comment).toBe('Great coffee, paid over Lightning');
+	});
+
+	// Comment authors (#1764). The author is a stub (user 3, "Satoshi N."), and
+	// so is their avatar (404, as for most accounts): no real account shows up.
+	const stubAuthor = async (page: import('@playwright/test').Page) => {
+		await page.route('**/v4/users/3', (route) =>
+			fulfillJson(route, { id: 3, name: 'satoshi', display_name: 'Satoshi N.' })
+		);
+		await page.route('**/v4/users/3/avatar*', (route) =>
+			fulfillJson(route, { message: 'User has no avatar' }, 404)
+		);
+	};
+
+	test('a public comment shows its author; an anonymous one does not', async ({ page }) => {
+		await stubAuthor(page);
+		const drawer = await openDrawer(page, 2, [
+			{
+				id: 1,
+				text: 'Great place!',
+				anonymous: false,
+				user_id: 3,
+				created_at: '2025-01-15T12:00:00Z'
+			},
+			{ id: 2, text: 'Paid in sats', anonymous: true, created_at: '2025-01-16T12:00:00Z' }
+		]);
+		await expect(drawer.getByText('Great place!')).toBeVisible({ timeout: 10000 });
+		await expect(drawer.getByText('Paid in sats')).toBeVisible();
+		await expect(drawer.getByText('Satoshi N.')).toHaveCount(1);
+	});
+
+	test('signed in, the comment is public only when "Post as" is ticked', async ({ page }) => {
+		await page.addInitScript(() => {
+			localStorage.setItem(
+				'btcmap_session',
+				JSON.stringify({
+					username: 'satoshi',
+					token: 'test-token',
+					savedPlaces: [],
+					savedAreas: [],
+					npub: null
+				})
+			);
+		});
+		// The signed-in calls, kept off the real API (the test token would get 401s)
+		await page.route(/\/v4\/(users\/me(\/.*)?|places\/saved|areas\/saved)(\?.*)?$/, (route) =>
+			fulfillJson(
+				route,
+				/\/v4\/users\/me(\?.*)?$/.test(route.request().url())
+					? { id: 3, name: 'satoshi', display_name: 'Satoshi N.', roles: ['user'] }
+					: []
+			)
+		);
+		await page.route('**/v4/invoices/*', async (route) => {
+			await fulfillJson(route, { id: 'mock-invoice-id', status: 'unpaid' });
+		});
+		let body: Record<string, unknown> | undefined;
+		await page.route('**/v4/place-comments', async (route) => {
+			body = route.request().postDataJSON();
+			await fulfillJson(route, { invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' });
+		});
+		const drawer = await openDrawer(page, 0, []);
+		await drawer.getByRole('button', { name: 'Add Comment' }).click();
+
+		// The box shows once /v4/users/me confirms the user, and names them as
+		// readers will see them: the display name
+		const postAs = page.getByRole('checkbox', { name: 'Post as Satoshi N.' });
+		await expect(postAs).toBeVisible();
+		await expect(postAs).not.toBeChecked();
+		await postAs.check();
+		await page.getByLabel('Your comment').fill('Great coffee, paid over Lightning');
+		await page.getByRole('button', { name: 'Comment', exact: true }).click();
+
+		await expect(page.getByText('Scan or click to pay with lightning')).toBeVisible();
+		expect(body?.anonymous).toBe(false);
 	});
 
 	// The mobile sheet traps focus while expanded and pulls anything that leaves

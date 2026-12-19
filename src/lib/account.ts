@@ -4,7 +4,9 @@ import { API_BASE } from "#lib/api-base.js";
 import { BadResponseError, errorStatus } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import { authedClient } from "#lib/authedApi.js";
+import { resetCurrentUserCache } from "#lib/currentUser.js";
 import { NOSTR_LINK_URL } from "#lib/nostr.js";
+import { forgetPublicUser } from "#lib/publicUsers.js";
 
 import type { ChangePasswordArgs } from "$types/btcmap-api/ChangePasswordArgs";
 import type { MeResponse } from "$types/btcmap-api/MeResponse";
@@ -44,6 +46,10 @@ export const changeUsername = async (
 		if (typeof name !== "string" || !name) {
 			throw new BadResponseError("username change returned no name");
 		}
+		// The cached names are the old one: "Post as" and the author of the
+		// user's public comments would keep showing it until a reload (#1764)
+		resetCurrentUserCache();
+		if (typeof res.data.id === "number") forgetPublicUser(res.data.id);
 		return { status: "changed", username: name };
 	} catch (error) {
 		// The API answers a taken name with 409 Conflict

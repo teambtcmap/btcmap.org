@@ -10,6 +10,8 @@ import {
 	linkNostr,
 	unlinkNostr,
 } from "./account";
+import { fetchCurrentUser, resetCurrentUserCache } from "./currentUser";
+import { getPublicUser, resetPublicUserCache } from "./publicUsers";
 import { session } from "./session";
 
 vi.mock("#lib/axios.js", () => ({
@@ -50,6 +52,25 @@ describe("changeUsername", () => {
 			{ username: "alice" },
 			AUTH_NO_RETRY,
 		);
+	});
+
+	it("drops the cached names, so the Post-as label and the author labels show the new one", async () => {
+		const { default: api } = await import("#lib/axios.js");
+		resetCurrentUserCache();
+		resetPublicUserCache();
+		const as = (name: string) => ({
+			data: { id: 1, name, display_name: null, roles: [] },
+		});
+		vi.mocked(api.get).mockResolvedValue(as("bob"));
+		expect((await fetchCurrentUser())?.publicName).toBe("bob");
+		expect((await getPublicUser(1))?.name).toBe("bob");
+
+		vi.mocked(api.put).mockResolvedValue({ data: { id: 1, name: "alice" } });
+		await changeUsername("alice");
+		vi.mocked(api.get).mockResolvedValue(as("alice"));
+
+		expect((await fetchCurrentUser())?.publicName).toBe("alice");
+		expect((await getPublicUser(1))?.name).toBe("alice");
 	});
 
 	it("reads a 409 as a taken name", async () => {
