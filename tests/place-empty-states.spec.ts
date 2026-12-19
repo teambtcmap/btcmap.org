@@ -15,15 +15,20 @@ const MERCHANT_URL = '/map?merchant=6556#15/53.55573/10.00825';
 
 const openDrawer = async (page: Page, overrides: Record<string, unknown>) => {
 	await page.route('**/v4/places/*/comments', (route) => fulfillJson(route, []));
-	await page.route('**/v4/places/6556', async (route) => {
+	// The details request carries ?fields=, which a glob without a query
+	// doesn't match
+	await page.route(
+		(url) => url.pathname.endsWith('/v4/places/6556'),
+		async (route) => {
 		const response = await route.fetch();
 		const json = await response.json();
 		delete json.opening_hours;
 		delete json.phone;
 		delete json['osm:contact:phone'];
-		Object.assign(json, { comments: 0, deleted_at: null }, overrides);
-		await route.fulfill({ response, json });
-	});
+			Object.assign(json, { comments: 0, deleted_at: null }, overrides);
+			await route.fulfill({ response, json });
+		}
+	);
 	await page.goto(MERCHANT_URL, { waitUntil: 'load' });
 	await waitForMarkersToLoad(page);
 	const drawer = page.locator('[role="dialog"]');
