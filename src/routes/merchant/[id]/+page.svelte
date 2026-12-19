@@ -274,8 +274,8 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
 				<svelte:fragment slot="comments">
-					<div class="mb-4 flex justify-center lg:justify-start">
-						<CommentAddButton elementId={data.id} onSuccess={refreshAll} source="merchant_page" />
+					<div class="mb-4">
+						<CommentAddButton layout="page" elementId={data.id} onSuccess={refreshAll} source="merchant_page" />
 					</div>
 					{#if comments && comments.length}
 						<div class="space-y-2">

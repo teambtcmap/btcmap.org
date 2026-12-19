@@ -23,6 +23,7 @@ import { session } from "#lib/session.js";
 import { updateSinglePlace } from "#lib/sync/places.js";
 import { errToast } from "#lib/utils.js";
 import CloseButton from "$components/CloseButton.svelte";
+import CommentFeeNote from "$components/comments/CommentFeeNote.svelte";
 import TextArea from "$components/form/TextArea.svelte";
 import Icon from "$components/Icon.svelte";
 import InvoicePaymentStage from "$components/InvoicePaymentStage.svelte";
@@ -250,10 +251,7 @@ const handlePaymentSuccess = async () => {
 					<legend>
 						<p class="mb-2 text-xl font-bold text-primary dark:text-white">{$_("commentAdd.title")}</p>
 
-						<p class="text-sm text-body dark:text-white">
-							{#if !$session}{$_("commentAdd.signedOutNote")}{/if}
-							{$_("commentAdd.feeNote")}
-						</p>
+						<CommentFeeNote class="text-sm text-body dark:text-white" />
 						<!-- One line reserved, so the form doesn't shift when the quote lands -->
 						<p class="min-h-5 text-sm text-body dark:text-white">
 							{#if fee !== null}

@@ -471,10 +471,11 @@
 	},
 	"comments": {
 		"title": "Commentaires",
-		"add": "Ajouter un commentaire",
 		"adding": "Commentaire en cours...",
 		"none": "Aucun commentaire pour le moment.",
-		"anonymous": "Anonyme"
+		"anonymous": "Anonyme",
+		"boxPlaceholder": "Racontez comment s'est passé le paiement…",
+		"boxAction": "Commenter"
 	},
 	"errorPage": {
 		"title": "BTC Map - Erreur",

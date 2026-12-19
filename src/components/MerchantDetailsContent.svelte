@@ -509,17 +509,17 @@ async function fetchComments(placeId: number) {
 	     place without comments -->
 	{#if !merchant.deleted_at || comments.length > 0 || commentsLoading || commentsError}
 		<div class="border-t border-gray-200 pt-4 dark:border-white/10">
-			<div class="mb-2 flex items-center justify-between gap-3">
-				<span class="block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
-				{#if !merchant.deleted_at}
+			<span class="mb-2 block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
+			{#if !merchant.deleted_at}
+				<div class="mb-2">
 					<CommentAddButton
+						layout="drawer"
 						elementId={String(merchant.id)}
 						source={commentSource}
-						variant="text"
 						onSuccess={handleCommentAdded}
 					/>
-				{/if}
-			</div>
+				</div>
+			{/if}
 			{#if commentsLoading}
 				<div class="space-y-2">
 					<LoadingStatus />

@@ -550,10 +550,11 @@
 	},
 	"comments": {
 		"title": "Reacties",
-		"add": "Reactie toevoegen",
 		"adding": "Bezig...",
 		"none": "Er zijn nog geen reacties.",
-		"anonymous": "Anoniem"
+		"anonymous": "Anoniem",
+		"boxPlaceholder": "Vertel hoe het betalen ging…",
+		"boxAction": "Reageren"
 	},
 	"errorPage": {
 		"title": "BTC Map - Fout",
