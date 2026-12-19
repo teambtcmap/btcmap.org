@@ -304,6 +304,91 @@
 		"communities": "{name} Communities",
 		"fallbackName": "Place #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Restaurant",
+			"atm": "ATM",
+			"fuel": "Fuel station",
+			"cafe": "Café",
+			"fast_food": "Fast food",
+			"bar": "Bar",
+			"bureau_de_change": "Currency exchange",
+			"ice_cream": "Ice cream",
+			"pub": "Pub",
+			"dentist": "Dentist",
+			"doctors": "Doctor",
+			"clinic": "Clinic",
+			"pharmacy": "Pharmacy",
+			"car_wash": "Car wash",
+			"marketplace": "Marketplace",
+			"car_rental": "Car rental",
+			"taxi": "Taxi",
+			"veterinary": "Veterinarian",
+			"bank": "Bank"
+		},
+		"shop": {
+			"hairdresser": "Hairdresser",
+			"supermarket": "Supermarket",
+			"car_repair": "Car repair",
+			"clothes": "Clothing store",
+			"convenience": "Convenience store",
+			"beauty": "Beauty salon",
+			"department_store": "Department store",
+			"farm": "Farm shop",
+			"tattoo": "Tattoo studio",
+			"jewelry": "Jewelry store",
+			"bakery": "Bakery",
+			"massage": "Massage",
+			"computer": "Computer store",
+			"alcohol": "Liquor store",
+			"electronics": "Electronics store",
+			"gift": "Gift shop",
+			"mobile_phone": "Mobile phone store",
+			"furniture": "Furniture store",
+			"car": "Car dealer",
+			"butcher": "Butcher",
+			"shoes": "Shoe store",
+			"florist": "Florist",
+			"pet": "Pet store",
+			"sports": "Sporting goods store",
+			"hardware": "Hardware store",
+			"travel_agency": "Travel agency"
+		},
+		"tourism": {
+			"hotel": "Hotel",
+			"guest_house": "Guest house",
+			"apartment": "Vacation rental",
+			"hostel": "Hostel",
+			"chalet": "Chalet"
+		},
+		"leisure": {
+			"fitness_centre": "Gym"
+		},
+		"craft": {
+			"electronics_repair": "Electronics repair",
+			"photographer": "Photographer"
+		},
+		"office": {
+			"lawyer": "Lawyer",
+			"estate_agent": "Real estate agent"
+		},
+		"feature": {
+			"vegan": "Vegan",
+			"vegetarian": "Vegetarian",
+			"veganOptions": "Vegan options",
+			"vegetarianOptions": "Vegetarian options",
+			"wheelchair": "Wheelchair accessible",
+			"wheelchairLimited": "Partly wheelchair accessible",
+			"noWheelchair": "Not wheelchair accessible",
+			"outdoorSeating": "Outdoor seating",
+			"takeaway": "Takeout",
+			"takeawayOnly": "Takeout only",
+			"delivery": "Delivery",
+			"wifi": "Wi-Fi",
+			"internet": "Internet access"
+		},
+		"features": "What it offers"
+	},
 	"verification": {
 		"verified": "Verified",
 		"outdated": "Outdated",

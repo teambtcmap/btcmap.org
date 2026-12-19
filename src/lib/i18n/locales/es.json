@@ -227,6 +227,91 @@
 		"communities": "Comunidades de {name}",
 		"fallbackName": "Lugar #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Restaurante",
+			"atm": "Cajero automático",
+			"fuel": "Gasolinera",
+			"cafe": "Cafetería",
+			"fast_food": "Comida rápida",
+			"bar": "Bar",
+			"bureau_de_change": "Casa de cambio",
+			"ice_cream": "Heladería",
+			"pub": "Pub",
+			"dentist": "Dentista",
+			"doctors": "Consulta médica",
+			"clinic": "Clínica",
+			"pharmacy": "Farmacia",
+			"car_wash": "Lavadero de coches",
+			"marketplace": "Mercado",
+			"car_rental": "Alquiler de coches",
+			"taxi": "Taxi",
+			"veterinary": "Veterinario",
+			"bank": "Banco"
+		},
+		"shop": {
+			"hairdresser": "Peluquería",
+			"supermarket": "Supermercado",
+			"car_repair": "Taller mecánico",
+			"clothes": "Tienda de ropa",
+			"convenience": "Tienda de conveniencia",
+			"beauty": "Salón de belleza",
+			"department_store": "Grandes almacenes",
+			"farm": "Tienda de granja",
+			"tattoo": "Estudio de tatuajes",
+			"jewelry": "Joyería",
+			"bakery": "Panadería",
+			"massage": "Masajes",
+			"computer": "Tienda de informática",
+			"alcohol": "Licorería",
+			"electronics": "Tienda de electrónica",
+			"gift": "Tienda de regalos",
+			"mobile_phone": "Tienda de teléfonos móviles",
+			"furniture": "Tienda de muebles",
+			"car": "Concesionario de coches",
+			"butcher": "Carnicería",
+			"shoes": "Zapatería",
+			"florist": "Floristería",
+			"pet": "Tienda de mascotas",
+			"sports": "Tienda de deportes",
+			"hardware": "Ferretería",
+			"travel_agency": "Agencia de viajes"
+		},
+		"tourism": {
+			"hotel": "Hotel",
+			"guest_house": "Casa de huéspedes",
+			"apartment": "Apartamento turístico",
+			"hostel": "Albergue",
+			"chalet": "Cabaña"
+		},
+		"leisure": {
+			"fitness_centre": "Gimnasio"
+		},
+		"craft": {
+			"electronics_repair": "Reparación de electrónica",
+			"photographer": "Fotógrafo"
+		},
+		"office": {
+			"lawyer": "Abogado",
+			"estate_agent": "Inmobiliaria"
+		},
+		"feature": {
+			"vegan": "Vegano",
+			"vegetarian": "Vegetariano",
+			"veganOptions": "Opciones veganas",
+			"vegetarianOptions": "Opciones vegetarianas",
+			"wheelchair": "Accesible en silla de ruedas",
+			"wheelchairLimited": "Parcialmente accesible en silla de ruedas",
+			"noWheelchair": "No accesible en silla de ruedas",
+			"outdoorSeating": "Terraza",
+			"takeaway": "Para llevar",
+			"takeawayOnly": "Solo para llevar",
+			"delivery": "Entrega a domicilio",
+			"wifi": "Wi-Fi",
+			"internet": "Acceso a internet"
+		},
+		"features": "Qué ofrece"
+	},
 	"verification": {
 		"verified": "Verificado",
 		"outdated": "Desactualizado",

@@ -227,6 +227,91 @@
 		"communities": "{name} Communities",
 		"fallbackName": "Ort #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Restaurant",
+			"atm": "Geldautomat",
+			"fuel": "Tankstelle",
+			"cafe": "Café",
+			"fast_food": "Imbiss",
+			"bar": "Bar",
+			"bureau_de_change": "Wechselstube",
+			"ice_cream": "Eisdiele",
+			"pub": "Kneipe",
+			"dentist": "Zahnarzt",
+			"doctors": "Arztpraxis",
+			"clinic": "Klinik",
+			"pharmacy": "Apotheke",
+			"car_wash": "Autowaschanlage",
+			"marketplace": "Markt",
+			"car_rental": "Autovermietung",
+			"taxi": "Taxi",
+			"veterinary": "Tierarzt",
+			"bank": "Bank"
+		},
+		"shop": {
+			"hairdresser": "Friseur",
+			"supermarket": "Supermarkt",
+			"car_repair": "Autowerkstatt",
+			"clothes": "Bekleidungsgeschäft",
+			"convenience": "Gemischtwarenladen",
+			"beauty": "Kosmetikstudio",
+			"department_store": "Kaufhaus",
+			"farm": "Hofladen",
+			"tattoo": "Tattoostudio",
+			"jewelry": "Juwelier",
+			"bakery": "Bäckerei",
+			"massage": "Massage",
+			"computer": "Computergeschäft",
+			"alcohol": "Spirituosengeschäft",
+			"electronics": "Elektronikgeschäft",
+			"gift": "Geschenkeladen",
+			"mobile_phone": "Handygeschäft",
+			"furniture": "Möbelhaus",
+			"car": "Autohaus",
+			"butcher": "Metzgerei",
+			"shoes": "Schuhgeschäft",
+			"florist": "Blumenladen",
+			"pet": "Zoohandlung",
+			"sports": "Sportgeschäft",
+			"hardware": "Eisenwarenhandlung",
+			"travel_agency": "Reisebüro"
+		},
+		"tourism": {
+			"hotel": "Hotel",
+			"guest_house": "Pension",
+			"apartment": "Ferienwohnung",
+			"hostel": "Hostel",
+			"chalet": "Ferienhaus"
+		},
+		"leisure": {
+			"fitness_centre": "Fitnessstudio"
+		},
+		"craft": {
+			"electronics_repair": "Elektronikreparatur",
+			"photographer": "Fotograf"
+		},
+		"office": {
+			"lawyer": "Rechtsanwalt",
+			"estate_agent": "Immobilienmakler"
+		},
+		"feature": {
+			"vegan": "Vegan",
+			"vegetarian": "Vegetarisch",
+			"veganOptions": "Vegane Gerichte",
+			"vegetarianOptions": "Vegetarische Gerichte",
+			"wheelchair": "Rollstuhlgerecht",
+			"wheelchairLimited": "Teilweise rollstuhlgerecht",
+			"noWheelchair": "Nicht rollstuhlgerecht",
+			"outdoorSeating": "Sitzplätze im Freien",
+			"takeaway": "Zum Mitnehmen",
+			"takeawayOnly": "Nur zum Mitnehmen",
+			"delivery": "Lieferservice",
+			"wifi": "WLAN",
+			"internet": "Internetzugang"
+		},
+		"features": "Angebot"
+	},
 	"verification": {
 		"verified": "Verifiziert",
 		"outdated": "Veraltet",

@@ -304,6 +304,91 @@
 		"communities": "{name}-community's",
 		"fallbackName": "Plek #{id}"
 	},
+	"placeKind": {
+		"amenity": {
+			"restaurant": "Restaurant",
+			"atm": "Geldautomaat",
+			"fuel": "Tankstation",
+			"cafe": "Café",
+			"fast_food": "Snackbar",
+			"bar": "Bar",
+			"bureau_de_change": "Wisselkantoor",
+			"ice_cream": "IJssalon",
+			"pub": "Kroeg",
+			"dentist": "Tandarts",
+			"doctors": "Huisartsenpraktijk",
+			"clinic": "Kliniek",
+			"pharmacy": "Apotheek",
+			"car_wash": "Wasstraat",
+			"marketplace": "Markt",
+			"car_rental": "Autoverhuur",
+			"taxi": "Taxi",
+			"veterinary": "Dierenarts",
+			"bank": "Bank"
+		},
+		"shop": {
+			"hairdresser": "Kapper",
+			"supermarket": "Supermarkt",
+			"car_repair": "Autogarage",
+			"clothes": "Kledingwinkel",
+			"convenience": "Buurtsuper",
+			"beauty": "Schoonheidssalon",
+			"department_store": "Warenhuis",
+			"farm": "Boerderijwinkel",
+			"tattoo": "Tattooshop",
+			"jewelry": "Juwelier",
+			"bakery": "Bakkerij",
+			"massage": "Massage",
+			"computer": "Computerwinkel",
+			"alcohol": "Slijterij",
+			"electronics": "Elektronicawinkel",
+			"gift": "Cadeauwinkel",
+			"mobile_phone": "Telefoonwinkel",
+			"furniture": "Meubelzaak",
+			"car": "Autodealer",
+			"butcher": "Slagerij",
+			"shoes": "Schoenenwinkel",
+			"florist": "Bloemist",
+			"pet": "Dierenwinkel",
+			"sports": "Sportwinkel",
+			"hardware": "IJzerwinkel",
+			"travel_agency": "Reisbureau"
+		},
+		"tourism": {
+			"hotel": "Hotel",
+			"guest_house": "Pension",
+			"apartment": "Vakantiewoning",
+			"hostel": "Hostel",
+			"chalet": "Vakantiehuisje"
+		},
+		"leisure": {
+			"fitness_centre": "Sportschool"
+		},
+		"craft": {
+			"electronics_repair": "Elektronicareparatie",
+			"photographer": "Fotograaf"
+		},
+		"office": {
+			"lawyer": "Advocaat",
+			"estate_agent": "Makelaar"
+		},
+		"feature": {
+			"vegan": "Veganistisch",
+			"vegetarian": "Vegetarisch",
+			"veganOptions": "Veganistische opties",
+			"vegetarianOptions": "Vegetarische opties",
+			"wheelchair": "Rolstoeltoegankelijk",
+			"wheelchairLimited": "Beperkt rolstoeltoegankelijk",
+			"noWheelchair": "Niet rolstoeltoegankelijk",
+			"outdoorSeating": "Terras",
+			"takeaway": "Afhalen",
+			"takeawayOnly": "Alleen afhalen",
+			"delivery": "Bezorging",
+			"wifi": "Wifi",
+			"internet": "Internettoegang"
+		},
+		"features": "Wat het biedt"
+	},
 	"verification": {
 		"verified": "Geverifieerd",
 		"outdated": "Verouderd",

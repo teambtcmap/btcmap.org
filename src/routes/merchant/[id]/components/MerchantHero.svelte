@@ -1,10 +1,13 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
 import { buildMerchantMapHref } from "#lib/merchantDrawerHash.js";
+import type { PlaceFeature } from "#lib/placeKind.js";
 import type { MerchantPageData } from "#lib/types.js";
 import Icon from "$components/Icon.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 import StaticMapPreview from "$components/StaticMapPreview.svelte";
+
+import MerchantFeatures from "./MerchantFeatures.svelte";
 
 // Compact identity hero: a non-interactive map preview with Save +
 // "Open map" overlaid on top, and the name and address below the map, where
@@ -12,7 +15,10 @@ import StaticMapPreview from "$components/StaticMapPreview.svelte";
 type Props = {
 	id: MerchantPageData["id"];
 	name: string;
+	// Translated category name ("Café"), when the tags name a known one
+	category?: string;
 	address?: string;
+	features?: PlaceFeature[];
 	// Already-resolved Material icon name for the category marker.
 	icon: string;
 	lat: number;
@@ -24,7 +30,9 @@ type Props = {
 let {
 	id,
 	name,
+	category,
 	address,
+	features = [],
 	icon,
 	lat,
 	long,
@@ -98,8 +106,16 @@ let {
 					<span class="text-base text-red-600 dark:text-red-400">(Deleted)</span>
 				{/if}
 			</h1>
+			{#if category}
+				<p class="mt-0.5 text-sm font-medium text-body dark:text-white/80">{category}</p>
+			{/if}
 			{#if address}
 				<p class="mt-1 text-sm break-words text-body dark:text-white/70">{address}</p>
+			{/if}
+			{#if features.length}
+				<div class="mt-3">
+					<MerchantFeatures {features} />
+				</div>
 			{/if}
 		</div>
 	</div>
