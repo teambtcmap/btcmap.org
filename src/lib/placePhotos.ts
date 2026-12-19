@@ -398,7 +398,7 @@ export const photoShareUrl = (
 ): string => `${origin}${photoPagePath(placeId, imageId)}`;
 
 // The page's lg+ photo lead: the first photo large, up to two beside it
-export const PHOTO_LEAD_TILES = 3;
+const PHOTO_LEAD_TILES = 3;
 
 export const photoLeadGrid = (
 	count: number,
@@ -417,3 +417,10 @@ export const leadSlideIndex = (distances: number[]): number => {
 	}
 	return best;
 };
+
+// Plain left clicks on a photo tile open the viewer in place; modified
+// clicks (new tab or window) stay with the browser
+export const opensInPlace = (
+	event: Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey">,
+): boolean =>
+	!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);

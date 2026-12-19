@@ -18,6 +18,7 @@ import {
 	leadSlideIndex,
 	MAX_PHOTOS_PER_PICK,
 	moveItem,
+	opensInPlace,
 	photoAuthorName,
 	photoIdFromSearch,
 	photoLeadGrid,
@@ -685,6 +686,10 @@ describe("photoLeadGrid", () => {
 		expect(photoLeadGrid(2)).toEqual({ tiles: 2, columns: 2 });
 	});
 
+	it("has no tile without photos", () => {
+		expect(photoLeadGrid(0)).toEqual({ tiles: 0, columns: 1 });
+	});
+
 	it("shows three tiles at most", () => {
 		expect(photoLeadGrid(3)).toEqual({ tiles: 3, columns: 2 });
 		expect(photoLeadGrid(12)).toEqual({ tiles: 3, columns: 2 });
@@ -705,5 +710,25 @@ describe("leadSlideIndex", () => {
 
 	it("falls back to the first slide without slides", () => {
 		expect(leadSlideIndex([])).toBe(0);
+	});
+});
+
+describe("opensInPlace", () => {
+	const click = {
+		metaKey: false,
+		ctrlKey: false,
+		shiftKey: false,
+		altKey: false,
+	};
+
+	it("opens a plain click in place", () => {
+		expect(opensInPlace(click)).toBe(true);
+	});
+
+	it("leaves a modified click to the browser", () => {
+		expect(opensInPlace({ ...click, metaKey: true })).toBe(false);
+		expect(opensInPlace({ ...click, ctrlKey: true })).toBe(false);
+		expect(opensInPlace({ ...click, shiftKey: true })).toBe(false);
+		expect(opensInPlace({ ...click, altKey: true })).toBe(false);
 	});
 });
