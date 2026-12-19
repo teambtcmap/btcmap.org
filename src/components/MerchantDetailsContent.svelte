@@ -513,7 +513,7 @@ async function fetchComments(placeId: number) {
 			{#if !merchant.deleted_at}
 				<div class="mb-2">
 					<CommentAddButton
-						size="drawer"
+						layout="drawer"
 						elementId={String(merchant.id)}
 						source={commentSource}
 						onSuccess={handleCommentAdded}
