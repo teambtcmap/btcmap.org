@@ -30,6 +30,15 @@ function seedStorage(data: {
 	localStorage.setItem("btcmap_session", JSON.stringify(data));
 }
 
+// api.post is a shared vi.fn across tests; reset calls + implementations
+// so assertions on call counts and bodies don't leak between cases.
+async function postMock() {
+	const { default: api } = await import("#lib/axios.js");
+	const post = api.post as ReturnType<typeof vi.fn>;
+	post.mockReset();
+	return post;
+}
+
 describe("session store", () => {
 	beforeEach(() => {
 		localStorage.clear();
@@ -204,16 +213,26 @@ describe("session store", () => {
 		});
 	});
 
-	describe("signUp with chosen credentials", () => {
-		// api.post is a shared vi.fn across tests; reset calls + implementations
-		// so assertions on call counts and bodies don't leak between cases.
-		async function postMock() {
-			const { default: api } = await import("#lib/axios.js");
-			const post = api.post as ReturnType<typeof vi.fn>;
-			post.mockReset();
-			return post;
-		}
+	describe("mintToken", () => {
+		// A header carries Latin-1 at most and the API reads only ASCII
+		// there; the body takes any UTF-8 password (#1772)
+		it("sends a non-ASCII password in the body and no header", async () => {
+			const post = await postMock();
+			post.mockResolvedValueOnce({ data: { token: "tok" } });
+			vi.resetModules();
+			const { mintToken } = await import("#lib/session.js");
 
+			await expect(mintToken("алиса", "пароль-ü-密码")).resolves.toBe("tok");
+
+			// Exactly two arguments: no request config, so no Authorization
+			expect(post).toHaveBeenCalledWith(
+				`${API_BASE}/v4/users/${encodeURIComponent("алиса")}/tokens`,
+				{ label: "BTC Map Web", password: "пароль-ü-密码" },
+			);
+		});
+	});
+
+	describe("signUp with chosen credentials", () => {
 		it("sends the chosen username and password to the API", async () => {
 			const post = await postMock();
 			post
@@ -230,11 +249,10 @@ describe("session store", () => {
 				name: "alice",
 				password: "correct horse battery",
 			});
-			expect(post).toHaveBeenCalledWith(
-				`${API_BASE}/v4/users/alice/tokens`,
-				{ label: "BTC Map Web" },
-				{ headers: { Authorization: "Bearer correct horse battery" } },
-			);
+			expect(post).toHaveBeenCalledWith(`${API_BASE}/v4/users/alice/tokens`, {
+				label: "BTC Map Web",
+				password: "correct horse battery",
+			});
 		});
 
 		it("keeps a chosen password out of the stored session", async () => {
@@ -326,13 +344,6 @@ describe("session store", () => {
 	});
 
 	describe("logout", () => {
-		async function postMock() {
-			const { default: api } = await import("#lib/axios.js");
-			const post = api.post as ReturnType<typeof vi.fn>;
-			post.mockReset();
-			return post;
-		}
-
 		it("clears the session before the revoke settles", async () => {
 			const post = await postMock();
 			post.mockReturnValueOnce(new Promise(() => {}));

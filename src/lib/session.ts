@@ -5,6 +5,10 @@ import { BadResponseError, errorStatus } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
 import api from "#lib/axios.js";
 
+import type { CreateTokenArgs } from "$types/btcmap-api/CreateTokenArgs";
+import type { CreateTokenResponse } from "$types/btcmap-api/CreateTokenResponse";
+import type { CreateUserArgs } from "$types/btcmap-api/CreateUserArgs";
+
 // Session is the BTC Map account behind saved places/areas. Accounts are
 // created on /signup (or inline in the save prompt) with user-chosen
 // credentials, or resumed via /login. The token is persisted in
@@ -118,16 +122,18 @@ function normalizeCredentials(
 export const isUsernameTaken = (error: unknown): boolean =>
 	errorStatus(error) === 409;
 
-// Mints a Bearer token for a user — the password authenticates the mint
-// (sent as the Bearer on this one endpoint). Shared by login and signup.
+// Mints a Bearer token for a user (shared by login and signup). The
+// password goes in the body, not in the Bearer header the API also
+// accepts: a header can't carry characters above U+00FF and the API reads
+// only ASCII there, so a non-ASCII password could never sign in (#1772).
 export const mintToken = async (
 	username: string,
 	password: string,
 ): Promise<string> => {
-	const res = await api.post(
+	const body: CreateTokenArgs = { label: "BTC Map Web", password };
+	const res = await api.post<CreateTokenResponse>(
 		`${API_BASE}/v4/users/${encodeURIComponent(username)}/tokens`,
-		{ label: "BTC Map Web" },
-		{ headers: { Authorization: `Bearer ${password}` } },
+		body,
 	);
 	const token = res.data?.token;
 	if (typeof token !== "string" || !token) {
@@ -173,10 +179,11 @@ function createSessionStore() {
 		// server proxy is involved and the flow works for any client, not
 		// just the website (#1348). Two calls: create the account, then
 		// mint a Bearer token (the password authenticates the mint).
-		const userRes = await api.post(`${API_BASE}/v4/users`, {
+		const userArgs: CreateUserArgs = {
 			name: credentials.username,
 			password: credentials.password,
-		});
+		};
+		const userRes = await api.post(`${API_BASE}/v4/users`, userArgs);
 		const returnedUsername = userRes.data?.name;
 		if (typeof returnedUsername !== "string" || !returnedUsername) {
 			throw new BadResponseError("signup did not return a username");
