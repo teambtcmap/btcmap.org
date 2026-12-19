@@ -26,11 +26,11 @@ const SIGNED = {
 	sig: "c".repeat(128),
 } as SignedAuthEvent;
 
-const status = (code: number) =>
+const status = (code: number, data: unknown = {}) =>
 	new AxiosError("Request failed", "ERR_BAD_REQUEST", undefined, undefined, {
 		status: code,
 		statusText: "",
-		data: {},
+		data,
 		headers: {},
 		config: { headers: new AxiosHeaders() },
 	});
@@ -120,10 +120,33 @@ describe("loginWithNostrEvent", () => {
 });
 
 describe("isLoginRefused", () => {
-	it("is true for 401 and 403 only", () => {
+	it("is true for 401 and 403", () => {
 		expect(isLoginRefused(status(401))).toBe(true);
 		expect(isLoginRefused(status(403))).toBe(true);
 		expect(isLoginRefused(status(500))).toBe(false);
 		expect(isLoginRefused(new Error("offline"))).toBe(false);
+	});
+
+	// The token endpoint answers a wrong password with 400, not the 401 its
+	// docs list (#1797)
+	it("is true for the API's 400 for a wrong password", () => {
+		const wrongPassword = status(400, {
+			code: "invalid_input",
+			message: "Invalid credentials",
+		});
+		expect(isLoginRefused(wrongPassword)).toBe(true);
+	});
+
+	// A broken stored hash isn't the user's password being wrong
+	it("is false for any other 400", () => {
+		expect(
+			isLoginRefused(
+				status(400, {
+					code: "invalid_input",
+					message: "Invalid password hash",
+				}),
+			),
+		).toBe(false);
+		expect(isLoginRefused(status(400))).toBe(false);
 	});
 });
