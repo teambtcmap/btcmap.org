@@ -133,6 +133,7 @@ function handleKeydown(event: KeyboardEvent) {
 						verifySource="area_drawer"
 						navigateSource="area_drawer"
 						hoursSource="area_drawer"
+						missingFieldSource="area_drawer"
 						{isUpToDate}
 						{isBoosted}
 						{boostLoading}

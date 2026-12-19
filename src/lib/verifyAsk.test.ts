@@ -29,6 +29,13 @@ describe("shouldAskVerify", () => {
 		expect(shouldAskVerify({}, { loading: false, failed: true })).toBe(false);
 	});
 
+	// The place page has its details from the server, so it always passes
+	// `loaded`: the year rule alone decides there
+	it("asks on the place page by the year rule alone", () => {
+		expect(shouldAskVerify({ verified_at: daysAgo(400) }, loaded)).toBe(true);
+		expect(shouldAskVerify({ verified_at: daysAgo(30) }, loaded)).toBe(false);
+	});
+
 	it("doesn't ask on a deleted place", () => {
 		expect(
 			shouldAskVerify(

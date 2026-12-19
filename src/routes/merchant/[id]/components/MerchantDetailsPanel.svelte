@@ -1,8 +1,10 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
+import { shouldAskMissingField } from "#lib/missingField.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
 import { websiteLink } from "#lib/websiteLink.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
@@ -66,6 +68,15 @@ const hasLinks = $derived(
 	),
 );
 
+// Missing hours or phone read "Add …" (#1793). The page has its details
+// from the server, so there is no loading state to wait for.
+const askMissing = $derived(
+	shouldAskMissingField(data.placeData, data.osmEditUrl, {
+		loading: false,
+		failed: false,
+	}),
+);
+
 const labelClass =
 	"text-xs font-semibold uppercase tracking-wide text-body dark:text-white/60";
 const chip =
@@ -83,6 +94,13 @@ const withProtocol = (value: string, base: string): string =>
 				<dt class={labelClass}>{$_('info.contact')}</dt>
 				<dd class="text-right text-sm text-primary dark:text-white">
 					<a href={`tel:${data.phone}`} class="text-link hover:text-hover">{data.phone}</a>
+				</dd>
+			</div>
+		{:else if askMissing}
+			<div class="flex items-start justify-between gap-4 py-3">
+				<dt class={labelClass}>{$_('info.contact')}</dt>
+				<dd class="text-right text-sm">
+					<AddFieldLink field="phone" editUrl={data.osmEditUrl} source="merchant_page" />
 				</dd>
 			</div>
 		{/if}
@@ -105,6 +123,13 @@ const withProtocol = (value: string, base: string): string =>
 						source="merchant_page"
 						align="end"
 					/>
+				</dd>
+			</div>
+		{:else if askMissing}
+			<div class="flex items-start justify-between gap-4 py-3">
+				<dt class={labelClass}>{$_('info.hours')}</dt>
+				<dd class="text-right text-sm">
+					<AddFieldLink field="hours" editUrl={data.osmEditUrl} source="merchant_page" />
 				</dd>
 			</div>
 		{/if}

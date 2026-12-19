@@ -4,6 +4,7 @@ import { onDestroy, untrack } from "svelte";
 
 import type {
 	CommentSource,
+	MissingFieldSource,
 	NavigateSource,
 	OpeningHoursSource,
 	PlacePhotoSource,
@@ -13,18 +14,20 @@ import { trackEvent } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
 import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import { shouldAskMissingField } from "#lib/missingField.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import type { Place } from "#lib/types.js";
 import { formatVerifiedHuman, shareMerchant } from "#lib/utils.js";
-import { markVerifyAskShown, shouldAskVerify } from "#lib/verifyAsk.js";
-import type { VerifyAnswer } from "#lib/verifyLocation.js";
+import { shouldAskVerify } from "#lib/verifyAsk.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
 import { websiteLink } from "#lib/websiteLink.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
 import CommentAddButton from "$components/comments/CommentAddButton.svelte";
+import CommentsEmpty from "$components/comments/CommentsEmpty.svelte";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
@@ -37,6 +40,7 @@ import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 import Skeleton from "$components/Skeleton.svelte";
+import VerifyAsk from "$components/VerifyAsk.svelte";
 
 import { resolve } from "$app/paths";
 import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
@@ -68,6 +72,12 @@ type Props = {
 	navigateSource?: Extract<NavigateSource, "map_drawer" | "area_drawer">;
 	// Analytics source for the week of opening hours, same split
 	hoursSource?: Extract<OpeningHoursSource, "map_drawer" | "area_drawer">;
+	// Analytics source for the "Add opening hours" / "Add a phone number"
+	// links, same split
+	missingFieldSource?: Extract<
+		MissingFieldSource,
+		"map_drawer" | "area_drawer"
+	>;
 };
 let {
 	merchant,
@@ -83,6 +93,7 @@ let {
 	verifySource = "map_drawer",
 	navigateSource = "map_drawer",
 	hoursSource = "map_drawer",
+	missingFieldSource = "map_drawer",
 }: Props = $props();
 
 // #1620: a place not verified in a year asks "still accepts bitcoin?" in
@@ -90,24 +101,6 @@ let {
 const showVerifyAsk = $derived(
 	shouldAskVerify(merchant, { loading: isLoading, failed: detailsFailed }),
 );
-
-// Counted once per place per visit, however often this content remounts
-$effect(() => {
-	if (!showVerifyAsk) return;
-	const id = merchant.id;
-	untrack(() => {
-		if (markVerifyAskShown(id)) {
-			trackEvent("verify_prompt_shown", { source: verifySource });
-		}
-	});
-});
-
-// An answer is a click on the verify link too, so the #1619 funnel keeps
-// counting every way into /verify-location
-const answerVerify = (answer: VerifyAnswer) => {
-	trackEvent("verify_prompt_answer", { answer, source: verifySource });
-	trackEvent("verify_location_click", { source: verifySource });
-};
 
 const displayName = $derived(
 	nameInLanguage(
@@ -131,6 +124,14 @@ const osmEditUrl = $derived(
 	merchant.osm_edit_url ||
 		merchant.osm_url ||
 		`https://www.openstreetmap.org/node/${merchant.id}`,
+);
+
+// Missing hours or phone read "Add …" once the details are in (#1793)
+const askMissing = $derived(
+	shouldAskMissingField(merchant, osmEditUrl, {
+		loading: isLoading,
+		failed: detailsFailed,
+	}),
 );
 
 onDestroy(() => {
@@ -232,16 +233,6 @@ async function fetchComments(placeId: number) {
 }
 </script>
 
-{#snippet verifyAnswerLink(answer: VerifyAnswer, label: string)}
-	<a
-		href={verifyLocationHref(String(merchant.id), answer)}
-		onclick={() => answerVerify(answer)}
-		class="flex-1 rounded-full border border-link px-4 py-1.5 text-center text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
-	>
-		{label}
-	</a>
-{/snippet}
-
 <div class="space-y-4">
 	{#if isLoading}
 		<LoadingStatus />
@@ -317,6 +308,17 @@ async function fetchComments(placeId: number) {
 				/>
 			</div>
 		</div>
+	{:else if askMissing}
+		<div class="flex items-center gap-2">
+			<Icon
+				w="16"
+				h="16"
+				class="shrink-0 text-body dark:text-white/70"
+				icon="schedule"
+				type="material"
+			/>
+			<AddFieldLink field="hours" editUrl={osmEditUrl} source={missingFieldSource} class="text-sm" />
+		</div>
 	{/if}
 
 	{#if phone}
@@ -331,6 +333,17 @@ async function fetchComments(placeId: number) {
 			<a href="tel:{phone}" class="text-sm text-link transition-colors hover:text-hover">
 				{phone}
 			</a>
+		</div>
+	{:else if askMissing}
+		<div class="flex items-center gap-2">
+			<Icon
+				w="16"
+				h="16"
+				class="shrink-0 text-body dark:text-white/70"
+				icon="phone"
+				type="material"
+			/>
+			<AddFieldLink field="phone" editUrl={osmEditUrl} source={missingFieldSource} class="text-sm" />
 		</div>
 	{/if}
 
@@ -479,13 +492,8 @@ async function fetchComments(placeId: number) {
 			</div>
 
 			{#if showVerifyAsk}
-				<div class="mt-2 rounded-2xl border border-dashed border-gray-300 px-3.5 py-3 dark:border-white/20">
-					<p class="text-[15px] leading-5 font-semibold text-primary dark:text-white">{$_('verification.askTitle')}</p>
-					<p class="text-[13px] leading-[18px] text-body dark:text-white/70">{$_('verification.askQuestion')}</p>
-					<div class="mt-3 flex gap-2">
-						{@render verifyAnswerLink('yes', $_('verification.askYes'))}
-						{@render verifyAnswerLink('no', $_('verification.askNo'))}
-					</div>
+				<div class="mt-2">
+					<VerifyAsk placeId={merchant.id} source={verifySource} />
 				</div>
 			{/if}
 		</div>
@@ -510,6 +518,10 @@ async function fetchComments(placeId: number) {
 	{#if !merchant.deleted_at || comments.length > 0 || commentsLoading || commentsError}
 		<div class="border-t border-gray-200 pt-4 dark:border-white/10">
 			<span class="mb-2 block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
+			{#if !commentsLoading && !commentsError && comments.length === 0}
+				<!-- Above the box: it invites the first comment -->
+				<CommentsEmpty layout="drawer" invite={!merchant.deleted_at} />
+			{/if}
 			{#if !merchant.deleted_at}
 				<div class="mb-2">
 					<CommentAddButton
@@ -541,8 +553,6 @@ async function fetchComments(placeId: number) {
 						/>
 					{/each}
 				</div>
-			{:else}
-				<p class="text-sm text-body dark:text-white/70">{$_('comments.none')}</p>
 			{/if}
 		</div>
 	{/if}

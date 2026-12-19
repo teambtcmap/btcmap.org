@@ -1,0 +1,36 @@
+<script lang="ts">
+import { _ } from "#lib/i18n/index.js";
+import type { PlaceLayout } from "#lib/placeLayout.js";
+import Icon from "$components/Icon.svelte";
+
+// A place without comments (#1793): an icon, "No comments yet." and, where
+// a comment can be added, "Been here? Be the first…" above the comment box.
+
+type Props = {
+	layout: PlaceLayout;
+	// False on a deleted place: it takes no new comments, so no nudge
+	invite: boolean;
+};
+
+let { layout, invite }: Props = $props();
+
+const styles = {
+	page: { box: "py-4", title: "text-base", hint: "text-sm", icon: "32" },
+	drawer: { box: "py-2", title: "text-sm", hint: "text-xs", icon: "24" },
+} satisfies Record<PlaceLayout, Record<string, string>>;
+const style = $derived(styles[layout]);
+</script>
+
+<div class="flex flex-col items-center gap-1 text-center {style.box}">
+	<Icon
+		type="material"
+		icon="chat_bubble_outline"
+		w={style.icon}
+		h={style.icon}
+		class="mb-1 text-gray-400 dark:text-white/40"
+	/>
+	<p class="font-semibold text-primary dark:text-white {style.title}">{$_('comments.none')}</p>
+	{#if invite}
+		<p class="text-body dark:text-white/70 {style.hint}">{$_('comments.noneHint')}</p>
+	{/if}
+</div>
