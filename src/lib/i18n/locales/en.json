@@ -550,10 +550,11 @@
 	},
 	"comments": {
 		"title": "Comments",
-		"add": "Add Comment",
 		"adding": "Commenting...",
 		"none": "No comments yet.",
-		"anonymous": "Anonymous"
+		"anonymous": "Anonymous",
+		"boxPlaceholder": "Share how paying went…",
+		"boxAction": "Comment"
 	},
 	"errorPage": {
 		"title": "BTC Map - Error",
