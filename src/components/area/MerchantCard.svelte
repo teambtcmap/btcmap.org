@@ -7,7 +7,6 @@ import { DETAIL_FIELDS, hasDetailFields } from "#lib/placeDetails.js";
 import type { Place } from "#lib/types.js";
 import {
 	fetchEnhancedPlace,
-	formatOpeningHours,
 	formatVerifiedHuman,
 	isBoosted,
 } from "#lib/utils.js";
@@ -16,6 +15,7 @@ import BoostButton from "$components/BoostButton.svelte";
 import Icon from "$components/Icon.svelte";
 import LocalTime from "$components/LocalTime.svelte";
 import NavigateLink from "$components/NavigateLink.svelte";
+import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 
 import { resolve } from "$app/paths";
 
@@ -156,12 +156,15 @@ onDestroy(() => {
 			{/if}
 
 			{#if openingHours}
-				<div class="flex items-center space-x-2">
-					<Icon w="16" h="16" icon="schedule" type="material" class="shrink-0" />
+				<div class="flex items-start space-x-2">
+					<Icon w="16" h="16" icon="schedule" type="material" class="mt-0.5 shrink-0" />
 					<div class="text-sm">
-						<time class="flex flex-col items-start">
-							{@html formatOpeningHours(openingHours)}
-						</time>
+						<OpeningHoursWeek
+							hours={openingHours}
+							lat={displayMerchant.lat}
+							lon={displayMerchant.lon}
+							source="area_card"
+						/>
 					</div>
 				</div>
 			{/if}

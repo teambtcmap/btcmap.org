@@ -620,6 +620,7 @@
 		"from": "Öffnet um",
 		"to": "Schließt um",
 		"closed": "Geschlossen",
+		"today": "Heute",
 		"addRange": "Zeitraum hinzufügen",
 		"removeRange": "Diesen Zeitraum entfernen",
 		"copyToAll": "Ersten geöffneten Tag auf alle Tage übernehmen",

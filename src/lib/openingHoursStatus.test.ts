@@ -18,6 +18,17 @@ describe("getOpenStatus", () => {
 		expect(getOpenStatus("garbage text")).toBeNull();
 	});
 
+	it("returns null for holiday hours at a place, without the library logging an error", () => {
+		// With coordinates but no country, the library can't evaluate PH or SH:
+		// it would write a console.error and throw
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		expect(
+			getOpenStatus("Mo-Fr 09:00-18:00; PH off", { lat: 51.05, lon: 13.74 }),
+		).toBeNull();
+		expect(error).not.toHaveBeenCalled();
+		error.mockRestore();
+	});
+
 	describe("with frozen time", () => {
 		beforeEach(() => {
 			vi.useFakeTimers();

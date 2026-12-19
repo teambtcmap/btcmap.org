@@ -361,13 +361,6 @@ export async function getAreaIdsByCoordinates(
 		.map((area) => area.id);
 }
 
-export const formatOpeningHours = (str: string): string => {
-	return str
-		.split(/;\s*/)
-		.map((part) => `<span>${escapeHtml(part.trim())}</span>`)
-		.join("");
-};
-
 // Tip values from the v4 activity API arrive with the `lightning:` URI scheme
 // already attached (e.g. "lightning:alice@getalby.com"). Tip.svelte prepends
 // its own `lightning:`, so strip the incoming scheme first to avoid a doubled

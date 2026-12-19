@@ -697,6 +697,7 @@
 		"from": "Openingstijd",
 		"to": "Sluitingstijd",
 		"closed": "Gesloten",
+		"today": "Vandaag",
 		"addRange": "Tijdvak toevoegen",
 		"removeRange": "Dit tijdvak verwijderen",
 		"copyToAll": "Gebruik voor alle dagen dezelfde openingstijden.",

@@ -697,6 +697,7 @@
 		"from": "Orario di apertura",
 		"to": "Orario di chiusura",
 		"closed": "Chiuso",
+		"today": "Oggi",
 		"addRange": "Aggiungi una fascia",
 		"removeRange": "Rimuovi questa fascia oraria",
 		"copyToAll": "Copia il primo giorno aperto su tutti i giorni",

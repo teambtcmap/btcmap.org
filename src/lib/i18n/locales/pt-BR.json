@@ -622,6 +622,7 @@
 		"from": "Horário de abertura",
 		"to": "Horário de fechamento",
 		"closed": "Fechado",
+		"today": "Hoje",
 		"addRange": "Adicionar horário",
 		"removeRange": "Remover esta faixa de horário",
 		"copyToAll": "Copiar o primeiro dia aberto para todos os dias",

@@ -697,6 +697,7 @@
 		"from": "Opening time",
 		"to": "Closing time",
 		"closed": "Closed",
+		"today": "Today",
 		"addRange": "Add hours",
 		"removeRange": "Remove this time range",
 		"copyToAll": "Copy first open day to all days",

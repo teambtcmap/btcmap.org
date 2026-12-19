@@ -158,6 +158,7 @@ type EventPayloads = {
 	note_prompt_create_account_click: undefined;
 	note_prompt_login_click: undefined;
 	note_visibility_change: { public: boolean };
+	opening_hours_toggle: { open: boolean; source: OpeningHoursSource };
 	place_photo_add_click: {
 		source: PlacePhotoSource;
 		entry: "header" | "empty";
@@ -280,6 +281,11 @@ export type VerifyPromptSource = Extract<
 	VerifyLocationSource,
 	"map_drawer" | "area_drawer"
 >;
+
+// Where the week of opening hours was opened or closed
+// (opening_hours_toggle breakdown)
+export type OpeningHoursSource =
+	"merchant_page" | "map_drawer" | "area_drawer" | "area_card";
 
 // Where the photo strip, viewer or My photos was used (funnel breakdown).
 export type PlacePhotoSource =
