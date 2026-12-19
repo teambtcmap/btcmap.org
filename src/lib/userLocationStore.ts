@@ -1,5 +1,7 @@
 import { get, writable } from "svelte/store";
 
+import { isInUnitedStates } from "#lib/utils.js";
+
 import { browser } from "$app/env";
 
 export type UserLocation = {
@@ -23,17 +25,6 @@ const initialState: UserLocationState = {
 	lastUpdated: null,
 	usesMetricSystem: null,
 };
-
-// Detects if coordinates are within United States bounding boxes (contiguous US,
-// Alaska, Hawaii). Used as a proxy for imperial unit preference.
-// Note: Other imperial-using countries (Liberia, Myanmar) and UK mixed usage
-// are not handled — they will resolve to metric.
-function isInUnitedStates(lat: number, lon: number): boolean {
-	const inContiguousUS = lat >= 24 && lat <= 49 && lon >= -125 && lon <= -66;
-	const inAlaska = lat >= 54 && lat <= 71 && lon >= -179 && lon <= -129;
-	const inHawaii = lat >= 18 && lat <= 23 && lon >= -161 && lon <= -154;
-	return inContiguousUS || inAlaska || inHawaii;
-}
 
 function getCurrentPosition(): Promise<{
 	latitude: number;

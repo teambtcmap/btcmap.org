@@ -136,6 +136,21 @@ describe("render", () => {
 		expect(feature.properties.boosted).toBe(false);
 	});
 
+	it("takes the enriched name when its name in the language is empty", () => {
+		const { map, sources } = makeFakeMap(STANDALONE_ZOOM);
+		const enriched = new Map<number, Place>([
+			[1, { name: "Cafe One", localized_name: { de: "" } } as unknown as Place],
+		]);
+		const pin = createPlacePinSource({
+			getSavedIds: () => new Set<number>(),
+			getEnrichedCache: () => enriched,
+			getDisplayLang: () => "de",
+		});
+		pin.render(map, [makePlace({ id: 1, name: "Cafe One" })]);
+
+		expect(featuresOf(sources.places)[0].properties.name).toBe("Cafe One");
+	});
+
 	it("carries the boost state in the variant outside issues mode", () => {
 		const { map, sources } = makeFakeMap(CLUSTERED_ZOOM);
 		const pin = makeSource();

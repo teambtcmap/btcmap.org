@@ -211,6 +211,7 @@
 		"commentsCount": "Комментарии ({count})",
 		"unknown": "Неизвестно",
 		"distanceAway": "{distance} от вас",
+		"nearby": "Рядом",
 		"deletedBanner": "Это место было удалено.",
 		"deletedNotice": "Это место было удалено с BTC Map и скорее всего больше не принимает биткоины.",
 		"deletedDetail": "Данные ниже устарели и приведены только для справки.",

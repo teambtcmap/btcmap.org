@@ -1,8 +1,15 @@
 import { error, isHttpError } from "@sveltejs/kit";
 
 import { API_BASE } from "#lib/api-base.js";
+import { buildFieldsParam } from "#lib/api-fields.js";
 import { merchantCountry } from "#lib/merchantCountry.js";
+import {
+	NEARBY_FIELDS,
+	NEARBY_RADIUS_KM,
+	nearbyPlaces,
+} from "#lib/nearbyPlaces.js";
 import { completePlaceUrl } from "#lib/placeDetails.js";
+import { buildRadiusSearchUrl, filterValidPlaces } from "#lib/radiusSearch.js";
 import {
 	buildOsmTags,
 	getBoosted,
@@ -22,6 +29,7 @@ import { isValidPlaceId } from "#lib/utils.js";
 
 import type { PageServerLoad } from "./$types";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
+import type { SearchedPlace } from "$types/btcmap-api/SearchedPlace";
 
 async function fetchJson<T>(
 	fetch: typeof globalThis.fetch,
@@ -72,8 +80,9 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 
 		const encodedId = encodeURIComponent(id);
 
-		// Fetch comments, community and country areas, activity, and v2 element in parallel — failures return empty arrays / null
-		const [comments, areas, countryAreas, activity, elementV2] =
+		// Fetch comments, community and country areas, nearby places, activity,
+		// and v2 element in parallel — failures return empty arrays / null
+		const [comments, areas, countryAreas, nearbyRows, activity, elementV2] =
 			await Promise.all([
 				fetchJson<MerchantComment[]>(
 					fetch,
@@ -90,6 +99,14 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 					fetch,
 					`${API_BASE}/v4/places/${encodedId}/areas?type=country`,
 				).then((data) => data ?? []),
+				fetchJson<SearchedPlace[]>(
+					fetch,
+					buildRadiusSearchUrl(
+						{ lat, lon },
+						NEARBY_RADIUS_KM,
+						buildFieldsParam(NEARBY_FIELDS),
+					),
+				).then((data) => (Array.isArray(data) ? filterValidPlaces(data) : [])),
 				fetchJson<MerchantActivityEvent[]>(
 					fetch,
 					`${API_BASE}/v4/places/${encodedId}/activity`,
@@ -135,6 +152,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			areas,
 			countryCode: countryAreas[0]?.alias,
 			country: merchantCountry(countryAreas),
+			nearby: nearbyPlaces(placeData, nearbyRows),
 			activity,
 			// Additional processed fields
 			icon,

@@ -1,8 +1,4 @@
 <script lang="ts">
-import {
-	CATEGORY_COLOR_CLASSES,
-	getIconColorWithFallback,
-} from "#lib/categoryMapping.js";
 import { _ } from "#lib/i18n/index.js";
 import type { Place } from "#lib/types.js";
 import { userLocation } from "#lib/userLocationStore.js";
@@ -13,6 +9,7 @@ import {
 } from "#lib/utils.js";
 import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import BoostBadge from "$components/BoostBadge.svelte";
+import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import Icon from "$components/Icon.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
@@ -74,14 +71,7 @@ function handleClick() {
 		aria-describedby={distanceDisplay ? `distance-${merchant.id}` : undefined}
 	>
 		<div class="flex items-start gap-3">
-			<!-- Icon -->
-			<div
-				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {CATEGORY_COLOR_CLASSES[
-					getIconColorWithFallback(merchant.icon)
-				] || 'bg-primary/10 text-primary dark:bg-white/10 dark:text-white'}"
-			>
-				<Icon w="22" h="22" icon={merchant.icon || 'currency_bitcoin'} type="material" />
-			</div>
+			<CategoryIconTile icon={merchant.icon} />
 
 			<div class="min-w-0 flex-1">
 				<!-- Name: show skeleton while loading, resolved name once enriched, or "unknown" -->

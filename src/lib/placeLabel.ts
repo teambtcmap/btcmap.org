@@ -1,4 +1,5 @@
 import { getPlaceDetails } from "#lib/placeDetails.js";
+import { nameInLanguage } from "#lib/placeName.js";
 import type { Place } from "#lib/types.js";
 
 // Place names for lists of the user's own things (My photos, My comments).
@@ -18,8 +19,7 @@ export const placeLabel = (
 	lang: string,
 	t: Translate,
 ): string =>
-	place?.localized_name?.[lang] ||
-	place?.name ||
+	nameInLanguage(place?.name, place?.localized_name, lang) ||
 	t("merchant.fallbackName", { values: { id } });
 
 // A few at a time, so a long list doesn't fire every lookup at once

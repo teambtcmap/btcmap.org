@@ -125,6 +125,7 @@ type EventPayloads = {
 	merchant_country_click: undefined;
 	merchant_list_item_click: { mode: MerchantListMode };
 	merchant_name_click: undefined;
+	merchant_nearby_click: undefined;
 	merchant_profile_click: undefined;
 	my_account_click: undefined;
 	my_comments_click: undefined;
