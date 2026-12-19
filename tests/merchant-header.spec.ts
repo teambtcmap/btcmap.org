@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { locale, saveLanguage } from './helpers';
+import { fulfillJson, locale, saveLanguage } from './helpers';
 
 // Save sits in the page header beside the name, and "Open map" alone on the
 // map card (#1793). Before the split both shared the map overlay, where a
@@ -156,5 +156,57 @@ test.describe('Place header and map card: Save and the map link', () => {
 		const opened = await openPlace(page, 'en', DELETED_PLACE);
 		await expect(opened.save).toHaveCount(0);
 		await expectLinkInCard(opened);
+	});
+});
+
+// Phone: once photos load they lead the page, and the map card shrinks to a
+// strip with the address below the actions (#1779). The photo list is a
+// browser call, so a stub gives place 1128 one photo.
+const PHOTO = {
+	id: 1,
+	place_id: PLACE,
+	type: 'user',
+	width: 800,
+	height: 600,
+	size_bytes: 1000,
+	created_at: '2026-01-01T00:00:00Z',
+	created_by: 1,
+	author: { id: 1, name: 'Stub' }
+};
+// A 1x1 PNG, so the stubbed photo has a box
+const PIXEL = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+	'base64'
+);
+
+test.describe('Place page on the phone: photos lead, the map follows', () => {
+	test('photos above the header and the map strip below the actions (en, 390px)', async ({
+		page
+	}) => {
+		await page.route(`**/v4/places/${PLACE}/images?*`, (route) => fulfillJson(route, [PHOTO]));
+		await page.route(`**/v4/places/${PLACE}/images/${PHOTO.id}*`, (route) =>
+			route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
+		);
+		await page.setViewportSize({ width: 390, height: 900 });
+		const { card, header } = await openPlace(page, 'en', PLACE);
+		const photo = page.locator('.place-photos img').first();
+		await expect(photo).toBeVisible({ timeout: 30000 });
+		const navigate = page.getByRole('link', { name: locale('en').merchant.navigate });
+
+		expect((await box(photo)).y).toBeLessThan((await box(header)).y);
+		expect((await box(card)).y).toBeGreaterThan((await box(navigate)).y);
+		await expect(card.getByText(locale('en').merchant.address)).toBeVisible();
+	});
+
+	test('without photos the map stays on top (en, 390px)', async ({ page }) => {
+		await page.route(`**/v4/places/${PLACE}/images?*`, (route) => fulfillJson(route, []));
+		await page.setViewportSize({ width: 390, height: 900 });
+		const { card, header } = await openPlace(page, 'en', PLACE);
+		await expect(page.locator('.place-photos button, .place-photos a').first()).toBeVisible({
+			timeout: 30000
+		});
+
+		expect((await box(card)).y).toBeLessThan((await box(header)).y);
+		await expect(card.getByText(locale('en').merchant.address)).toBeHidden();
 	});
 });

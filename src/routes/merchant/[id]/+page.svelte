@@ -196,13 +196,17 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	</div>
 {/if}
 
-<!-- One column on the phone, in the order below (map first, #1790). At lg+
+<!-- One column on the phone, in the order below (map first, #1790). Once
+     photos have loaded (an <img> inside .place-photos), the first photo
+     leads instead and the map shrinks to a strip with the address below the
+     actions (#1779); MerchantMapCard reads the same `group/place` state for
+     its height and address row. At lg+
      (#1793) the header and photos run across the page, then a wide column
      for what people do and write and a 360 px sidebar for the facts; the
      column wrappers dissolve (`contents`) below lg so `order` can interleave
      their parts. Not sticky: the sidebar is taller than a laptop screen. -->
 <div
-	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8"
+	class="group/place my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8"
 >
 	<div class="max-lg:order-2 lg:col-span-2">
 		<MerchantHeader
@@ -217,7 +221,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		/>
 	</div>
 
-	<div class="max-lg:order-3 lg:col-span-2">
+	<div class="place-photos max-lg:order-3 max-lg:group-has-[.place-photos_img]/place:order-1 lg:col-span-2">
 		<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" />
 	</div>
 
@@ -318,7 +322,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 	<!-- sidebar -->
 	<div class="flex min-w-0 flex-col gap-6 max-lg:contents">
-		<div class="max-lg:order-1">
+		<div class="max-lg:order-1 max-lg:group-has-[.place-photos_img]/place:order-4">
 			<MerchantMapCard id={data.id} {address} {lat} {long} boosted={!!boosted} deleted={!!deletedAt} />
 		</div>
 
