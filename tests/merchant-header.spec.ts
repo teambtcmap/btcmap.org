@@ -3,32 +3,39 @@ import { expect, test } from '@playwright/test';
 
 import { locale, saveLanguage } from './helpers';
 
-// The place hero has Save and "Open map" over the map preview. Where the link
-// label was long (ru, bg, it) and the hero narrow (a phone, or its 360px
-// column on desktop), the link covered Save, and a tap there opened the map.
+// Save sits in the page header beside the name, and "Open map" alone on the
+// map card (#1793). Before the split both shared the map overlay, where a
+// long link label (ru, bg, it) covered Save. These checks keep each one whole
+// in the narrowest languages and widths.
 // The place comes from the real API: the page is loaded on the server, where
 // page.route does not reach.
 const PLACE = 1128;
-// The deleted place of deleted-merchant.spec.ts, whose hero has no Save.
+// The deleted place of deleted-merchant.spec.ts, whose header has no Save.
 // WARNING: as there, these tests depend on place 7361 staying in the API with
 // deleted_at set. If it is purged, use another deleted place.
 const DELETED_PLACE = 7361;
-// gap-2 between Save and the link
-const MIN_GAP = 8;
 // The ru label before #1730, long enough to wrap at 320px
 const LONG_LABEL = 'Посмотреть на основной карте';
 // The it unsave label before #1730, words that Save could wrap
 const LONG_SAVE_LABEL = 'Rimuovi dai salvati';
 
-async function openHero(page: Page, language: string, place: number) {
+async function openPlace(page: Page, language: string, place: number) {
 	await saveLanguage(page, language);
 	await page.goto(`/merchant/${place}`);
 	// Found by its target, so the layout checks also run on a build with the old label
 	const link = page.locator('section a[href^="/map?merchant="]').first();
 	await expect(link).toBeVisible({ timeout: 30000 });
 	await expect(page.locator('html')).toHaveAttribute('lang', language);
-	const hero = link.locator('xpath=ancestor::section[1]');
-	return { hero, link, save: hero.locator('button[aria-pressed]'), arrow: link.locator('svg') };
+	const card = link.locator('xpath=ancestor::section[1]');
+	const header = page.locator('header:has(h1)');
+	return {
+		card,
+		link,
+		header,
+		name: header.locator('h1'),
+		save: header.locator('button[aria-pressed]'),
+		arrow: link.locator('svg')
+	};
 }
 
 async function box(locator: Locator) {
@@ -37,14 +44,14 @@ async function box(locator: Locator) {
 	return found;
 }
 
-// How far the element is from the top, right and left edges of the hero
-async function insets(hero: Locator, element: Locator) {
-	const heroBox = await box(hero);
-	const elementBox = await box(element);
+// How far the element is from the top, right and left edges of the container
+async function insets(container: Locator, element: Locator) {
+	const outer = await box(container);
+	const inner = await box(element);
 	return {
-		top: elementBox.y - heroBox.y,
-		right: heroBox.x + heroBox.width - (elementBox.x + elementBox.width),
-		left: elementBox.x - heroBox.x
+		top: inner.y - outer.y,
+		right: outer.x + outer.width - (inner.x + inner.width),
+		left: inner.x - outer.x
 	};
 }
 
@@ -79,25 +86,30 @@ const linkContentRight = (link: Locator) =>
 		);
 	});
 
-type Hero = Awaited<ReturnType<typeof openHero>>;
+type Opened = Awaited<ReturnType<typeof openPlace>>;
 
-async function expectSideBySide({ hero, link, save, arrow }: Hero) {
-	const saveBox = await box(save);
-	const linkBox = await box(link);
+// The link at the card's top right, as far in from the right as from the
+// top, and inside the card on the left; its arrow keeps its width
+async function expectLinkInCard({ card, link, arrow }: Opened) {
+	const linkInsets = await insets(card, link);
+	expect(linkInsets.right).toBeCloseTo(linkInsets.top, 0);
+	expect(linkInsets.left).toBeGreaterThanOrEqual(linkInsets.top - 0.5);
 	const arrowBox = await box(arrow);
-	expect(linkBox.x - (saveBox.x + saveBox.width)).toBeGreaterThanOrEqual(MIN_GAP);
-	// The link as far in from the right edge as Save is from the left edge
-	expect((await insets(hero, link)).right).toBeCloseTo((await insets(hero, save)).left, 0);
-	// Save keeps its labels on one line
-	expect(saveBox.height).toBeCloseTo(await oneLineHeight(save), 0);
-	// The arrow keeps its width, inside the link's padding
 	expect(arrowBox.width).toBeCloseTo(await widthAlone(arrow), 0);
 	expect(arrowBox.x + arrowBox.width).toBeLessThanOrEqual((await linkContentRight(link)) + 0.5);
-	// A tap on Save reaches Save, not the link
+}
+
+// Save keeps its label on one line, right of the name, inside the header
+async function expectSaveBesideName({ header, name, save }: Opened) {
+	const saveBox = await box(save);
+	expect(saveBox.height).toBeCloseTo(await oneLineHeight(save), 0);
+	const nameBox = await box(name);
+	expect(saveBox.x).toBeGreaterThanOrEqual(nameBox.x + nameBox.width);
+	expect((await insets(header, save)).right).toBeGreaterThanOrEqual(-0.5);
 	await save.click({ trial: true, timeout: 5000 });
 }
 
-test.describe('Place hero: Save and the map link', () => {
+test.describe('Place header and map card: Save and the map link', () => {
 	for (const [language, width] of [
 		['ru', 320],
 		['it', 320],
@@ -105,29 +117,31 @@ test.describe('Place hero: Save and the map link', () => {
 		['bg', 360],
 		['it', 1280]
 	] as const) {
-		test(`stay apart in ${language} at ${width}px`, async ({ page }) => {
+		test(`stay whole in ${language} at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
-			const opened = await openHero(page, language, PLACE);
-			await expectSideBySide(opened);
+			const opened = await openPlace(page, language, PLACE);
+			await expectLinkInCard(opened);
+			await expectSaveBesideName(opened);
 			await expect(opened.link).toHaveText(locale(language).info.openMap);
 		});
 	}
 
-	test('a label too long for one line wraps beside Save (ru, 320px)', async ({ page }) => {
+	test('a label too long for one line wraps inside the card (ru, 320px)', async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 900 });
-		const opened = await openHero(page, 'ru', PLACE);
+		const opened = await openPlace(page, 'ru', PLACE);
+		// Long enough to wrap even beside nothing
 		await opened.link.evaluate((node, label) => {
 			const text = [...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE);
-			if (text) text.textContent = label;
+			if (text) text.textContent = `${label} ${label}`;
 		}, LONG_LABEL);
 
 		expect((await box(opened.link)).height).toBeGreaterThan(await oneLineHeight(opened.link));
-		await expectSideBySide(opened);
+		await expectLinkInCard(opened);
 	});
 
-	test('a long Save label stays on one line, the link wraps (it, 320px)', async ({ page }) => {
+	test('a long Save label stays on one line (it, 320px)', async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 900 });
-		const opened = await openHero(page, 'it', PLACE);
+		const opened = await openPlace(page, 'it', PLACE);
 		// Save keeps the width of its longer label, the hidden one
 		await opened.save.evaluate((node, label) => {
 			const labels = node.querySelectorAll('span.grid > span');
@@ -135,32 +149,12 @@ test.describe('Place hero: Save and the map link', () => {
 			if (unsave) unsave.textContent = label;
 		}, LONG_SAVE_LABEL);
 
-		expect((await box(opened.link)).height).toBeGreaterThan(await oneLineHeight(opened.link));
-		await expectSideBySide(opened);
+		await expectSaveBesideName(opened);
 	});
 
-	// it at 320px: with "Rimuovi dai salvati" as its other label, Save was too
-	// wide for the link to stay on one line
-	for (const [language, width] of [
-		['en', 390],
-		['it', 320]
-	] as const) {
-		test(`both keep their size where they fit (${language}, ${width}px)`, async ({ page }) => {
-			await page.setViewportSize({ width, height: 900 });
-			const { hero, link, save } = await openHero(page, language, PLACE);
-
-			expect((await box(save)).height).toBeCloseTo(await oneLineHeight(save), 0);
-			expect((await box(link)).height).toBeCloseTo(await oneLineHeight(link), 0);
-			expect((await insets(hero, link)).right).toBeCloseTo((await insets(hero, save)).left, 0);
-		});
-	}
-
 	test('the link stays at the right on a deleted place', async ({ page }) => {
-		const { hero, link, save } = await openHero(page, 'en', DELETED_PLACE);
-		await expect(save).toHaveCount(0);
-
-		// No Save to compare with: as far in from the right edge as from the top
-		const linkInsets = await insets(hero, link);
-		expect(linkInsets.right).toBeCloseTo(linkInsets.top, 0);
+		const opened = await openPlace(page, 'en', DELETED_PLACE);
+		await expect(opened.save).toHaveCount(0);
+		await expectLinkInCard(opened);
 	});
 });
