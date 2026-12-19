@@ -3,10 +3,8 @@ import type { Snippet } from "svelte";
 
 import { _ } from "#lib/i18n/index.js";
 
-// Comments / Activity. On mobile only the active panel is shown behind a
-// tab bar (fixes the cramped scroll-boxes). At lg+ the tab bar is hidden
-// and both render as stacked, headed sections. Static details are pinned
-// above this component, not in a tab.
+// Comments / Activity behind a tab bar at every size, Comments open first
+// (#1793): stacked, the activity log pushed Nearby far down the wide column.
 type TabKey = "comments" | "activity";
 
 type Props = {
@@ -43,9 +41,6 @@ const tabs = $derived([
 	},
 ]);
 
-const headingClass =
-	"mb-4 hidden text-lg font-semibold text-primary lg:block dark:text-white";
-
 // Roving-tabindex keyboard nav for the ARIA tablist: arrow keys move
 // between tabs (wrapping), Home/End jump to the ends. Only the selected
 // tab is in the tab order; the rest are reachable via the arrows.
@@ -65,8 +60,7 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 </script>
 
 <div>
-	<!-- tab bar — mobile only -->
-	<div role="tablist" class="flex border-b border-gray-300 lg:hidden dark:border-white/20">
+		<div role="tablist" class="flex border-b border-gray-300 dark:border-white/20">
 		{#each tabs as t, i (t.key)}
 			<button
 				bind:this={tabButtons[i]}
@@ -78,7 +72,7 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 				tabindex={tab === t.key ? 0 : -1}
 				onclick={() => (tab = t.key)}
 				onkeydown={(e) => onKeydown(e, i)}
-				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-semibold transition-colors {tab ===
+				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm lg:flex-none lg:px-6 font-semibold transition-colors {tab ===
 				t.key
 					? 'border-link text-primary dark:text-white'
 					: 'border-transparent text-body dark:text-white/60'}"
@@ -104,12 +98,9 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 		id="comments"
 		role="tabpanel"
 		aria-labelledby="tab-comments"
-		class="pt-5 lg:block"
+		class="pt-5"
 		class:hidden={tab !== 'comments'}
 	>
-		<h3 class={headingClass}>
-			{$_('merchant.comments')}{#if commentsCount}&nbsp;({commentsCount}){/if}
-		</h3>
 		{@render commentsPanel()}
 	</div>
 
@@ -117,10 +108,9 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 		id="panel-activity"
 		role="tabpanel"
 		aria-labelledby="tab-activity"
-		class="pt-5 lg:block"
+		class="pt-5"
 		class:hidden={tab !== 'activity'}
 	>
-		<h3 class={headingClass}>{$_('merchant.activityShort')}</h3>
 		{@render activityPanel()}
 	</div>
 </div>
