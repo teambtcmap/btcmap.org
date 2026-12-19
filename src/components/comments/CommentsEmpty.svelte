@@ -15,8 +15,8 @@ type Props = {
 let { layout, invite }: Props = $props();
 
 const styles = {
-	page: { box: "py-4", title: "text-base", hint: "text-sm", icon: "32" },
-	drawer: { box: "py-2", title: "text-sm", hint: "text-xs", icon: "24" },
+	page: { box: "py-4", title: "text-base", hint: "text-sm", iconSize: "32" },
+	drawer: { box: "py-2", title: "text-sm", hint: "text-xs", iconSize: "24" },
 } satisfies Record<PlaceLayout, Record<string, string>>;
 const style = $derived(styles[layout]);
 </script>
@@ -25,8 +25,8 @@ const style = $derived(styles[layout]);
 	<Icon
 		type="material"
 		icon="chat_bubble_outline"
-		w={style.icon}
-		h={style.icon}
+		w={style.iconSize}
+		h={style.iconSize}
 		class="mb-1 text-gray-400 dark:text-white/40"
 	/>
 	<p class="font-semibold text-primary dark:text-white {style.title}">{$_('comments.none')}</p>

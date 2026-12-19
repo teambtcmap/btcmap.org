@@ -1,6 +1,8 @@
 <script lang="ts">
+import type { MissingField } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import { shouldAskMissingField } from "#lib/missingField.js";
+import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
 import { websiteLink } from "#lib/websiteLink.js";
@@ -70,11 +72,10 @@ const hasLinks = $derived(
 
 // Missing hours or phone read "Add …" (#1793). The page has its details
 // from the server, so there is no loading state to wait for.
-const askMissing = $derived(
-	shouldAskMissingField(data.placeData, data.osmEditUrl, {
-		loading: false,
-		failed: false,
-	}),
+const addUrl = $derived(
+	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
+		? data.osmEditUrl
+		: undefined,
 );
 
 const labelClass =
@@ -86,6 +87,15 @@ const withProtocol = (value: string, base: string): string =>
 	value.startsWith("http") ? value : `${base}${value}`;
 </script>
 
+{#snippet addFieldRow(field: MissingField, label: string, editUrl: string)}
+	<div class="flex items-start justify-between gap-4 py-3">
+		<dt class={labelClass}>{label}</dt>
+		<dd class="text-right text-sm">
+			<AddFieldLink {field} {editUrl} source="merchant_page" />
+		</dd>
+	</div>
+{/snippet}
+
 <div class="space-y-6 text-left">
 	<!-- contact + hours -->
 	<dl class="divide-y divide-gray-300 dark:divide-white/10">
@@ -96,13 +106,8 @@ const withProtocol = (value: string, base: string): string =>
 					<a href={`tel:${data.phone}`} class="text-link hover:text-hover">{data.phone}</a>
 				</dd>
 			</div>
-		{:else if askMissing}
-			<div class="flex items-start justify-between gap-4 py-3">
-				<dt class={labelClass}>{$_('info.contact')}</dt>
-				<dd class="text-right text-sm">
-					<AddFieldLink field="phone" editUrl={data.osmEditUrl} source="merchant_page" />
-				</dd>
-			</div>
+		{:else if addUrl}
+			{@render addFieldRow('phone', $_('info.contact'), addUrl)}
 		{/if}
 
 		{#if data.address}
@@ -125,13 +130,8 @@ const withProtocol = (value: string, base: string): string =>
 					/>
 				</dd>
 			</div>
-		{:else if askMissing}
-			<div class="flex items-start justify-between gap-4 py-3">
-				<dt class={labelClass}>{$_('info.hours')}</dt>
-				<dd class="text-right text-sm">
-					<AddFieldLink field="hours" editUrl={data.osmEditUrl} source="merchant_page" />
-				</dd>
-			</div>
+		{:else if addUrl}
+			{@render addFieldRow('hours', $_('info.hours'), addUrl)}
 		{/if}
 	</dl>
 

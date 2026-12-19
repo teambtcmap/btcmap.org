@@ -282,6 +282,10 @@ export type NavigateSource =
 export type VerifyLocationSource =
 	"map_drawer" | "area_drawer" | "issues_row" | "merchant_page" | "add_place";
 
+// The drawers that show a place's details (MerchantDetailsContent): the
+// source of every event fired from there
+export type DrawerSurface = "map_drawer" | "area_drawer";
+
 // Where "still accepts bitcoin?" was asked (verify_prompt_* breakdown).
 export type VerifyPromptSource = Extract<
 	VerifyLocationSource,

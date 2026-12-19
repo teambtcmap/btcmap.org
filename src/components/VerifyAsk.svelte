@@ -21,11 +21,12 @@ type Props = {
 
 let { placeId, source }: Props = $props();
 
-// Counted once per place per visit, however often this remounts
+// Counted once per place and surface per visit, however often this remounts
 $effect(() => {
 	const id = placeId;
 	untrack(() => {
-		if (markVerifyAskShown(id)) trackEvent("verify_prompt_shown", { source });
+		if (markVerifyAskShown(id, source))
+			trackEvent("verify_prompt_shown", { source });
 	});
 });
 
@@ -41,7 +42,7 @@ const answerVerify = (answer: VerifyAnswer) => {
 	<a
 		href={verifyLocationHref(String(placeId), answer)}
 		onclick={() => answerVerify(answer)}
-		class="flex-1 rounded-full border border-link px-4 py-1.5 text-center text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+		class="w-fit rounded-full border border-link px-4 py-1.5 whitespace-nowrap text-center text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
 	>
 		{label}
 	</a>

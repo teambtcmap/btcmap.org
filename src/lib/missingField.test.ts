@@ -29,8 +29,7 @@ describe("shouldAskMissingField", () => {
 		).toBe(false);
 	});
 
-	// The place page's osmEditUrl is "" when the API has none
 	it("doesn't ask without an edit link", () => {
-		expect(shouldAskMissingField({}, "", loaded)).toBe(false);
+		expect(shouldAskMissingField({}, undefined, loaded)).toBe(false);
 	});
 });

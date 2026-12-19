@@ -26,11 +26,7 @@ test.describe('Boost Invoice Generation', () => {
 
 		// Wait for merchant data to load completely
 		await expect(page.getByRole('heading', { name: 'Green Town', exact: true })).toBeVisible();
-		// The verify row: the link, or on a place not verified in a year the
-		// "Been here recently?" ask in its place (#1620)
-		await expect(
-			page.getByText('Verify Location').or(page.getByText('Been here recently?'))
-		).toBeVisible();
+		await expect(page.getByText('Verify Location')).toBeVisible();
 
 		// Wait for boost button to be interactive
 		const boostButton = page.locator('#boost-button');

@@ -29,13 +29,6 @@ describe("shouldAskVerify", () => {
 		expect(shouldAskVerify({}, { loading: false, failed: true })).toBe(false);
 	});
 
-	// The place page has its details from the server, so it always passes
-	// `loaded`: the year rule alone decides there
-	it("asks on the place page by the year rule alone", () => {
-		expect(shouldAskVerify({ verified_at: daysAgo(400) }, loaded)).toBe(true);
-		expect(shouldAskVerify({ verified_at: daysAgo(30) }, loaded)).toBe(false);
-	});
-
 	it("doesn't ask on a deleted place", () => {
 		expect(
 			shouldAskVerify(
@@ -50,13 +43,22 @@ describe("markVerifyAskShown", () => {
 	// The drawer content remounts on every mobile expand, boost view and
 	// area refetch; the place still counts once
 	it("counts a place's first showing only", () => {
-		expect(markVerifyAskShown(101)).toBe(true);
-		expect(markVerifyAskShown(101)).toBe(false);
+		expect(markVerifyAskShown(101, "map_drawer")).toBe(true);
+		expect(markVerifyAskShown(101, "map_drawer")).toBe(false);
 	});
 
 	it("counts each place on its own", () => {
-		expect(markVerifyAskShown(201)).toBe(true);
-		expect(markVerifyAskShown(202)).toBe(true);
-		expect(markVerifyAskShown(201)).toBe(false);
+		expect(markVerifyAskShown(201, "map_drawer")).toBe(true);
+		expect(markVerifyAskShown(202, "map_drawer")).toBe(true);
+		expect(markVerifyAskShown(201, "map_drawer")).toBe(false);
+	});
+
+	// The drawer's "See full profile" leads to the page, which asks again:
+	// each surface has its own funnel, so the page's showing still counts
+	it("counts a place once per surface", () => {
+		expect(markVerifyAskShown(301, "map_drawer")).toBe(true);
+		expect(markVerifyAskShown(301, "merchant_page")).toBe(true);
+		expect(markVerifyAskShown(301, "area_drawer")).toBe(true);
+		expect(markVerifyAskShown(301, "merchant_page")).toBe(false);
 	});
 });

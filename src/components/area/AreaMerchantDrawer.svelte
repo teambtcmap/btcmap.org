@@ -128,12 +128,7 @@ function handleKeydown(event: KeyboardEvent) {
 				<div class="px-5 pb-4">
 					<MerchantDetailsContent
 						{merchant}
-						photoSource="area_drawer"
-						commentSource="area_drawer"
-						verifySource="area_drawer"
-						navigateSource="area_drawer"
-						hoursSource="area_drawer"
-						missingFieldSource="area_drawer"
+						surface="area_drawer"
 						{isUpToDate}
 						{isBoosted}
 						{boostLoading}

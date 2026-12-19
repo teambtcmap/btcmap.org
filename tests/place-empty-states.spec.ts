@@ -20,11 +20,11 @@ const openDrawer = async (page: Page, overrides: Record<string, unknown>) => {
 	await page.route(
 		(url) => url.pathname.endsWith('/v4/places/6556'),
 		async (route) => {
-		const response = await route.fetch();
-		const json = await response.json();
-		delete json.opening_hours;
-		delete json.phone;
-		delete json['osm:contact:phone'];
+			const response = await route.fetch();
+			const json = await response.json();
+			delete json.opening_hours;
+			delete json.phone;
+			delete json['osm:contact:phone'];
 			Object.assign(json, { comments: 0, deleted_at: null }, overrides);
 			await route.fulfill({ response, json });
 		}

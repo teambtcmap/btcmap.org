@@ -20,8 +20,7 @@ import { isBoosted } from "#lib/utils.js";
 import Boost from "$components/Boost.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
-import CommentAddButton from "$components/comments/CommentAddButton.svelte";
-import CommentsEmpty from "$components/comments/CommentsEmpty.svelte";
+import CommentEntry from "$components/comments/CommentEntry.svelte";
 import Icon from "$components/Icon.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
@@ -271,15 +270,14 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
 				<svelte:fragment slot="comments">
-					{#if !comments.length}
-						<!-- Above the box: it invites the first comment -->
-						<CommentsEmpty layout="page" invite={!deletedAt} />
-					{/if}
-					{#if !deletedAt}
-						<div class="mb-4">
-							<CommentAddButton layout="page" elementId={data.id} onSuccess={refreshAll} source="merchant_page" />
-						</div>
-					{/if}
+					<CommentEntry
+						layout="page"
+						empty={!comments.length}
+						deleted={!!deletedAt}
+						elementId={data.id}
+						source="merchant_page"
+						onSuccess={refreshAll}
+					/>
 					{#if comments && comments.length}
 						<div class="space-y-2">
 							{#each [...comments].reverse() as comment (comment.id)}
