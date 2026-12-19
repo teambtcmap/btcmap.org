@@ -7,7 +7,7 @@ import {
 	waitForMarkersToLoad
 } from './helpers';
 
-// The map drawer's "Add Comment" entry point (#1489). `POST /v4/place-comments`
+// The map drawer's comment box entry point (#1489). `POST /v4/place-comments`
 // mints a real invoice, so it is always intercepted and aborted: these tests
 // stop at the form and never reach the payment step.
 const MERCHANT_URL = '/map?merchant=6556#15/53.55573/10.00825';
@@ -54,7 +54,7 @@ test.describe('Map drawer — add comment', () => {
 	test('a place without comments shows the empty state and the entry point', async ({ page }) => {
 		const drawer = await openDrawer(page, 0, []);
 		await expect(drawer.getByText('No comments yet.')).toBeVisible({ timeout: 10000 });
-		await expect(drawer.getByRole('button', { name: 'Add Comment' })).toBeVisible();
+		await expect(drawer.getByRole('button', { name: 'Share how paying went' })).toBeVisible();
 	});
 
 	test('the form opens over the drawer; Escape closes only the form', async ({ page }) => {
@@ -68,7 +68,7 @@ test.describe('Map drawer — add comment', () => {
 		]);
 		await expect(drawer.getByText('Great place!')).toBeVisible({ timeout: 10000 });
 
-		const trigger = drawer.getByRole('button', { name: 'Add Comment' });
+		const trigger = drawer.getByRole('button', { name: 'Share how paying went' });
 		await trigger.click();
 
 		const modal = page.getByRole('dialog', { name: 'Add Comment' });
@@ -108,7 +108,7 @@ test.describe('Map drawer — add comment', () => {
 			await fulfillJson(route, { invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' });
 		});
 		const drawer = await openDrawer(page, 0, []);
-		await drawer.getByRole('button', { name: 'Add Comment' }).click();
+		await drawer.getByRole('button', { name: 'Share how paying went' }).click();
 		await page.getByLabel('Your comment').fill('Great coffee, paid over Lightning');
 		await page.getByRole('button', { name: 'Comment', exact: true }).click();
 
@@ -178,7 +178,7 @@ test.describe('Map drawer — add comment', () => {
 			await fulfillJson(route, { invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' });
 		});
 		const drawer = await openDrawer(page, 0, []);
-		await drawer.getByRole('button', { name: 'Add Comment' }).click();
+		await drawer.getByRole('button', { name: 'Share how paying went' }).click();
 
 		// The box shows once /v4/users/me confirms the user, and names them as
 		// readers will see them: the display name
@@ -216,7 +216,7 @@ test.describe('Map drawer — add comment', () => {
 				'true'
 			);
 
-			await page.getByRole('button', { name: 'Add Comment' }).tap();
+			await page.getByRole('button', { name: 'Share how paying went' }).tap();
 			const modal = page.getByRole('dialog', { name: 'Add Comment' });
 			await expect(modal).toBeVisible();
 			// Touch devices focus the dialog, not the field: no keyboard on open
