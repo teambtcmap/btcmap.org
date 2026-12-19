@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	formatDayHours,
 	formatDayRanges,
+	msUntilNextDay,
 	openingHoursParts,
 	upcomingOpeningHours,
 	weekdayName,
@@ -272,6 +273,28 @@ describe("formatDayRanges", () => {
 	it("gives one line for a closed day and for one open all day", () => {
 		expect(formatDayRanges(day([]), "de", LABELS)).toEqual(["Closed"]);
 		expect(formatDayRanges(day([], true), "de", LABELS)).toEqual(["All day"]);
+	});
+});
+
+describe("msUntilNextDay", () => {
+	const HOUR = 60 * 60 * 1000;
+
+	beforeEach(() => {
+		vi.stubEnv("TZ", "Europe/Berlin");
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("counts down to the visitor's next midnight", () => {
+		expect(msUntilNextDay(new Date(2026, 11, 16, 23, 59, 30))).toBe(30_000);
+		expect(msUntilNextDay(new Date(2026, 11, 16, 12, 0))).toBe(12 * HOUR);
+	});
+
+	it("counts a day the clocks change on at its real length", () => {
+		// Berlin moves to summer time on Sunday 28 March 2027: 23 hours
+		expect(msUntilNextDay(new Date(2027, 2, 28, 0, 0))).toBe(23 * HOUR);
 	});
 });
 

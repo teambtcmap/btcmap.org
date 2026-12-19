@@ -5,6 +5,7 @@ import { _, locale } from "#lib/i18n/index.js";
 import {
 	formatDayHours,
 	formatDayRanges,
+	msUntilNextDay,
 	openingHoursParts,
 	upcomingOpeningHours,
 	weekdayName,
@@ -26,10 +27,27 @@ type Props = {
 let { hours, lat, lon, source, align = "start" }: Props = $props();
 
 // Today is the visitor's, which the server can't know: the raw rules stand in
-// until the browser takes over
+// until the browser takes over. The week moves on at local midnight, and when
+// a tab that was hidden, maybe asleep past midnight, is shown again
 let now = $state<Date>();
 $effect(() => {
-	now = new Date();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	// Writes `now` without reading it, so the effect runs only once
+	const refresh = () => {
+		const date = new Date();
+		now = date;
+		clearTimeout(timer);
+		timer = setTimeout(refresh, msUntilNextDay(date));
+	};
+	const onVisibilityChange = () => {
+		if (document.visibilityState === "visible") refresh();
+	};
+	refresh();
+	document.addEventListener("visibilitychange", onVisibilityChange);
+	return () => {
+		clearTimeout(timer);
+		document.removeEventListener("visibilitychange", onVisibilityChange);
+	};
 });
 
 const days = $derived(

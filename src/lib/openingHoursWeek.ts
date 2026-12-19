@@ -32,6 +32,10 @@ const COMMENT = /"/;
 const startOfDay = (date: Date, offset = 0) =>
 	new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
 
+// How long until the visitor's next day starts, when the week moves on
+export const msUntilNextDay = (now: Date): number =>
+	startOfDay(now, 1).getTime() - now.getTime();
+
 // Null when the value doesn't parse, or when it says more than a list of
 // times can: a comment ("by appointment"), unknown hours, or public holidays,
 // which need a country the library isn't given. The caller then shows the
