@@ -1,4 +1,6 @@
 <script lang="ts">
+import type { Snippet } from "svelte";
+
 import { _ } from "#lib/i18n/index.js";
 
 // Comments / Activity. On mobile only the active panel is shown behind a
@@ -7,12 +9,23 @@ import { _ } from "#lib/i18n/index.js";
 // above this component, not in a tab.
 type TabKey = "comments" | "activity";
 
-export let commentsCount = 0;
-export let activityCount = 0;
+type Props = {
+	commentsCount?: number;
+	activityCount?: number;
+	commentsPanel: Snippet;
+	activityPanel: Snippet;
+};
 
-let tab: TabKey = "comments";
+let {
+	commentsCount = 0,
+	activityCount = 0,
+	commentsPanel,
+	activityPanel,
+}: Props = $props();
 
-$: tabs = [
+let tab = $state<TabKey>("comments");
+
+const tabs = $derived([
 	{
 		key: "comments" as TabKey,
 		label: $_("merchant.comments"),
@@ -28,7 +41,7 @@ $: tabs = [
 		count: activityCount,
 		panelId: "panel-activity",
 	},
-];
+]);
 
 const headingClass =
 	"mb-4 hidden text-lg font-semibold text-primary lg:block dark:text-white";
@@ -36,7 +49,7 @@ const headingClass =
 // Roving-tabindex keyboard nav for the ARIA tablist: arrow keys move
 // between tabs (wrapping), Home/End jump to the ends. Only the selected
 // tab is in the tab order; the rest are reachable via the arrows.
-let tabButtons: HTMLButtonElement[] = [];
+const tabButtons: HTMLButtonElement[] = $state([]);
 const onKeydown = (event: KeyboardEvent, index: number) => {
 	const last = tabs.length - 1;
 	let next = index;
@@ -63,8 +76,8 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 				aria-controls={t.panelId}
 				aria-selected={tab === t.key}
 				tabindex={tab === t.key ? 0 : -1}
-				on:click={() => (tab = t.key)}
-				on:keydown={(e) => onKeydown(e, i)}
+				onclick={() => (tab = t.key)}
+				onkeydown={(e) => onKeydown(e, i)}
 				class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-3 text-sm font-semibold transition-colors {tab ===
 				t.key
 					? 'border-link text-primary dark:text-white'
@@ -97,7 +110,7 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 		<h3 class={headingClass}>
 			{$_('merchant.comments')}{#if commentsCount}&nbsp;({commentsCount}){/if}
 		</h3>
-		<slot name="comments" />
+		{@render commentsPanel()}
 	</div>
 
 	<div
@@ -108,6 +121,6 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 		class:hidden={tab !== 'activity'}
 	>
 		<h3 class={headingClass}>{$_('merchant.activityShort')}</h3>
-		<slot name="activity" />
+		{@render activityPanel()}
 	</div>
 </div>
