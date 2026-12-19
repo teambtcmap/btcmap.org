@@ -396,3 +396,24 @@ export const photoShareUrl = (
 	placeId: number,
 	imageId: number,
 ): string => `${origin}${photoPagePath(placeId, imageId)}`;
+
+// The page's lg+ photo lead: the first photo large, up to two beside it
+export const PHOTO_LEAD_TILES = 3;
+
+export const photoLeadGrid = (
+	count: number,
+): { tiles: number; columns: 1 | 2 } => ({
+	tiles: Math.min(count, PHOTO_LEAD_TILES),
+	columns: count > 1 ? 2 : 1,
+});
+
+// The phone lead's counter: the slide whose left edge sits closest to the
+// strip's. distances = each slide's left minus the strip's, so it reads the
+// same in right-to-left layouts, where scrollLeft runs negative
+export const leadSlideIndex = (distances: number[]): number => {
+	let best = 0;
+	for (let i = 1; i < distances.length; i++) {
+		if (Math.abs(distances[i]) < Math.abs(distances[best])) best = i;
+	}
+	return best;
+};

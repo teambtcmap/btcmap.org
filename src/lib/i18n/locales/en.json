@@ -1479,6 +1479,7 @@
 		"uploaded": "{count, plural, one {Thanks! Your photo is live.} other {Thanks! Your # photos are live.}}",
 		"uploadFailed": "{count, plural, one {A photo couldn't be uploaded. Please try again.} other {# photos couldn't be uploaded. Please try again.}}",
 		"photoAlt": "Photo {n} of {total}",
+		"allPhotos": "All photos ({count})",
 		"previous": "Previous photo",
 		"next": "Next photo",
 		"close": "Close",
