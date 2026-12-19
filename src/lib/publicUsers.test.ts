@@ -6,6 +6,7 @@ import api from "#lib/axios.js";
 
 import {
 	authorName,
+	commentAuthor,
 	getPublicUser,
 	resetPublicUserCache,
 	userAvatarUrl,
@@ -80,6 +81,28 @@ describe("authorName", () => {
 	it("falls back to the username when the display name is unset or blank", () => {
 		expect(authorName(alice)).toBe("alice");
 		expect(authorName({ ...alice, display_name: "  " })).toBe("alice");
+	});
+});
+
+describe("commentAuthor", () => {
+	it("names the author once their profile is known", () => {
+		expect(commentAuthor(124, alice)).toEqual({ kind: "user", user: alice });
+	});
+
+	it("waits while the lookup runs", () => {
+		expect(commentAuthor(124, undefined)).toEqual({ kind: "pending" });
+	});
+
+	it("reads a comment posted without a name as anonymous", () => {
+		expect(commentAuthor(undefined, undefined)).toEqual({ kind: "anonymous" });
+	});
+
+	it("reads a comment whose author is gone, or couldn't be looked up, as anonymous", () => {
+		expect(commentAuthor(7, null)).toEqual({ kind: "anonymous" });
+	});
+
+	it("waits on an answer about another user, as after the drawer switched places", () => {
+		expect(commentAuthor(125, alice)).toEqual({ kind: "pending" });
 	});
 });
 

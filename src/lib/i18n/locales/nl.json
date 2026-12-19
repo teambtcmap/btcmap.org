@@ -552,7 +552,8 @@
 		"title": "Reacties",
 		"add": "Reactie toevoegen",
 		"adding": "Bezig...",
-		"none": "Er zijn nog geen reacties."
+		"none": "Er zijn nog geen reacties.",
+		"anonymous": "Anoniem"
 	},
 	"errorPage": {
 		"title": "BTC Map - Fout",

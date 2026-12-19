@@ -534,10 +534,10 @@ async function fetchComments(placeId: number) {
 				<div class="space-y-2">
 					{#each [...comments].reverse() as comment (comment.id)}
 						<MerchantComment
+							size="drawer"
 							text={comment.text}
 							time={comment.created_at}
 							authorId={comment.user_id}
-							compact={true}
 						/>
 					{/each}
 				</div>

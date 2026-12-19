@@ -473,7 +473,8 @@
 		"title": "Kommentare",
 		"add": "Kommentar hinzufügen",
 		"adding": "Kommentieren...",
-		"none": "Noch keine Kommentare."
+		"none": "Noch keine Kommentare.",
+		"anonymous": "Anonym"
 	},
 	"errorPage": {
 		"title": "BTC Map - Fehler",

@@ -22,6 +22,7 @@ import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CommentAddButton from "$components/comments/CommentAddButton.svelte";
 import Icon from "$components/Icon.svelte";
+import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
@@ -29,7 +30,6 @@ import ShowTags from "$components/ShowTags.svelte";
 import TaggingIssues from "$components/TaggingIssues.svelte";
 
 import MerchantActionChips from "./components/MerchantActionChips.svelte";
-import MerchantComment from "./components/MerchantComment.svelte";
 import MerchantDetailsPanel from "./components/MerchantDetailsPanel.svelte";
 import MerchantEvent from "./components/MerchantEvent.svelte";
 import MerchantHero from "./components/MerchantHero.svelte";
@@ -278,15 +278,15 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 						<CommentAddButton elementId={data.id} onSuccess={refreshAll} source="merchant_page" />
 					</div>
 					{#if comments && comments.length}
-						<div class="divide-y divide-gray-200 dark:divide-white/10">
+						<div class="space-y-2">
 							{#each [...comments].reverse() as comment (comment.id)}
 								<MerchantComment
+									size="page"
 									commentId={comment.id}
 									text={comment.text}
 									time={comment['created_at']}
 									authorId={comment.user_id}
 									highlighted={targetCommentAnchor === commentDomId(comment.id)}
-									compact
 								/>
 							{/each}
 						</div>

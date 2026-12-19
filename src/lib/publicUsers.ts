@@ -64,6 +64,27 @@ export const authorName = (
 	user: Pick<PublicUser, "name" | "display_name">,
 ): string => user.display_name?.trim() || user.name;
 
+// Who a comment card names (#1793): the author once their profile is
+// known; anonymous for a comment posted without a name, and for one whose
+// author is gone or couldn't be looked up; pending while the lookup runs
+export type CommentAuthor =
+	| { kind: "pending" }
+	| { kind: "anonymous" }
+	| { kind: "user"; user: PublicUser };
+
+// `lookup`: getPublicUser's answer, undefined until it arrives. An answer
+// about another user (a reused card that switched comments) is still
+// pending for this one.
+export const commentAuthor = (
+	authorId: PublicUser["id"] | undefined,
+	lookup: PublicUser | null | undefined,
+): CommentAuthor => {
+	if (authorId === undefined || lookup === null) return { kind: "anonymous" };
+	if (lookup === undefined || lookup.id !== authorId)
+		return { kind: "pending" };
+	return { kind: "user", user: lookup };
+};
+
 // 404 when the user has no avatar; the caller shows the account icon then
 export const userAvatarUrl = (id: PublicUser["id"], px: number): string =>
 	`${API_BASE}/v4/users/${id}/avatar?w=${px}&h=${px}`;
