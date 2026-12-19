@@ -161,8 +161,8 @@ onDestroy(() => {
 					<div class="text-sm">
 						<OpeningHoursWeek
 							hours={openingHours}
-							lat={merchant.lat}
-							lon={merchant.lon}
+							lat={displayMerchant.lat}
+							lon={displayMerchant.lon}
 							source="area_card"
 						/>
 					</div>
