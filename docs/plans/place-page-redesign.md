@@ -6,12 +6,13 @@ Issues #1779 (lead with a photo) and #1793 (use the desktop width), plus the fol
 
 - One look for comments on the place page and in the map drawer: soft cards with the author's avatar, and an inline-looking comment entry instead of the "Add Comment" button in the tab bar.
 - Empty listings invite help instead of looking broken: a "Been here?" nudge for photos and comments, missing hours and phone shown as Add links, and the #1620 "Been here recently?" ask on the page too.
-- Desktop (`lg+`) uses the width: header across the page, photos right under it, a wide column for what people do and write, a sticky sidebar for the facts.
+- Desktop (`lg+`) uses the width: header across the page, photos right under it, a wide column for what people do and write, a 360 px sidebar for the facts.
 - Every step ships in light and dark mode.
 - Premium merchants (owner customisation, slugs) are a separate track that needs the API first; this plan only scopes it.
 
 ## Decisions
 
+- Only the merchant view changes: `merchant/[id]/+page.svelte`, its components and the shared place components (drawer content, comments, photos). The site header, navigation, footer and `+layout.svelte` stay as they are. The header and nav drawn on the canvas are context only, not a change.
 - Small, independent PRs, one per step, in the order below. Steps 1 to 3 change shared components, so the drawer and today's page layout improve before the big layout move in steps 4 and 5. The layout PRs then only move components that are already done.
 - No comment data we don't have. Comments carry `text`, `created_at` and an optional `user_id` (#1764) and nothing about how someone paid. No "paid with Lightning" labels.
 - The comment entry stays a trigger for the existing `CommentAdd` modal. Posting needs the invoice step (spam fee), which already lives in the modal. A real inline textarea that carries its text into the modal is a possible follow-up, not part of this plan.
@@ -40,17 +41,19 @@ Issues #1779 (lead with a photo) and #1793 (use the desktop width), plus the fol
 ### 3. Empty states and missing info (page and drawer)
 
 - No comments: an icon, "No comments yet" and "Been here? Be the first to share how paying went." above the comment box (new key `comments.noneHint`; `comments.none` stays). The photo empty state already reads "Be the first to add a photo"; only its title gains the same "Been here?" lead-in if the copy review agrees.
-- Missing opening hours or phone: the rows stay and read "Add opening hours" / "Add a phone number", linking to `osmEditUrl` in a new tab. Hidden on deleted places and when there is no `osmEditUrl`. New event `place_missing_field_click { field, source }`.
-- The #1620 ask on the page: move the "Been here recently? Does it still accept bitcoin?" block from `MerchantDetailsContent` into its own component (`VerifyAsk.svelte`) and use it in `MerchantVerifyRow` too. Same `shouldAskVerify` rule and `verify_prompt_*` events; add `merchant_page` to `VerifyPromptSource`.
+- Missing opening hours or phone: the rows stay and read "Add opening hours" / "Add a phone number", linking to `osmEditUrl` in a new tab. Hidden on deleted places (`deleted_at` set, the same check as `canAdd={!deletedAt}` on the photos) and when there is no edit link (the page's `data.osmEditUrl` can be `""`; the drawer always builds one). New event `place_missing_field_click { field: "hours" | "phone", source: "merchant_page" | "map_drawer" | "area_drawer" }` in `EventPayloads`, in sorted order.
+- Deleted places: the new comment box, the "Been here?" nudges and the Add links all stay hidden when `deleted_at` is set. Comments that exist still show. This is the drawer's rule today (`MerchantDetailsContent` hides the comment button and an empty comments section); the page now follows it too (today it still shows the comment button on a deleted place). The red notice and the grey skull icon stay as they are.
+- The #1620 ask on the page: move the "Been here recently? Does it still accept bitcoin?" block from `MerchantDetailsContent` into its own component (`VerifyAsk.svelte`) and use it in `MerchantVerifyRow` too. Same `shouldAskVerify` rule (already false on deleted places) and `verify_prompt_*` events. `VerifyPromptSource` is an `Extract` from `VerifyLocationSource`, which already has `merchant_page`: add it to the `Extract`.
 - Tests: `verifyAsk.test.ts` stays green; add cases for the page source.
 
-### 4. Desktop layout (#1793, `+page.svelte`, `MerchantHero`, `MerchantDetailsPanel`)
+### 4. Desktop layout (#1793, `+page.svelte`, `MerchantHero`, `MerchantDetailsPanel`, `MerchantTabs`)
 
-- Container lined up with the nav (`max-w-[1280px]`, same padding).
-- Header across the page: icon, name, category line and address, feature chips, Save and Share on the right.
-- Below the header and photos: a wrapping row. Wide column (`flex-[999_1_560px]`): accepts and open state, action chips, Comments / Activity tabs, Nearby. Sidebar (`flex-[1_1_360px]`, `lg:sticky`): map with Open map, address with Copy, a facts card (hours with the week open, contact, links, country, communities), verified row, boost card, tagger tools.
+- Container: drop the page's `max-w-5xl` (1024 px) wrapper and fill `<main>`, which is already `xl:w-[1200px]`, the nav's width. So the page lines up with the nav without touching the layout. Below `xl`, `<main>` is full width with `px-4`, as today.
+- Header across the page: icon, name, category line and address, feature chips, Save and Share on the right. `MerchantHero` splits into this header and a map card; Save moves from the map overlay into the header. The "(Deleted)" after the name is hard-coded English today: it gets a key while it moves.
+- Below the header and photos: a grid, `lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8` (wide column 808 px at `xl`, 600 px at 1024). Wide column: accepts and open state, action chips, Comments / Activity tabs, Nearby. Sidebar (360 px): the map card with Open map and the address with Copy (always, with or without photos), a facts card (hours with the week open, contact, links, country, communities), verified row, boost card, tagger tools. Below `lg` it is one column, as today.
+- The sidebar is not sticky. With everything in it, it is taller than a laptop screen, and a sticky box taller than the viewport hides its own lower part (boost, tagger tools) until the page ends.
+- Comments / Activity are tabs at every size, Comments open by default: show `MerchantTabs`' tab bar at `lg+` too instead of stacking both sections. Nearby then sits right under the comments. `MerchantTabs` is a legacy component: convert it to runes in its own commit (boy-scout rule).
 - Labels sit above values in the sidebar (the "Accepts" label style).
-- Below `lg` nothing changes in this step.
 - Screenshots: Friedel Richter (/merchant/11274) and Alua (/merchant/5078), light and dark.
 
 ### 5. Photo lead (#1779, `PlacePhotos.svelte`)
