@@ -257,7 +257,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			{/if}
 		</div>
 
-		<div class="max-lg:order-9">
+		<div class="max-lg:order-9 max-lg:mt-2">
 			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
 				{#snippet commentsPanel()}
 					<div class="mb-4">
@@ -323,7 +323,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		</div>
 
 		<section
-			class="max-lg:order-7 lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
+			class="max-lg:order-7 max-lg:mt-2 lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
 		>
 			<h3 class="mb-4 text-lg font-semibold text-primary lg:mb-1 dark:text-white">
 				{$_('merchant.details')}
