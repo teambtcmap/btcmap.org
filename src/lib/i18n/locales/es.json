@@ -213,6 +213,7 @@
 		"distanceAway": "a {distance}",
 		"nearby": "Cerca",
 		"nearbyInstead": "Lugares cercanos que aceptan bitcoin",
+		"nearbyFailed": "No se pudieron cargar los lugares cercanos.",
 		"nearbyNone": "Todavía nada a menos de 5 km acepta bitcoin.",
 		"nearbyNoneMap": "Buscar en el mapa",
 		"deletedBanner": "Este comercio ha sido eliminado.",

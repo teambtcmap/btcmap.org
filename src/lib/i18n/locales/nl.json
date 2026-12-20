@@ -292,6 +292,7 @@
 		"distanceAway": "{distance} verderop",
 		"nearby": "In de buurt",
 		"nearbyInstead": "Plekken in de buurt die bitcoin accepteren",
+		"nearbyFailed": "De plekken in de buurt konden niet worden geladen.",
 		"nearbyNone": "Binnen 5 km accepteert nog niets bitcoin.",
 		"nearbyNoneMap": "Zoek op de kaart",
 		"deletedBanner": "Deze ondernemer is verwijderd.",

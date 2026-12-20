@@ -157,6 +157,8 @@ export type MerchantPageData = {
 	country?: MerchantCountry;
 	// The nearest places, nearest first (#1782)
 	nearby: NearbyListing[];
+	// The nearby search failed: an empty list then means "unknown", not "none"
+	nearbyFailed: boolean;
 	activity: MerchantActivityEvent[];
 	// The community photos, null when the call failed: the phone leads
 	// with them when there are any (#1779)

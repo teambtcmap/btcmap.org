@@ -292,6 +292,7 @@
 		"distanceAway": "{distance} away",
 		"nearby": "Nearby",
 		"nearbyInstead": "Places nearby that accept bitcoin",
+		"nearbyFailed": "The places nearby couldn't be loaded.",
 		"nearbyNone": "Nothing within 5 km accepts bitcoin yet.",
 		"nearbyNoneMap": "Look on the map",
 		"deletedBanner": "This merchant has been removed.",

@@ -276,7 +276,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		<!-- A removed place leads with the places nearby: whoever followed an
 		     old link came to pay with bitcoin somewhere -->
 		{#if deletedAt}
-			<MerchantNearby places={data.nearby} {lat} lon={long} deleted />
+			<MerchantNearby places={data.nearby} {lat} lon={long} deleted failed={data.nearbyFailed} />
 		{/if}
 
 		<!-- What it takes and whether it's open now (#1793): the state at the
