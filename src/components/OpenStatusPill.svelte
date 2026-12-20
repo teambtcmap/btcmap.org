@@ -1,29 +1,34 @@
 <script lang="ts">
-import { onDestroy, onMount } from "svelte";
-
 import { _, locale } from "#lib/i18n/index.js";
 import { getOpenStatus } from "#lib/openingHoursStatus.js";
 
-// Shared live open/closed pill, used by the merchant detail page and the map
+// Shared live open/closed state, used by the merchant detail page and the map
 // drawer (MerchantDetailsContent). Reuses the timezone-aware getOpenStatus
 // helper and refreshes every 60s so the badge stays accurate.
-export let hours: string | undefined = undefined;
-export let lat: number;
-export let long: number;
-// Text instead of a pill: the state word coloured, the next change after it
-// (the place page's Accepts card, #1793)
-export let plain = false;
+type Props = {
+	hours?: string;
+	lat: number;
+	long: number;
+	// "text": the state word coloured, the next change after it, no pill
+	// (the place page's Accepts card, #1793)
+	variant?: "pill" | "text";
+};
 
-$: coords = { lat, lon: long };
-$: openStatus = getOpenStatus(hours, coords);
+let { hours = undefined, lat, long, variant = "pill" }: Props = $props();
 
-let timer: ReturnType<typeof setInterval>;
-onMount(() => {
-	timer = setInterval(() => {
-		openStatus = getOpenStatus(hours, coords);
+// Bumped every minute, so the state is worked out again
+let now = $state(Date.now());
+$effect(() => {
+	const timer = setInterval(() => {
+		now = Date.now();
 	}, 60_000);
+	return () => clearInterval(timer);
 });
-onDestroy(() => clearInterval(timer));
+
+const openStatus = $derived.by(() => {
+	void now;
+	return getOpenStatus(hours, { lat, lon: long });
+});
 
 const fmtTime = (d: Date) =>
 	d.toLocaleTimeString($locale || undefined, {
@@ -32,7 +37,13 @@ const fmtTime = (d: Date) =>
 	});
 </script>
 
-{#if openStatus && plain}
+{#snippet nextChange(isOpen: boolean, at: Date)}
+	· {isOpen
+		? $_('merchant.closesAt', { values: { time: fmtTime(at) } })
+		: $_('merchant.opensAt', { values: { time: fmtTime(at) } })}
+{/snippet}
+
+{#if openStatus && variant === 'text'}
 	<span class="text-sm text-body dark:text-white/80">
 		<span
 			class="font-semibold {openStatus.isOpen
@@ -41,9 +52,7 @@ const fmtTime = (d: Date) =>
 			>{openStatus.isOpen ? $_('merchant.openNow') : $_('merchant.closed')}</span
 		>
 		{#if openStatus.nextChange}
-			· {openStatus.isOpen
-				? $_('merchant.closesAt', { values: { time: fmtTime(openStatus.nextChange) } })
-				: $_('merchant.opensAt', { values: { time: fmtTime(openStatus.nextChange) } })}
+			{@render nextChange(openStatus.isOpen, openStatus.nextChange)}
 		{/if}
 	</span>
 {:else if openStatus}
@@ -54,11 +63,7 @@ const fmtTime = (d: Date) =>
 	>
 		{openStatus.isOpen ? $_('merchant.openNow') : $_('merchant.closed')}
 		{#if openStatus.nextChange}
-			<span class="ml-1">
-				· {openStatus.isOpen
-					? $_('merchant.closesAt', { values: { time: fmtTime(openStatus.nextChange) } })
-					: $_('merchant.opensAt', { values: { time: fmtTime(openStatus.nextChange) } })}
-			</span>
+			<span class="ml-1">{@render nextChange(openStatus.isOpen, openStatus.nextChange)}</span>
 		{/if}
 	</span>
 {/if}
