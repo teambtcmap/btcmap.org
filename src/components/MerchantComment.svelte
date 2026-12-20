@@ -68,7 +68,7 @@ const domId = $derived(
 	<div class="min-w-0 flex-1">
 		<p class="flex flex-wrap items-baseline gap-x-2 {style.meta}">
 			{#if author.current.kind === 'user'}
-				<span class="font-semibold break-words text-primary dark:text-white"
+				<span class="min-w-0 font-semibold break-words text-primary dark:text-white"
 					>{authorName(author.current.user)}</span
 				>
 			{:else if author.current.kind === 'anonymous'}
