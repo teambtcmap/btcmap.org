@@ -293,8 +293,14 @@ test.describe('Map drawer — add comment', () => {
 			await page.route('**/v4/place-comments', async (route) => {
 				await route.abort();
 			});
-			const drawer = await openDrawer(page, 0, []);
-			await drawer.getByRole('button', { name: 'Share how paying went' }).tap();
+			await openDrawer(page, 0, []);
+			// The collapsed sheet hides its content, the comment box with it
+			await page.keyboard.press('ArrowUp');
+			await expect(page.locator('[aria-controls="drawer-content"]')).toHaveAttribute(
+				'aria-expanded',
+				'true'
+			);
+			await page.getByRole('button', { name: 'Share how paying went' }).tap();
 			const comment = page.getByLabel('Your comment');
 			await expect(comment).toBeVisible();
 
