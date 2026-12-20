@@ -1,9 +1,11 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '@playwright/test';
 import {
 	waitForMarkersToLoad,
 	setupConsoleErrorCollection,
 	checkForConsoleErrors,
-	fulfillJson
+	fulfillJson,
+	saveLanguage
 } from './helpers';
 
 test.describe('Map Drawer', () => {
@@ -234,25 +236,38 @@ test.describe('Map Drawer', () => {
 		await expect(drawer).not.toBeVisible({ timeout: 5000 });
 	});
 
-	test.describe('tab title', () => {
+	test.describe('place name', () => {
 		// The place requests go straight to api.btcmap.org: blocking the
 		// service worker lets page.route answer them
 		test.use({ serviceWorkers: 'block' });
 
-		test('names the place the drawer shows, and the site once it closes', async ({ page }) => {
-			// Fixed names, so the test doesn't depend on the live data
-			const names: Record<string, string> = { '6556': 'Kiosk Eins', '10970': 'Café Zwei' };
-			await page.route(
-				(url) => /^\/v4\/places\/(6556|10970)$/.test(url.pathname),
+		// Sets the names on the live place records, which upstream edits can
+		// rename
+		const mockPlaceNames = (
+			page: Page,
+			names: Record<string, { name: string; localized_name?: Record<string, string> }>
+		) =>
+			page.route(
+				(url) => /^\/v4\/places\/\d+$/.test(url.pathname),
 				async (route) => {
 					const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 					const response = await route.fetch();
 					const json = await response.json();
-					json.name = names[id];
-					json.localized_name = {};
+					if (names[id]) {
+						json.name = names[id].name;
+						json.localized_name = names[id].localized_name ?? {};
+					}
 					await route.fulfill({ response, json });
 				}
 			);
+
+		test('tab title names the place the drawer shows, and the site once it closes', async ({
+			page
+		}) => {
+			await mockPlaceNames(page, {
+				'6556': { name: 'Kiosk Eins' },
+				'10970': { name: 'Café Zwei' }
+			});
 
 			await page.goto('/map?merchant=6556#15/53.55573/10.00825', { waitUntil: 'load' });
 			await expect(page).toHaveTitle('Kiosk Eins - BTC Map', { timeout: 15000 });
@@ -265,6 +280,22 @@ test.describe('Map Drawer', () => {
 
 			await page.getByRole('button', { name: 'Close merchant details' }).click();
 			await expect(page).toHaveTitle('BTC Map');
+		});
+
+		test('mobile peek and tab title name the place in the app language', async ({ page }) => {
+			await saveLanguage(page, 'fr');
+			await page.setViewportSize({ width: 375, height: 667 });
+			await mockPlaceNames(page, {
+				'6556': { name: 'Kiosk 87', localized_name: { fr: 'Kiosque 87' } }
+			});
+
+			await page.goto('/map?merchant=6556#15/53.55573/10.00825', { waitUntil: 'load' });
+
+			const drawer = page.locator('[role="dialog"]');
+			await expect(drawer.getByRole('heading', { name: 'Kiosque 87' })).toBeVisible({
+				timeout: 15000
+			});
+			await expect(page).toHaveTitle('Kiosque 87 - BTC Map');
 		});
 	});
 });
