@@ -1,7 +1,12 @@
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { descriptionAtFocus, fulfillJson, recordDescriptionAtFocus } from './helpers';
+import {
+	descriptionAtFocus,
+	fulfillJson,
+	recordDescriptionAtFocus,
+	signedInWithSaved
+} from './helpers';
 
 // Renaming the account under the API's rule for new names (#1799): the rule
 // line under the label turns into the error when the API refuses a name for
@@ -13,21 +18,11 @@ const REFUSAL = {
 	message: 'username may only contain a-z, A-Z, 0-9 and _'
 };
 
-// Signed in as satoshi on /user/account; the rename answers through rename
-async function openAccount(page: Page, rename: (route: Route) => Promise<void>) {
-	await page.addInitScript(() => {
-		localStorage.setItem(
-			'btcmap_session',
-			JSON.stringify({
-				username: 'satoshi',
-				token: 'test-token',
-				savedPlaces: [],
-				savedAreas: [],
-				npub: null
-			})
-		);
-	});
-	await page.route('**/v4/users/me/username', rename);
+// Signed in as satoshi on /user/account, every API call faked (the test
+// token would get 401s from the real one); answerRename answers the rename
+async function openAccount(page: Page, answerRename: (route: Route) => Promise<void>) {
+	await signedInWithSaved(page);
+	await page.route('**/v4/users/me/username', answerRename);
 	await page.goto('/user/account');
 	const username = page.locator('#account-username');
 	await expect(username).toBeVisible({ timeout: 30000 });
@@ -39,6 +34,9 @@ async function openAccount(page: Page, rename: (route: Route) => Promise<void>) 
 }
 
 test.describe('Account — username rule', () => {
+	// The fakes can't see a service worker's fetches
+	test.use({ serviceWorkers: 'block' });
+
 	test('a name the API refuses for its characters is marked on the field', async ({
 		page
 	}) => {

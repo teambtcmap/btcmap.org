@@ -36,10 +36,9 @@ let { onSuccess, source }: Props = $props();
 let usernameInput = $state<HTMLInputElement>();
 let passwordInput = $state<HTMLInputElement>();
 let loading = $state(false);
-// Set when the API refused the last name as taken (409), or for its
-// characters (400, #1799); cleared on edit
-let usernameTaken = $state(false);
-let usernameInvalid = $state(false);
+// The API's refusal of the last name: taken (409), or for its characters
+// (400, #1799); cleared on edit
+let usernameRefusal = $state<"taken" | "invalid">();
 
 // Signup on TanStack Form (#1406). A too-short password on submit (#1411):
 // the rule's own line under the label turns into the error, like
@@ -60,8 +59,7 @@ const form = createForm(() => ({
 	onSubmit: async ({ value }) => {
 		loading = true;
 		// Only this submit's answer counts
-		usernameTaken = false;
-		usernameInvalid = false;
+		usernameRefusal = undefined;
 		const username = value.username.trim();
 		let current: Session;
 		try {
@@ -72,16 +70,15 @@ const form = createForm(() => ({
 				trackEvent("signup_create_account_success", { source });
 				errToast($_("signup.error"));
 			} else if (isUsernameTaken(err) || isUsernameInvalid(err)) {
-				const taken = isUsernameTaken(err);
+				const refusal = isUsernameTaken(err) ? "taken" : "invalid";
 				trackEvent("signup_create_account_failure", {
 					source,
-					status: taken ? "taken" : "invalid",
+					status: refusal,
 				});
 				// Only for the name still in the field: an edit while the
 				// request ran already answered it
 				if (form.state.values.username.trim() === username) {
-					usernameTaken = taken;
-					usernameInvalid = !taken;
+					usernameRefusal = refusal;
 					// Once the error is on screen, for screen readers
 					focusInvalid(usernameInput);
 				}
@@ -135,13 +132,14 @@ function handleSubmit(event: SubmitEvent) {
 				autocapitalize="none"
 				spellcheck="false"
 				maxlength={USERNAME_MAX_LENGTH}
-				error={usernameTaken ? $_("signup.usernameTaken") : undefined}
+				error={usernameRefusal === "taken"
+					? $_("signup.usernameTaken")
+					: undefined}
 				aria-describedby="signup-username-rule"
-				aria-invalid={usernameInvalid ? "true" : undefined}
+				aria-invalid={usernameRefusal === "invalid" ? "true" : undefined}
 				{...inputProps(field, {
 					onEdit: () => {
-						usernameTaken = false;
-						usernameInvalid = false;
+						usernameRefusal = undefined;
 					},
 				})}
 				bind:element={usernameInput}
@@ -152,11 +150,13 @@ function handleSubmit(event: SubmitEvent) {
 				{#snippet hint()}
 					<p
 						id="signup-username-rule"
-						class="-mt-1 mb-2 text-sm {usernameInvalid
+						class="-mt-1 mb-2 text-sm {usernameRefusal === 'invalid'
 							? 'font-semibold text-error'
 							: 'text-body dark:text-white/50'}"
 					>
-						{usernameInvalid ? $_("signup.usernameInvalid") : $_("signup.usernameHint")}
+						{usernameRefusal === "invalid"
+							? $_("signup.usernameInvalid")
+							: $_("signup.usernameHint")}
 					</p>
 				{/snippet}
 			</TextField>

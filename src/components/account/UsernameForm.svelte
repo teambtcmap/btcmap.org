@@ -1,6 +1,7 @@
 <script lang="ts">
 import { createForm } from "@tanstack/svelte-form";
 
+import type { UsernameChange } from "#lib/account.js";
 import { changeUsername } from "#lib/account.js";
 import { createAccountAction } from "#lib/accountAction.svelte.js";
 import type { UsernameInput } from "#lib/accountValidation.js";
@@ -25,10 +26,9 @@ import PrimaryButton from "$components/PrimaryButton.svelte";
 
 let usernameInput = $state<HTMLInputElement>();
 const save = createAccountAction("Username change");
-// Set when the API refused the last name as taken, or for its characters
+// The API's refusal of the last name: taken, or for its characters
 // (#1799); cleared on edit
-let taken = $state(false);
-let invalid = $state(false);
+let refusal = $state<Exclude<UsernameChange["status"], "changed">>();
 
 const validation = ruleValidation({
 	order: USERNAME_FIELD_ORDER,
@@ -43,8 +43,7 @@ const form = createForm(() => ({
 		if (!$session) return;
 		const client = authedClient();
 		// Only this submit's answer counts
-		taken = false;
-		invalid = false;
+		refusal = undefined;
 		const username = value.username.trim();
 		await save.run(
 			$_("account.username.error"),
@@ -57,8 +56,7 @@ const form = createForm(() => ({
 					// Only for the name still in the field: an edit while the
 					// request ran already answered it
 					if (form.state.values.username.trim() === username) {
-						taken = result.status === "taken";
-						invalid = result.status === "invalid";
+						refusal = result.status;
 						focusInvalid(usernameInput);
 					}
 					return;
@@ -102,15 +100,14 @@ function handleSubmit(event: SubmitEvent) {
 				maxlength={USERNAME_MAX_LENGTH}
 				error={rule
 					? $_("account.username.required")
-					: taken
+					: refusal === "taken"
 						? $_("account.username.taken")
 						: undefined}
 				aria-describedby="account-username-rule"
-				aria-invalid={invalid ? "true" : undefined}
+				aria-invalid={refusal === "invalid" ? "true" : undefined}
 				{...inputProps(field, {
 					onEdit: () => {
-						taken = false;
-						invalid = false;
+						refusal = undefined;
 					},
 				})}
 				bind:element={usernameInput}
@@ -120,11 +117,13 @@ function handleSubmit(event: SubmitEvent) {
 				{#snippet hint()}
 					<p
 						id="account-username-rule"
-						class="-mt-1 mb-2 text-sm {invalid
+						class="-mt-1 mb-2 text-sm {refusal === 'invalid'
 							? 'font-semibold text-error'
 							: 'text-body dark:text-white/50'}"
 					>
-						{invalid ? $_("account.username.invalid") : $_("account.username.hint")}
+						{refusal === "invalid"
+							? $_("account.username.invalid")
+							: $_("account.username.hint")}
 					</p>
 				{/snippet}
 			</TextField>
