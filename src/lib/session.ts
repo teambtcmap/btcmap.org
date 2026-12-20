@@ -128,24 +128,36 @@ export const isUsernameTaken = (error: unknown): boolean =>
 export const isUsernameInvalid = (error: unknown): boolean =>
 	errorStatus(error) === 400;
 
+type MintedToken = {
+	token: CreateTokenResponse["token"];
+	accountName: CreateTokenResponse["user"]["name"];
+};
+
 // Mints a Bearer token for a user (shared by login and signup). The
 // password goes in the body, not in the Bearer header the API also
 // accepts: a header can't carry characters above U+00FF and the API reads
 // only ASCII there, so a non-ASCII password could never sign in (#1772).
+// The answer names the account as the API has it: lookups ignore case and
+// new names are stored lowercased (#1799), so accountName can differ from
+// the typed name.
 export const mintToken = async (
-	username: string,
+	typedName: string,
 	password: string,
-): Promise<string> => {
+): Promise<MintedToken> => {
 	const body: CreateTokenArgs = { label: "BTC Map Web", password };
 	const res = await api.post<CreateTokenResponse>(
-		`${API_BASE}/v4/users/${encodeURIComponent(username)}/tokens`,
+		`${API_BASE}/v4/users/${encodeURIComponent(typedName)}/tokens`,
 		body,
 	);
 	const token = res.data?.token;
 	if (typeof token !== "string" || !token) {
 		throw new BadResponseError("token mint returned no token");
 	}
-	return token;
+	const accountName = res.data?.user?.name;
+	if (typeof accountName !== "string" || !accountName) {
+		throw new BadResponseError("token mint returned no username");
+	}
+	return { token, accountName };
 };
 
 // The list with `id` added, or removed if it was already in it.
@@ -195,9 +207,11 @@ function createSessionStore() {
 			throw new BadResponseError("signup did not return a username");
 		}
 
+		// The name stays the one the account was created with: the mint's
+		// accountName is the same account's
 		let token: string;
 		try {
-			token = await mintToken(returnedUsername, credentials.password);
+			token = (await mintToken(returnedUsername, credentials.password)).token;
 		} catch (error) {
 			throw new SignupTokenError(error);
 		}

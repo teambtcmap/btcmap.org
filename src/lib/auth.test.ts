@@ -49,7 +49,9 @@ beforeEach(() => {
 
 describe("loginWithPassword", () => {
 	it("mints a token, signs in, loads the saved items and counts the login", async () => {
-		vi.mocked(api.post).mockResolvedValue({ data: { token: "tok" } });
+		vi.mocked(api.post).mockResolvedValue({
+			data: { token: "tok", user: { name: "alice" } },
+		});
 		savedLists();
 
 		const login = await loginWithPassword(" alice ", "pw");
@@ -65,6 +67,23 @@ describe("loginWithPassword", () => {
 		expect(get(session)).toMatchObject({ savedPlaces: [4], savedAreas: [8] });
 	});
 
+	// #1799
+	it("keeps the account's name, not the one typed", async () => {
+		vi.mocked(api.post).mockResolvedValue({
+			data: { token: "tok", user: { name: "satoshi" } },
+		});
+		savedLists();
+
+		const login = await loginWithPassword("Satoshi", "pw");
+
+		expect(api.post).toHaveBeenCalledWith(
+			`${API_BASE}/v4/users/Satoshi/tokens`,
+			expect.anything(),
+		);
+		expect(login.session.username).toBe("satoshi");
+		expect(get(session)?.username).toBe("satoshi");
+	});
+
 	it("leaves the session alone when the mint is refused", async () => {
 		vi.mocked(api.post).mockRejectedValue(status(401));
 
@@ -78,7 +97,9 @@ describe("loginWithPassword", () => {
 	// The account exists and the token works: a failed load must not turn
 	// the login into an error
 	it("still logs in when the saved items fail to load", async () => {
-		vi.mocked(api.post).mockResolvedValue({ data: { token: "tok" } });
+		vi.mocked(api.post).mockResolvedValue({
+			data: { token: "tok", user: { name: "alice" } },
+		});
 		vi.mocked(api.get).mockRejectedValue(new Error("offline"));
 
 		const login = await loginWithPassword("alice", "pw");

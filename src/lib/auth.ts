@@ -49,10 +49,10 @@ export const loginWithPassword = async (
 	username: string,
 	password: string,
 ): Promise<Login> => {
-	const name = username.trim();
-	// Straight against the API (it answers CORS preflights, #1348)
-	const token = await mintToken(name, password);
-	const login = start(name, token, null);
+	// Straight against the API (it answers CORS preflights, #1348). The
+	// session keeps the account's name, not the typed one (#1799)
+	const { token, accountName } = await mintToken(username.trim(), password);
+	const login = start(accountName, token, null);
 	trackEvent("login_password_success");
 	return login;
 };
