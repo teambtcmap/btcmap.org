@@ -1,7 +1,7 @@
 <script lang="ts">
 import { createForm } from "@tanstack/svelte-form";
 import axios from "axios";
-import { tick } from "svelte";
+import { tick, untrack } from "svelte";
 import { fade, fly } from "svelte/transition";
 import { OutClick } from "svelte-outclick";
 
@@ -123,8 +123,12 @@ $effect(() => {
 });
 
 // The comment box's text, on every open: the box is the draft's home
+// untrack: setting the field reads the form's state, which would make this
+// effect depend on what it writes
 $effect(() => {
-	if (open && initialText) form.setFieldValue("comment", initialText);
+	if (!open || !initialText) return;
+	const text = initialText;
+	untrack(() => form.setFieldValue("comment", text));
 });
 
 $effect(() => {

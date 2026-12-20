@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 import { descriptionAtFocus, ERROR_RED, recordDescriptionAtFocus } from './helpers';
 
-// The merchant page's comment form reports an empty comment inline
-// (#1410), the #1404 way, instead of a toast. The merchant comes from the
+// The merchant page's comment box reports an empty comment inline
+// (#1410), the #1404 way, instead of a toast, and hands a typed one to the
+// comment form (#1793). The merchant comes from the
 // real API (as in merchant-comment-permalink.spec.ts); the comment
 // endpoint is intercepted so nothing can mint an invoice on production.
 const MERCHANT = '/merchant/1128';
@@ -19,10 +20,11 @@ test.describe('Merchant comment — inline validation', () => {
 			await route.abort();
 		});
 		await page.goto(MERCHANT);
-		await page.getByRole('button', { name: 'Share how paying went' }).click();
 
-		const comment = page.getByLabel('Your comment');
-		await expect(comment).toBeVisible();
+		// The box on the page is the field itself
+		const comment = page.locator('#comment-box');
+		await expect(comment).toBeVisible({ timeout: 30000 });
+		await expect(comment).toHaveAccessibleName('Your comment');
 		await expect(page.locator('form:has(textarea)')).toHaveAttribute('novalidate', '');
 
 		for (const value of ['', '   ']) {
@@ -40,9 +42,19 @@ test.describe('Merchant comment — inline validation', () => {
 			expect(await page.locator('[data-sonner-toast]').count()).toBe(0);
 		}
 
-		await comment.fill('Great coffee, paid over Lightning');
+		const text = 'Great coffee, paid over Lightning';
+		await comment.fill(text);
 		await expect(comment).not.toHaveAttribute('aria-invalid', 'true');
 		await expect(page.getByText(MESSAGE)).toBeHidden();
+
+		// Comment opens the form with the text in it; closing gives it back
+		await page.getByRole('button', { name: 'Comment', exact: true }).click();
+		const dialog = page.getByRole('dialog', { name: 'Add Comment' });
+		await expect(dialog.getByLabel('Your comment')).toHaveValue(text);
+		await dialog.getByLabel('Your comment').fill(`${text}!`);
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+		await expect(comment).toHaveValue(`${text}!`);
 		expect(posts).toBe(0);
 	});
 });
