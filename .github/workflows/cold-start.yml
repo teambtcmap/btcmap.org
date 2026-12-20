@@ -58,8 +58,12 @@ jobs:
         run: pnpm playwright install-deps
 
       # The base is built from its own tree but measured with this PR's
-      # scripts, so both sides run the same routes and the same measurement
+      # scripts, so both sides run the same routes and the same measurement.
+      # A base that won't build or serve isn't this PR's fault: the comment
+      # then shows the PR's numbers alone.
       - name: Build base
+        id: build-base
+        continue-on-error: true
         run: |
           git worktree add --detach ../base ${{ github.event.pull_request.base.sha }}
           cp .env ../base/.env
@@ -68,37 +72,44 @@ jobs:
           pnpm run build
 
       - name: Build PR
+        id: build-head
         run: pnpm run build
 
       - name: Measure base
-        run: |
-          (cd ../base && pnpm preview --port 4174 > ../preview-base.log 2>&1 &)
-          timeout 60 bash -c 'until curl -sf http://127.0.0.1:4174/ > /dev/null; do sleep 1; done'
-          node scripts/cold-start/measure.mjs --base-url http://127.0.0.1:4174 --out cold-start-base.json
+        if: steps.build-base.outcome == 'success'
+        continue-on-error: true
+        run: scripts/cold-start/serve-and-measure.sh ../base 4174 "$PWD/cold-start-base.json"
 
       - name: Measure PR
-        run: |
-          (pnpm preview --port 4173 > ../preview-head.log 2>&1 &)
-          timeout 60 bash -c 'until curl -sf http://127.0.0.1:4173/ > /dev/null; do sleep 1; done'
-          node scripts/cold-start/measure.mjs --base-url http://127.0.0.1:4173 --out cold-start-head.json
+        if: steps.build-head.outcome == 'success'
+        run: scripts/cold-start/serve-and-measure.sh . 4173 "$PWD/cold-start-head.json"
 
-      - name: Compare
+      # Runs after a failed build or measurement too, so the comment never
+      # goes stale: it then says what couldn't be measured
+      - name: Report
+        if: ${{ !cancelled() }}
         run: |
           node scripts/cold-start/compare.mjs cold-start-base.json cold-start-head.json \
-            "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha }}/docs/key-routes.md" \
+            --docs-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha }}/docs/key-routes.md" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             > cold-start-report.md
           cat cold-start-report.md >> "$GITHUB_STEP_SUMMARY"
 
       # A PR from a fork gets a read-only token; its report stays in the run
       # summary
       - name: Comment on the PR
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}
           COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
         run: |
-          existing=$(gh api "$COMMENTS?per_page=100" --jq \
-            '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- cold-start-report -->")))][0].id // empty')
+          # Every page, so a long thread still finds the report to update
+          existing=""
+          for page in $(seq 1 30); do
+            batch=$(gh api "$COMMENTS?per_page=100&page=$page")
+            existing=$(jq -r '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- cold-start-report -->")))][0].id // empty' <<< "$batch")
+            if [ -n "$existing" ] || [ "$(jq length <<< "$batch")" -lt 100 ]; then break; fi
+          done
           if [ -n "$existing" ]; then
             gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" -F body=@cold-start-report.md > /dev/null
           else
@@ -111,5 +122,6 @@ jobs:
           name: cold-start
           path: |
             cold-start-*.json
+            cold-start-*.log
             cold-start-report.md
           retention-days: 30

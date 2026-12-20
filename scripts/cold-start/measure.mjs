@@ -5,14 +5,14 @@
 //   node scripts/cold-start/measure.mjs --base-url http://127.0.0.1:4173 --out head.json
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-
 import { chromium } from "@playwright/test";
 
 import { KEY_ROUTES } from "./key-routes.mjs";
 
-// Lighthouse's mobile preset: a slow 4G link and a CPU four times slower than
-// the machine running the test. The server side (SSR and its API calls) runs
-// unthrottled, so `ttfb` is the real server time.
+// Close to Lighthouse's mobile preset: a slow 4G link and a CPU four times
+// slower than the machine running the test, applied by the browser rather
+// than simulated. The server side (SSR and its API calls) runs unthrottled,
+// so `ttfb` is the real server time.
 const NETWORK = {
 	offline: false,
 	latency: 150,
@@ -20,6 +20,15 @@ const NETWORK = {
 	uploadThroughput: (750 * 1024) / 8,
 };
 const CPU_SLOWDOWN = 4;
+// A mid-range phone; the warm-up load uses it too, so it fetches the same
+// image sizes the measured loads do
+const DEVICE = {
+	viewport: { width: 390, height: 844 },
+	deviceScaleFactor: 1,
+	isMobile: true,
+	hasTouch: true,
+	locale: "en-US",
+};
 const READY_TIMEOUT_MS = 120_000;
 const SETTLE_TIMEOUT_MS = 15_000;
 
@@ -36,6 +45,8 @@ const routes = values.only
 	? KEY_ROUTES.filter((route) => route.name === values.only)
 	: KEY_ROUTES;
 
+const routeUrl = (route) => new URL(route.path, values["base-url"]).href;
+
 const kindOf = (url, type) => {
 	const { pathname } = new URL(url);
 	if (type === "Document") return "html";
@@ -49,11 +60,7 @@ const kindOf = (url, type) => {
 
 const measureOnce = async (browser, route) => {
 	const context = await browser.newContext({
-		viewport: { width: 390, height: 844 },
-		deviceScaleFactor: 1,
-		isMobile: true,
-		hasTouch: true,
-		locale: "en-US",
+		...DEVICE,
 		// A service worker would serve the second run from its cache
 		serviceWorkers: "block",
 	});
@@ -66,7 +73,9 @@ const measureOnce = async (browser, route) => {
 					time: entry.startTime,
 					url: entry.url || undefined,
 					tag: entry.element?.tagName.toLowerCase(),
-					text: entry.url ? undefined : entry.element?.textContent?.trim().slice(0, 40),
+					text: entry.url
+						? undefined
+						: entry.element?.textContent?.trim().slice(0, 40),
 				};
 			}
 		}).observe({ type: "largest-contentful-paint", buffered: true });
@@ -81,18 +90,21 @@ const measureOnce = async (browser, route) => {
 	// Bytes on the wire per request, timed from the document request on
 	let navigationStart;
 	const requests = new Map();
-	cdp.on("Network.requestWillBeSent", ({ requestId, request, type, timestamp }) => {
-		if (!request.url.startsWith("http")) return;
-		if (type === "Document" && navigationStart === undefined) {
-			navigationStart = timestamp;
-		}
-		requests.set(requestId, {
-			url: request.url,
-			kind: kindOf(request.url, type),
-			start: timestamp,
-			bytes: 0,
-		});
-	});
+	cdp.on(
+		"Network.requestWillBeSent",
+		({ requestId, request, type, timestamp }) => {
+			if (!request.url.startsWith("http")) return;
+			if (type === "Document" && navigationStart === undefined) {
+				navigationStart = timestamp;
+			}
+			requests.set(requestId, {
+				url: request.url,
+				kind: kindOf(request.url, type),
+				start: timestamp,
+				bytes: 0,
+			});
+		},
+	);
 	cdp.on("Network.dataReceived", ({ requestId, encodedDataLength }) => {
 		const entry = requests.get(requestId);
 		if (entry) entry.bytes += encodedDataLength;
@@ -102,14 +114,15 @@ const measureOnce = async (browser, route) => {
 		if (entry) entry.bytes = encodedDataLength;
 	});
 
-	const url = new URL(route.path, values["base-url"]).href;
-	await page.goto(url, { waitUntil: "commit" });
+	await page.goto(routeUrl(route), { waitUntil: "commit" });
 	const readyHandle = await page.waitForFunction(
-		({ selector, text }) => {
+		({ selector, text, loaded }) => {
 			for (const element of document.querySelectorAll(selector)) {
 				const box = element.getBoundingClientRect();
 				if (box.width === 0 || box.height === 0) continue;
 				if (text && !element.textContent?.includes(text)) continue;
+				// An image counts once it has arrived, not when its box is laid out
+				if (loaded && !(element.complete && element.naturalWidth > 0)) continue;
 				return performance.now();
 			}
 			return false;
@@ -138,7 +151,10 @@ const measureOnce = async (browser, route) => {
 		)
 		.catch(() => {});
 	await page.evaluate(
-		() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))),
+		() =>
+			new Promise((resolve) =>
+				requestAnimationFrame(() => setTimeout(resolve)),
+			),
 	);
 	const paint = await page.evaluate(() => {
 		const navigation = performance.getEntriesByType("navigation")[0];
@@ -184,7 +200,9 @@ const measureOnce = async (browser, route) => {
 		lcpElement: {
 			tag: lcpElement.tag,
 			text: lcpElement.text,
-			url: lcpUrl ? `${lcpUrl.host}${lcpUrl.pathname}${lcpUrl.search}` : undefined,
+			url: lcpUrl
+				? `${lcpUrl.host}${lcpUrl.pathname}${lcpUrl.search}`
+				: undefined,
 			requestedAt: lcpRequest
 				? (lcpRequest.start - navigationStart) * 1000
 				: undefined,
@@ -204,12 +222,18 @@ const browser = await chromium.launch({
 // One unmeasured load first: the API resizes a photo on its first request and
 // caches it, and whichever side ran first would otherwise pay for that
 const warmUp = async (route) => {
-	const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+	const context = await browser.newContext({
+		...DEVICE,
+		serviceWorkers: "block",
+	});
+	const page = await context.newPage();
 	await page
-		.goto(new URL(route.path, values["base-url"]).href, { waitUntil: "load" })
-		.then(() => page.waitForLoadState("networkidle", { timeout: SETTLE_TIMEOUT_MS }))
+		.goto(routeUrl(route), { waitUntil: "load" })
+		.then(() =>
+			page.waitForLoadState("networkidle", { timeout: SETTLE_TIMEOUT_MS }),
+		)
 		.catch(() => {});
-	await page.close();
+	await context.close();
 };
 
 const results = [];

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { compare, MARKER, median, summarize, toMarkdown } from "./compare.mjs";
+import {
+	compare,
+	MARKER,
+	median,
+	notMeasuredMarkdown,
+	summarize,
+	toMarkdown,
+} from "./compare.mjs";
 
 const sample = (overrides = {}) => ({
 	ttfb: 500,
@@ -141,12 +148,24 @@ describe("compare", () => {
 		expect(row.slower).toEqual(["api"]);
 	});
 
-	it("marks a route that didn't get ready in every load", () => {
+	it("finds a route that stopped showing its content", () => {
 		const [row] = compare(
 			base,
 			result(route([sample(), { error: "Timeout" }])),
 		);
-		expect(row.broken).toBe(true);
+		expect(row.status).toBe("stopped");
+	});
+
+	it("doesn't blame the PR for a route broken on the base too", () => {
+		const broken = result(route([sample(), { error: "Timeout" }]));
+		const [row] = compare(broken, broken);
+		expect(row.status).toBe("unmeasured");
+	});
+
+	it("finds a route that shows its content again", () => {
+		const broken = result(route([sample(), { error: "Timeout" }]));
+		const [row] = compare(broken, base);
+		expect(row.status).toBe("recovered");
 	});
 
 	it("doesn't compare a route the base doesn't have", () => {
@@ -154,8 +173,13 @@ describe("compare", () => {
 			base,
 			result(route([sample({ ready: 9000 })], "New page")),
 		);
-		expect(row.before).toBeUndefined();
+		expect(row.status).toBe("new");
 		expect(row.slower).toEqual([]);
+	});
+
+	it("takes a missing base as nothing to compare with", () => {
+		const [row] = compare(undefined, base);
+		expect(row.status).toBe("new");
 	});
 });
 
@@ -182,9 +206,7 @@ describe("toMarkdown", () => {
 		const markdown = toMarkdown(
 			compare(result(...base.routes, route([sample()], "Home")), head),
 		);
-		expect(markdown).toContain(
-			"### Cold start on key routes: 1 route slower",
-		);
+		expect(markdown).toContain("### Cold start on key routes: 1 route slower");
 		expect(markdown).toContain(
 			"**Place page** `/merchant/6556`: the largest thing on screen appears **9.1 s later** (1.2 s → 10.3 s, +758 %).",
 		);
@@ -212,5 +234,57 @@ describe("toMarkdown", () => {
 			compare(base, result(route([sample({ ready: 3000 })]))),
 		);
 		expect(markdown).toContain("| Place page | 1.5 s → 3.0 s | 1.2 s |");
+	});
+
+	it("counts the runs from the data", () => {
+		const markdown = toMarkdown(
+			compare(
+				base,
+				result(route([sample(), sample(), sample(), sample(), sample()])),
+			),
+		);
+		expect(markdown).toContain("median of 5 cold loads");
+	});
+
+	it("leaves out the percentage when the base is 0", () => {
+		const markdown = toMarkdown(
+			compare(
+				result(route([sample({ lcp: 0 })])),
+				result(route([sample({ lcp: 2000 })])),
+			),
+		);
+		expect(markdown).toContain("appears **2.0 s later** (0.0 s → 2.0 s).");
+	});
+
+	it("reports a route that stopped and one broken on both sides apart", () => {
+		const broken = (name) => route([sample(), { error: "Timeout" }], name);
+		const markdown = toMarkdown(
+			compare(
+				result(route([sample()]), broken("Home")),
+				result(broken("Place page"), broken("Home")),
+			),
+		);
+		expect(markdown).toContain("1 route slower, 1 route not measured");
+		expect(markdown).toContain(
+			"**Place page** `/merchant/6556`: didn't show its content in 1 of 2 loads.",
+		);
+		expect(markdown).toContain("on the base too, so it isn't compared.");
+	});
+
+	it("shows the PR's numbers alone when the base couldn't be measured", () => {
+		const markdown = toMarkdown(compare(undefined, base), { hasBase: false });
+		expect(markdown).toContain(
+			"### Cold start on key routes: base not measured",
+		);
+		expect(markdown).toContain("<details open>");
+	});
+
+	it("links the run when the PR couldn't be measured", () => {
+		const markdown = notMeasuredMarkdown({
+			runUrl: "https://example.test/run",
+		});
+		expect(markdown.startsWith(MARKER)).toBe(true);
+		expect(markdown).toContain("not measured");
+		expect(markdown).toContain("[Run](https://example.test/run)");
 	});
 });
