@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onDestroy } from "svelte";
 
+import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import type { PlaceFeature } from "#lib/placeKind.js";
 import type { MerchantPageData } from "#lib/types.js";
@@ -11,9 +12,10 @@ import SaveButton from "$components/SaveButton.svelte";
 import MerchantFeatures from "./MerchantFeatures.svelte";
 
 // The place's identity across the page (#1793): category icon, name,
-// category, address and feature chips, with Save and Share on the right
-// (stacked on the phone, so the name keeps its width). The name and address
-// wrap instead of being cut off (#1777).
+// category, address and feature chips, with Save and Share on the right.
+// At lg+ the category and address share a line. The phone has Share in the
+// action row, and Save on the lead photo when photos lead, so the name keeps
+// its width. The name and address wrap instead of being cut off (#1777).
 type Props = {
 	id: MerchantPageData["id"];
 	name: string;
@@ -25,6 +27,8 @@ type Props = {
 	icon: string;
 	boosted?: boolean;
 	deleted?: boolean;
+	// Phone only: the lead photo carries Save
+	saveOnPhoto?: boolean;
 };
 
 let {
@@ -36,6 +40,7 @@ let {
 	icon,
 	boosted = false,
 	deleted = false,
+	saveOnPhoto = false,
 }: Props = $props();
 
 // Share copies the page link; the icon confirms for two seconds
@@ -43,6 +48,7 @@ let shareConfirm = $state(false);
 let shareTimeout: ReturnType<typeof setTimeout>;
 
 const share = () => {
+	trackEvent("merchant_share_click", { source: "header" });
 	shareMerchant(id);
 	clearTimeout(shareTimeout);
 	shareConfirm = true;
@@ -69,11 +75,18 @@ onDestroy(() => clearTimeout(shareTimeout));
 				<span class="text-base text-red-600 dark:text-red-400">({$_('merchant.deletedLabel')})</span>
 			{/if}
 		</h1>
-		{#if category}
-			<p class="mt-0.5 text-sm font-medium text-body dark:text-white/80">{category}</p>
-		{/if}
-		{#if address}
-			<p class="mt-1 text-sm break-words text-body dark:text-white/70">{address}</p>
+		{#if category || address}
+			<p class="mt-0.5 text-sm text-body lg:mt-1 dark:text-white/70">
+				{#if category}
+					<span class="font-medium max-lg:block dark:text-white/80">{category}</span>
+				{/if}
+				{#if category && address}
+					<span class="max-lg:hidden" aria-hidden="true">·</span>
+				{/if}
+				{#if address}
+					<span class="break-words max-lg:mt-1 max-lg:block">{address}</span>
+				{/if}
+			</p>
 		{/if}
 		{#if features.length}
 			<div class="mt-3">
@@ -83,12 +96,12 @@ onDestroy(() => clearTimeout(shareTimeout));
 	</div>
 	<div class="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:items-start">
 		{#if !deleted}
-			<SaveButton id={Number(id)} type="place" class="!mx-0 !w-auto" />
+			<SaveButton id={Number(id)} type="place" class="!mx-0 !w-auto {saveOnPhoto ? 'max-lg:hidden' : ''}" />
 		{/if}
 		<button
 			type="button"
 			onclick={share}
-			class="flex w-fit items-center justify-center gap-1 rounded-lg border border-link px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 max-sm:w-full dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+			class="flex w-fit items-center justify-center gap-1 rounded-lg border border-link px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 max-lg:hidden dark:border-white/40 dark:text-white dark:hover:bg-white/10"
 		>
 			<Icon w="16" h="16" icon={shareConfirm ? 'check_circle' : 'share'} type="material" class="shrink-0" />
 			{$_('merchant.share')}

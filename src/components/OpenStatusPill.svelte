@@ -10,6 +10,9 @@ import { getOpenStatus } from "#lib/openingHoursStatus.js";
 export let hours: string | undefined = undefined;
 export let lat: number;
 export let long: number;
+// Text instead of a pill: the state word coloured, the next change after it
+// (the place page's Accepts card, #1793)
+export let plain = false;
 
 $: coords = { lat, lon: long };
 $: openStatus = getOpenStatus(hours, coords);
@@ -29,7 +32,21 @@ const fmtTime = (d: Date) =>
 	});
 </script>
 
-{#if openStatus}
+{#if openStatus && plain}
+	<span class="text-sm text-body dark:text-white/80">
+		<span
+			class="font-semibold {openStatus.isOpen
+				? 'text-green-700 dark:text-green-300'
+				: 'text-red-700 dark:text-red-300'}"
+			>{openStatus.isOpen ? $_('merchant.openNow') : $_('merchant.closed')}</span
+		>
+		{#if openStatus.nextChange}
+			· {openStatus.isOpen
+				? $_('merchant.closesAt', { values: { time: fmtTime(openStatus.nextChange) } })
+				: $_('merchant.opensAt', { values: { time: fmtTime(openStatus.nextChange) } })}
+		{/if}
+	</span>
+{:else if openStatus}
 	<span
 		class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium {openStatus.isOpen
 			? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'

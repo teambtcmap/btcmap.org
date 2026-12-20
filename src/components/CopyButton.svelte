@@ -13,6 +13,10 @@ type Props = {
 	label?: string;
 	// Announced/shown in place of `label` while the copy confirmation is up.
 	copiedLabel?: string;
+	// A word in place of the icon ("Copy" / "Copied"), where the button sits
+	// in a text row (the place page's address)
+	text?: string;
+	copiedText?: string;
 	class?: string;
 };
 
@@ -21,6 +25,8 @@ let {
 	size = "24",
 	label = undefined,
 	copiedLabel = undefined,
+	text = undefined,
+	copiedText = undefined,
 	class: className = "text-link transition-colors hover:text-hover",
 }: Props = $props();
 
@@ -62,7 +68,9 @@ onDestroy(() => clearTimeout(resetTimeout));
 	title={currentLabel}
 	onclick={() => copy(value)}
 >
-	{#if copied}
+	{#if text}
+		{copied ? (copiedText ?? text) : text}
+	{:else if copied}
 		<Icon icon="check" w={size} h={size} />
 	{:else}
 		<Icon icon="content_copy" w={size} h={size} />

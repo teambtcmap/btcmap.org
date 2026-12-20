@@ -11,12 +11,16 @@ import {
 	merchantCanonicalUrl,
 	merchantMetaDescription,
 } from "#lib/merchantMeta.js";
+import { shouldAskMissingField } from "#lib/missingField.js";
+import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
 import { placeCategoryKey, placeFeatures } from "#lib/placeKind.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
+import { shouldAskVerify } from "#lib/verifyAsk.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import Boost from "$components/Boost.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
@@ -26,8 +30,10 @@ import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
+import SaveButton from "$components/SaveButton.svelte";
 import ShowTags from "$components/ShowTags.svelte";
 import TaggingIssues from "$components/TaggingIssues.svelte";
+import VerifyAsk from "$components/VerifyAsk.svelte";
 
 import MerchantActionChips from "./components/MerchantActionChips.svelte";
 import MerchantDetailsPanel from "./components/MerchantDetailsPanel.svelte";
@@ -68,6 +74,15 @@ $: hasPaymentPill =
 	data.osmTags?.["payment:onchain"] === "yes" ||
 	data.osmTags?.["payment:lightning"] === "yes" ||
 	data.osmTags?.["payment:lightning_contactless"] === "yes";
+// No hours: the Accepts card says so and links to the editor, like the
+// sidebar's hours row (#1793)
+$: addHoursUrl =
+	!hours &&
+	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
+		? data.osmEditUrl
+		: undefined;
+// "Been here recently?" (#1620) under the comment box (#1793)
+$: showVerifyAsk = shouldAskVerify(data.placeData, DETAILS_LOADED);
 $: lat = data.lat;
 $: long = data.lon;
 $: merchantEvents = data.activity;
@@ -213,7 +228,11 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 >
 	{#if photosLead}
 		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
-			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
+			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0}>
+				{#snippet onPhoto()}
+					<SaveButton id={Number(data.id)} type="place" variant="photo" class="!mx-0 !w-auto" />
+				{/snippet}
+			</PlacePhotos>
 		</section>
 	{/if}
 
@@ -227,6 +246,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			icon={heroIcon}
 			boosted={!!boosted}
 			deleted={!!deletedAt}
+			saveOnPhoto={photosLead}
 		/>
 	</div>
 
@@ -237,7 +257,9 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	{/if}
 
 	<div class="space-y-4 lg:col-start-1 lg:row-start-3">
-		{#if hasPaymentPill || companionAppUrl}
+		<!-- What it takes and whether it's open now (#1793): the state at the
+		     end of the line, under the pills when they fill it -->
+		{#if hasPaymentPill || companionAppUrl || hours || addHoursUrl}
 			<div class="rounded-2xl border border-gray-300 p-4 dark:border-white/20 dark:bg-white/5">
 				<div class="flex flex-wrap items-center gap-2">
 					{#if hasPaymentPill}
@@ -250,15 +272,20 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 					{#if companionAppUrl}
 						<CompanionAppPill url={companionAppUrl} />
 					{/if}
+					{#if hours}
+						<span class="ml-auto"><OpenStatusPill {hours} {lat} {long} plain /></span>
+					{:else if addHoursUrl}
+						<span class="ml-auto text-sm text-body dark:text-white/80">
+							{$_('merchant.hoursUnknown')} ·
+							<AddFieldLink field="hours" editUrl={addHoursUrl} source="merchant_page" class="font-semibold" />
+						</span>
+					{/if}
 				</div>
 			</div>
 		{/if}
 
-		{#if hours}
-			<div><OpenStatusPill {hours} {lat} {long} /></div>
-		{/if}
-
 		<MerchantActionChips
+			id={data.id}
 			place={{ lat, lon: long, name: placeName }}
 			{phone}
 			osmEditUrl={data.osmEditUrl}
@@ -324,6 +351,11 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 					source="merchant_page"
 					onSuccess={refreshAll}
 				/>
+				{#if showVerifyAsk}
+					<div class="mb-4">
+						<VerifyAsk placeId={data.placeData.id} source="merchant_page" layout="page" />
+					</div>
+				{/if}
 				{#if comments && comments.length}
 					<div class="space-y-2">
 						{#each [...comments].reverse() as comment (comment.id)}

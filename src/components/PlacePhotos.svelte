@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Snippet } from "svelte";
 import { tick } from "svelte";
 
 import type {
@@ -57,6 +58,8 @@ type Props = {
 	// The page knows from the server whether photos are coming: the skeleton
 	// then holds the lead's size instead of the empty row's
 	expectPhotos?: boolean;
+	// The page: drawn on the phone's lead photo (Save)
+	onPhoto?: Snippet;
 };
 
 let {
@@ -66,6 +69,7 @@ let {
 	canAdd = true,
 	source,
 	expectPhotos = false,
+	onPhoto,
 }: Props = $props();
 
 // The viewer's filmstrip
@@ -361,8 +365,9 @@ const handleFiles = async (event: Event) => {
 	<Skeleton class="block aspect-video w-full rounded-xl" />
 {:else if photos.length || uploading}
 	<!-- The page's lead photo comes first: below lg the header moves under it
-	     (the page puts the photos at the top), at lg+ the grid carries Add photo
-	     and the count (All photos), so the header stays only to offer Reorder -->
+	     (the page puts the photos at the top). The page's photos carry Add
+	     photo (and, on the phone, Save) themselves, and at lg+ the count (All
+	     photos), so the header stays only to offer Reorder -->
 	<!-- The page wraps the photos in its own "Photos" region, so a second
 	     region here would only repeat it; the drawer has none -->
 	<svelte:element
@@ -371,7 +376,7 @@ const handleFiles = async (event: Event) => {
 		class={layout === 'page' ? 'flex flex-col' : undefined}
 	>
 		<div
-			class="mb-2 flex items-center justify-between gap-3 {layout === 'page' && photos.length ? `max-lg:order-last max-lg:mt-2 max-lg:mb-0 ${showReorder ? '' : 'lg:hidden'}` : ''}"
+			class="mb-2 flex items-center justify-between gap-3 {layout === 'page' && photos.length ? `max-lg:order-last max-lg:mt-2 max-lg:mb-0 ${showReorder ? '' : 'hidden'}` : ''}"
 		>
 			<span
 				id="place-photos-{placeId}-{layout}"
@@ -396,7 +401,7 @@ const handleFiles = async (event: Event) => {
 						bind:this={addButton}
 						type="button"
 						onclick={() => handleAddClick('header')}
-						class="-mx-2 -my-1.5 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-link/10 {highlightAdd ? HIGHLIGHT_ADD_CLASS : ''} {layout === 'page' && photos.length ? 'lg:hidden' : ''}"
+						class="-mx-2 -my-1.5 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-link/10 {highlightAdd ? HIGHLIGHT_ADD_CLASS : ''} {layout === 'page' && photos.length ? 'hidden' : ''}"
 					>
 						<Icon w="20" h="20" icon="add_a_photo" type="material" />
 						{$_('placePhotos.add')}
@@ -417,6 +422,7 @@ const handleFiles = async (event: Event) => {
 			{source}
 			onOpen={openViewer}
 			onAdd={() => handleAddClick('grid')}
+			topLeft={onPhoto}
 		/>
 	</svelte:element>
 {:else if canAdd}
@@ -433,6 +439,16 @@ const handleFiles = async (event: Event) => {
 			<span class="block text-[15px] leading-5 font-semibold text-link">{$_('placePhotos.emptyTitle')}</span>
 			<span class="block text-[13px] leading-[18px] text-body dark:text-white/70">{$_('placePhotos.emptyHint')}</span>
 		</span>
+		<!-- The page's row reads as a call to action: the action drawn as a
+		     button inside it (the whole row is the button) -->
+		{#if layout === 'page'}
+			<span
+				class="ml-auto flex w-fit shrink-0 items-center gap-1.5 rounded-xl bg-link px-4 py-2 text-sm font-semibold whitespace-nowrap text-white max-sm:hidden"
+			>
+				<Icon w="18" h="18" icon="add" type="material" class="shrink-0" />
+				{$_('placePhotos.add')}
+			</span>
+		{/if}
 	</button>
 {/if}
 

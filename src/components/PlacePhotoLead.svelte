@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { Snippet } from "svelte";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 
@@ -44,6 +45,8 @@ type Props = {
 	source: PlacePhotoSource;
 	onOpen: (index: number, via: PlacePhotoOpenVia) => void;
 	onAdd: () => void;
+	// The page below lg: drawn on the lead photo's top-left corner (Save)
+	topLeft?: Snippet;
 };
 
 let {
@@ -57,6 +60,7 @@ let {
 	source,
 	onOpen,
 	onAdd,
+	topLeft,
 }: Props = $props();
 
 const grid = $derived(photoLeadGrid(photos.length));
@@ -65,6 +69,8 @@ let strip = $state<HTMLDivElement>();
 let slideList = $state<HTMLUListElement>();
 const tileEls: HTMLAnchorElement[] = $state([]);
 let addButton = $state<HTMLButtonElement>();
+// The page's Add photo on the phone's lead photo
+let stripAddButton = $state<HTMLButtonElement>();
 let allPhotosButton = $state<HTMLButtonElement>();
 let scrollState = $state<StripScrollState>({
 	canScrollBack: false,
@@ -143,9 +149,10 @@ export const focusAllPhotos = (): boolean => {
 // The grid's Add photo, when it's the one on screen (lg+). false: the
 // caller falls back to the header's
 export const focusAdd = (): boolean => {
-	if (!isShown(addButton)) return false;
-	addButton.scrollIntoView({ block: "nearest", inline: "nearest" });
-	addButton.focus({ preventScroll: true });
+	const shown = [addButton, stripAddButton].find(isShown);
+	if (!shown) return false;
+	shown.scrollIntoView({ block: "nearest", inline: "nearest" });
+	shown.focus({ preventScroll: true });
 	return true;
 };
 
@@ -313,6 +320,29 @@ const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 			{/if}
 		</ul>
 	</div>
+
+	<!-- The page below lg: Save and Add photo on the photo, so the header
+	     and the row under the photo stay free (#1793) -->
+	{#if page}
+		{#if topLeft}
+			<div class="absolute top-3 left-3 z-[1] lg:hidden">{@render topLeft()}</div>
+		{/if}
+		{#if canAdd}
+			<button
+				bind:this={stripAddButton}
+				type="button"
+				onclick={onAdd}
+				class="absolute bottom-3 left-3 z-[1] lg:hidden {PILL_CLASS} {highlightClass}"
+			>
+				{#if uploading}
+					{@render uploadSpinner('pill')}
+				{:else}
+					<Icon w="18" h="18" icon="add_a_photo" type="material" class="shrink-0" />
+				{/if}
+				{$_('placePhotos.add')}
+			</button>
+		{/if}
+	{/if}
 
 	<!-- The phone's place in the photos, hidden over an upload slide.
 	     aria-hidden: each photo's alt already says "Photo 2 of 5" -->

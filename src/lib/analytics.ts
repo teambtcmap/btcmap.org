@@ -128,6 +128,8 @@ type EventPayloads = {
 	merchant_name_click: undefined;
 	merchant_nearby_click: undefined;
 	merchant_profile_click: undefined;
+	// The place page's Share: beside Save in the header, or in the action row
+	merchant_share_click: { source: "header" | "actions" };
 	my_account_click: undefined;
 	my_comments_click: undefined;
 	my_comments_delete_cancel: undefined;
