@@ -28,6 +28,34 @@ export const fitTextarea = (
 	const content = scrollHeight + borderY;
 	return {
 		height: Math.min(Math.max(content, min), max),
-		overflows: content > max,
+		// scrollHeight is a whole number: text at exactly maxRows with a
+		// fractional line height can come out a pixel over
+		overflows: content > max + 1,
+	};
+};
+
+// The computed-style fields measureTextarea reads
+export type TextareaStyle = Pick<
+	CSSStyleDeclaration,
+	| "lineHeight"
+	| "fontSize"
+	| "paddingTop"
+	| "paddingBottom"
+	| "borderTopWidth"
+	| "borderBottomWidth"
+>;
+
+export const measureTextarea = (
+	style: TextareaStyle,
+	scrollHeight: number,
+): TextareaMetrics => {
+	const px = (v: string) => Number.parseFloat(v) || 0;
+	// `line-height: normal` doesn't parse; browsers draw it at about 1.2em
+	const lineHeight = px(style.lineHeight) || px(style.fontSize) * 1.2;
+	return {
+		scrollHeight,
+		lineHeight,
+		paddingY: px(style.paddingTop) + px(style.paddingBottom),
+		borderY: px(style.borderTopWidth) + px(style.borderBottomWidth),
 	};
 };
