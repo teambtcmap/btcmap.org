@@ -127,6 +127,13 @@ export const focusPhoto = (index: number) => {
 	else allPhotosButton?.focus();
 };
 
+// All photos, when it's on screen (lg+). false: the caller focuses a tile
+export const focusAllPhotos = (): boolean => {
+	if (!isShown(allPhotosButton)) return false;
+	allPhotosButton.focus();
+	return true;
+};
+
 // The grid's Add photo, when it's the one on screen (lg+). false: the
 // caller falls back to the header's
 export const focusAdd = (): boolean => {

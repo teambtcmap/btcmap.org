@@ -182,8 +182,12 @@ const syncPhotoParam = (imageId: number | null) => {
 	);
 };
 
+// How the open viewer was opened: All photos takes the focus back on close
+let openedVia: PlacePhotoOpenVia = "tile";
+
 const openViewer = (index: number, via: PlacePhotoOpenVia = "tile") => {
 	viewerIndex = index;
+	openedVia = via;
 	trackEvent("place_photo_open", { source, index, via });
 	if (photos?.[index]) syncPhotoParam(photos[index].id);
 };
@@ -209,13 +213,15 @@ const dismissViewer = () => {
 };
 
 // Focus the tile of the photo that was on screen: works for deep-link
-// opens too, and on macOS Safari, where a click doesn't focus the link
+// opens too, and on macOS Safari, where a click doesn't focus the link.
+// Opened from All photos: back to that button, like any dialog's opener.
 const closeViewer = async (index: number) => {
 	// Already reset by a place switch in the reused drawer: the old viewer's
 	// late close must not pull focus to the new place's tiles
 	if (viewerIndex === null) return;
 	dismissViewer();
 	await tick();
+	if (openedVia === "all" && lead?.focusAllPhotos()) return;
 	focusTile(index);
 };
 
@@ -431,9 +437,10 @@ const handleFiles = async (event: Event) => {
 {#if loadFailed}
 	<!-- Nothing: see loadFailed -->
 {:else if photos === undefined && layout === 'page'}
-	<!-- The lead's own size: a 4:3 photo across the phone, the grid at lg+ -->
+	<!-- The empty row's size: most places have no photos yet, and on the phone
+	     a place with photos moves them to the top once they're in anyway -->
 	<LoadingStatus />
-	<Skeleton class="-mx-4 block aspect-[4/3] max-h-[28rem] lg:mx-0 lg:aspect-auto lg:h-[408px] lg:max-h-none lg:rounded-xl" />
+	<Skeleton class="block h-16 rounded-2xl" />
 {:else if photos === undefined}
 	<div
 		class="flex gap-2 overflow-hidden"
@@ -445,11 +452,15 @@ const handleFiles = async (event: Event) => {
 		{/each}
 	</div>
 {:else if photos.length || uploading}
-	<section aria-labelledby="place-photos-{placeId}-{layout}">
-		<!-- At lg+ the page grid carries Add photo and the count (All photos), so
-		     the header stays there only to offer Reorder -->
+	<!-- The page's lead photo comes first: below lg the header moves under it
+	     (the page puts the photos at the top), at lg+ the grid carries Add photo
+	     and the count (All photos), so the header stays only to offer Reorder -->
+	<section
+		aria-labelledby="place-photos-{placeId}-{layout}"
+		class={layout === 'page' ? 'flex flex-col' : undefined}
+	>
 		<div
-			class="mb-2 flex items-center justify-between gap-3 {layout === 'page' && photos.length && !showReorder ? 'lg:hidden' : ''}"
+			class="mb-2 flex items-center justify-between gap-3 {layout === 'page' && photos.length ? `max-lg:order-last max-lg:mt-2 max-lg:mb-0 ${showReorder ? '' : 'lg:hidden'}` : ''}"
 		>
 			<span
 				id="place-photos-{placeId}-{layout}"
