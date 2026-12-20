@@ -490,7 +490,7 @@ async function fetchComments(placeId: number) {
 			{/if}
 		</div>
 
-		{#if showIssues}
+		{#if showIssues && !merchant.deleted_at}
 			<MerchantIssuesRow {merchant} {osmEditUrl} {isLoading} />
 		{/if}
 	</div>

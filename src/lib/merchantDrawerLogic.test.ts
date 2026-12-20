@@ -2,6 +2,7 @@ import { get } from "svelte/store";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { trackEvent } from "#lib/analytics.js";
+import { updateMerchantHash } from "#lib/merchantDrawerHash.js";
 import { ensureBoostData, handleBoost } from "#lib/merchantDrawerLogic.js";
 import { boost } from "#lib/store.js";
 import type { Place } from "#lib/types.js";
@@ -71,5 +72,15 @@ describe("ensureBoostData", () => {
 		await ensureBoostData(place(), started, "map_drawer");
 
 		expect(get(boost)).toBe(started);
+	});
+
+	// A deleted place can't be boosted: an old ?view=boost link lands on details
+	it("sends a deleted place back to its details instead of the boost flow", async () => {
+		const deleted = { ...place(), deleted_at: "2023-04-20T17:31:03Z" };
+
+		await ensureBoostData(deleted, undefined, "map_drawer");
+
+		expect(get(boost)).toBeUndefined();
+		expect(updateMerchantHash).toHaveBeenCalledWith(42, "details");
 	});
 });

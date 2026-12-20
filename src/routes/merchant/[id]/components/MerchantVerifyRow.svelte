@@ -10,8 +10,8 @@ import Icon from "$components/Icon.svelte";
 // Survey-date + inline "Verify Location" link, like the map drawer
 // (MerchantDetailsContent) shows for an up-to-date place; the drawer asks
 // "still accepts bitcoin?" on an outdated one instead (#1620). Neutral
-// styling — here the verify link is always present so a user can verify
-// in any state but a deleted place, which keeps only the survey date.
+// styling — here the verify link shows in every state so a user can verify
+// anytime, except on a deleted place, which keeps only the survey date.
 type Props = {
 	id: MerchantPageData["id"];
 	verifiedAt?: string | null;
