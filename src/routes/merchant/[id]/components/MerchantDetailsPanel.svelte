@@ -1,5 +1,4 @@
 <script lang="ts">
-import type { MissingField } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import { shouldAskMissingField } from "#lib/missingField.js";
 import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
@@ -63,8 +62,9 @@ const hasLinks = $derived(
 	!!(data.instagram || data.facebook || data.twitter || data.email || payHref),
 );
 
-// Missing hours or phone read "Add …" (#1793). The page has its details
-// from the server, so there is no loading state to wait for.
+// A missing phone reads "Add …" (#1793); missing hours are asked for in
+// the Accepts card, beside the open state. The page has its details from
+// the server, so there is no loading state to wait for.
 const addUrl = $derived(
 	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
 		? data.osmEditUrl
@@ -80,15 +80,6 @@ const linkClass =
 const withProtocol = (value: string, base: string): string =>
 	value.startsWith("http") ? value : `${base}${value}`;
 </script>
-
-{#snippet addFieldRow(field: MissingField, label: string, editUrl: string)}
-	<div class="flex items-start justify-between gap-4 py-3">
-		<dt class={labelClass}>{label}</dt>
-		<dd class="text-right text-sm">
-			<AddFieldLink {field} {editUrl} source="merchant_page" />
-		</dd>
-	</div>
-{/snippet}
 
 <div class="space-y-6 text-left">
 	<!-- contact + hours. In the lg+ sidebar each label sits above its value;
@@ -152,8 +143,6 @@ const withProtocol = (value: string, base: string): string =>
 					/>
 				</dd>
 			</div>
-		{:else if addUrl}
-			{@render addFieldRow('hours', $_('info.hours'), addUrl)}
 		{/if}
 	</dl>
 

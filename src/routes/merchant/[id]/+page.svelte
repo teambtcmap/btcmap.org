@@ -224,10 +224,11 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
      actions (#1779); decided once per load, so an upload or a failed image
      doesn't move the page. At lg+ (#1793) the header and photos run across
      the page, then a wide column for what people do and write and a 344 px
-     sidebar for the facts, 64 px apart and 1088 px wide in all, so the text
-     lines stay short and the columns breathe (as HappyCow lays it out). The wide column's parts are grid items in rows
-     3 to 5; the sidebar is one item spanning rows 3 to 6, whose last row
-     (1fr) takes up its extra height so the wide column's rows stay tight.
+     sidebar for the facts, 64 px apart and at most 1088 px wide in all, so
+     the text lines stay short and the columns breathe. The wide column's
+     parts are grid items in rows 3 to 5; the sidebar is one item spanning
+     rows 3 to 6, whose last row (1fr) takes up its extra height so the wide
+     column's rows stay tight.
      Below lg the sidebar dissolves (`contents`) between the actions and the
      tabs. Not sticky: the sidebar is taller than a laptop screen. -->
 <div

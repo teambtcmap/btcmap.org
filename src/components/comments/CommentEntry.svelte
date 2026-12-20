@@ -8,8 +8,8 @@ import type { PostPlaceCommentArgs } from "$types/btcmap-api/PostPlaceCommentArg
 
 // The top of a place's comments (#1793), on the page and in the drawer: the
 // empty state when there are none, above the comment box that invites the
-// first one, a button that opens the form. A deleted place takes no new comments, so it gets neither the box
-// nor the invite.
+// first one. A deleted place takes no new comments, so it gets neither the
+// box nor the invite.
 
 type Props = {
 	layout: PlaceLayout;
@@ -28,12 +28,8 @@ let { layout, empty, deleted, elementId, source, onSuccess }: Props = $props();
 	<CommentsEmpty {layout} invite={!deleted} />
 {/if}
 {#if !deleted}
-	{#if layout === 'page'}
-		<div class="mb-4">
-			<CommentAddButton {layout} {elementId} {source} {onSuccess} />
-		</div>
-	{:else}
-		<!-- The drawer's comments column spaces its rows itself -->
+	<!-- The drawer's comments column spaces its rows itself -->
+	<div class={layout === 'page' ? 'mb-4' : ''}>
 		<CommentAddButton {layout} {elementId} {source} {onSuccess} />
-	{/if}
+	</div>
 {/if}
