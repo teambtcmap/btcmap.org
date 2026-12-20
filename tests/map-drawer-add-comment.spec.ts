@@ -12,6 +12,15 @@ import {
 // stop at the form and never reach the payment step.
 const MERCHANT_URL = '/map?merchant=6556#15/53.55573/10.00825';
 
+// `n` short lines of comment text
+const lines = (n: number) => Array.from({ length: n }, (_, i) => `line ${i}`).join('\n');
+
+// Whether the text runs past the field, and the field lets it scroll
+const scrolls = (field: import('@playwright/test').Locator) =>
+	field.evaluate(
+		(el) => el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflowY !== 'hidden'
+	);
+
 test.describe('Map drawer — add comment', () => {
 	test.beforeEach(async ({ page }) => {
 		setupConsoleErrorCollection(page);
@@ -251,6 +260,33 @@ test.describe('Map drawer — add comment', () => {
 		expect(body?.anonymous).toBe(false);
 	});
 
+	// After a drag on the resize handle the user's height stands, and text
+	// that doesn't fit still scrolls (#1793)
+	test('a dragged comment field keeps its height and scrolls', async ({ page }) => {
+		await page.route('**/v4/place-comments', async (route) => {
+			await route.abort();
+		});
+		const drawer = await openDrawer(page, 0, []);
+		await drawer.getByRole('button', { name: 'Share how paying went' }).click();
+		const comment = page.getByLabel('Your comment');
+		await expect(comment).toBeVisible();
+
+		// Auto-grow has sized the field once: it sets an inline height
+		await expect.poll(() => comment.evaluate((el) => el.style.height)).not.toBe('');
+		// What the handle does: an inline height the field didn't set. The
+		// field's transition-all animates it there
+		const offsetHeight = () => comment.evaluate((el: HTMLTextAreaElement) => el.offsetHeight);
+		const dragged = (await offsetHeight()) + 30;
+		await comment.evaluate((el, h) => {
+			el.style.height = `${h}px`;
+		}, dragged);
+		await expect.poll(offsetHeight).toBe(dragged);
+
+		await comment.fill(lines(30));
+		await expect.poll(() => scrolls(comment)).toBe(true);
+		await expect.poll(offsetHeight).toBe(dragged);
+	});
+
 	// The mobile sheet traps focus while expanded and pulls anything that leaves
 	// it back to its drag handle. The modal is portaled outside the sheet, so a
 	// tap on its field used to lose focus at once and the keyboard never opened
@@ -305,22 +341,25 @@ test.describe('Map drawer — add comment', () => {
 			await expect(comment).toBeVisible();
 
 			const height = () => comment.evaluate((el) => el.getBoundingClientRect().height);
+			const lineHeight = await comment.evaluate((el) =>
+				Number.parseFloat(getComputedStyle(el).lineHeight)
+			);
 			const start = await height();
 
-			await comment.fill('one\ntwo\nthree\nfour\nfive');
-			const grown = await height();
-			expect(grown).toBeGreaterThan(start);
+			// 3 rows to start, so 4 lines add one line and 6 add three
+			await comment.fill(lines(4));
+			await expect.poll(height).toBeCloseTo(start + lineHeight, 0);
+			await comment.fill(lines(6));
+			await expect.poll(height).toBeCloseTo(start + 3 * lineHeight, 0);
+			expect(await scrolls(comment)).toBe(false);
 
-			await comment.fill(Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n'));
-			const capped = await height();
-			expect(capped).toBeGreaterThan(grown);
-			expect(await comment.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-
-			await comment.fill(Array.from({ length: 40 }, (_, i) => `line ${i}`).join('\n'));
-			expect(await height()).toBe(capped);
+			// Past six, the height stays and the text scrolls inside
+			await comment.fill(lines(20));
+			await expect.poll(() => scrolls(comment)).toBe(true);
+			await expect.poll(height).toBeCloseTo(start + 3 * lineHeight, 0);
 
 			await comment.fill('');
-			expect(await height()).toBe(start);
+			await expect.poll(height).toBe(start);
 		});
 	});
 });

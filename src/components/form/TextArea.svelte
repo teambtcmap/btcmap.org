@@ -4,7 +4,7 @@ import type { HTMLTextareaAttributes } from "svelte/elements";
 
 import { fieldBorderClasses } from "#lib/fieldStyles.js";
 import { _ } from "#lib/i18n/index.js";
-import { fitTextarea } from "#lib/textareaGrow.js";
+import { fitTextarea, measureTextarea } from "#lib/textareaGrow.js";
 import FieldError from "$components/form/FieldError.svelte";
 
 // TextField's multi-line sibling (#1406), with the same contract: a label,
@@ -66,27 +66,50 @@ const note = $derived(labelNote ?? (optional ? $_("forms.optional") : ""));
 // The height auto-grow last set. A drag on the resize handle (desktop)
 // changes it, and from then on the user's height stands
 let grownHeight: number | undefined;
+let dragged = false;
 
-$effect(() => {
-	void value;
-	if (!element || maxRows === undefined) return;
-	if (grownHeight !== undefined && element.offsetHeight !== grownHeight) return;
-	const style = getComputedStyle(element);
-	const px = (v: string) => Number.parseFloat(v) || 0;
+const grow = () => {
+	if (!element || maxRows === undefined || dragged) return;
+	// Hidden (an ancestor with display: none): the observer below calls
+	// again once it has a size
+	if (element.offsetHeight === 0) return;
+	if (grownHeight !== undefined && element.offsetHeight !== grownHeight) {
+		dragged = true;
+		// The browser's own overflow: a scrollbar whenever the text doesn't fit
+		element.style.overflowY = "";
+		return;
+	}
 	element.style.height = "auto";
 	const fit = fitTextarea(
-		{
-			scrollHeight: element.scrollHeight,
-			lineHeight: px(style.lineHeight),
-			paddingY: px(style.paddingTop) + px(style.paddingBottom),
-			borderY: px(style.borderTopWidth) + px(style.borderBottomWidth),
-		},
+		measureTextarea(getComputedStyle(element), element.scrollHeight),
 		rows,
 		maxRows,
 	);
 	element.style.height = `${fit.height}px`;
 	element.style.overflowY = fit.overflows ? "auto" : "hidden";
 	grownHeight = element.offsetHeight;
+};
+
+// Every keystroke
+$effect(() => {
+	void value;
+	grow();
+});
+
+// A new width re-wraps the text (rotating the phone, resizing the window),
+// a drag changes the height, and a hidden field gets its first size
+$effect(() => {
+	const el = element;
+	if (!el || maxRows === undefined) return;
+	let width = el.offsetWidth;
+	const observer = new ResizeObserver(() => {
+		if (el.offsetWidth !== width || el.offsetHeight !== grownHeight) {
+			width = el.offsetWidth;
+			grow();
+		}
+	});
+	observer.observe(el);
+	return () => observer.disconnect();
 });
 </script>
 
