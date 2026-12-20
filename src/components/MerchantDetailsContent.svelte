@@ -367,6 +367,7 @@ async function fetchComments(placeId: number) {
 
 		<button
 			onclick={() => {
+				trackEvent("merchant_share_click", { source: surface });
 				shareMerchant(merchant.id);
 				clearTimeout(shareTimeout);
 				shareConfirm = true;

@@ -60,6 +60,10 @@ type Props = {
 	expectPhotos?: boolean;
 	// The page: drawn on the phone's lead photo (Save)
 	photoAction?: Snippet;
+	// Out: whether the photos (or their skeleton) carry photoAction, so the
+	// page can leave Save out of its header only then. Unset until the
+	// component runs in the browser.
+	carriesAction?: boolean;
 };
 
 let {
@@ -70,6 +74,7 @@ let {
 	source,
 	expectPhotos = false,
 	photoAction,
+	carriesAction = $bindable(),
 }: Props = $props();
 
 // The viewer's filmstrip
@@ -117,6 +122,15 @@ const HIGHLIGHT_ADD_CLASS = "animate-pulse bg-link/10 ring-2 ring-link";
 // A failed load hides the photos: "Be the first to add a photo" would be a
 // false claim about a place whose photos just didn't arrive
 let loadFailed = $state(false);
+// The lead, or the skeleton that holds its place, is on screen: a failed
+// load, or the last photo deleted, gives Save back to the header
+$effect(() => {
+	carriesAction =
+		layout === "page" &&
+		!!photoAction &&
+		!loadFailed &&
+		(photos === undefined ? expectPhotos : photos.length > 0 || uploading > 0);
+});
 const currentPlaceId = $derived(placeId);
 $effect(() => {
 	const id = currentPlaceId;
@@ -356,7 +370,12 @@ const handleFiles = async (event: Event) => {
 	     lg+) when the server counted photos, else the empty row -->
 	<LoadingStatus />
 	{#if expectPhotos}
-		<Skeleton class="-mx-4 block aspect-[4/3] max-h-[28rem] lg:mx-0 lg:aspect-auto lg:h-[408px] lg:max-h-none lg:rounded-xl" />
+		<div class="relative">
+			<Skeleton class="-mx-4 block aspect-[4/3] max-h-[28rem] lg:mx-0 lg:aspect-auto lg:h-[408px] lg:max-h-none lg:rounded-xl" />
+			{#if photoAction}
+				<div class="absolute top-3 left-3 z-[1] lg:hidden">{@render photoAction()}</div>
+			{/if}
+		</div>
 	{:else}
 		<Skeleton class="block h-16 rounded-2xl" />
 	{/if}

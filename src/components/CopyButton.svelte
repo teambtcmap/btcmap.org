@@ -61,10 +61,12 @@ const copy = async (field: string) => {
 onDestroy(() => clearTimeout(resetTimeout));
 </script>
 
+<!-- With a visible word, that word is the name (a voice user says what they
+     see); the label stays as the tooltip -->
 <button
 	type="button"
 	class={className}
-	aria-label={currentLabel}
+	aria-label={text ? undefined : currentLabel}
 	title={currentLabel}
 	onclick={() => copy(value)}
 >
