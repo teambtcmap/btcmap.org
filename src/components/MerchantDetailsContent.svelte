@@ -10,7 +10,11 @@ import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import { shouldAskMissingField } from "#lib/missingField.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import type { Place } from "#lib/types.js";
-import { formatVerifiedHuman, shareMerchant } from "#lib/utils.js";
+import {
+	formatVerifiedAge,
+	formatVerifiedHuman,
+	shareMerchant,
+} from "#lib/utils.js";
 import { shouldAskVerify } from "#lib/verifyAsk.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
 import { websiteLink } from "#lib/websiteLink.js";
@@ -420,12 +424,19 @@ async function fetchComments(placeId: number) {
 					<Icon
 						w="16"
 						h="16"
-						class="shrink-0 text-primary dark:text-white"
+						class="shrink-0 {isUpToDate ? 'text-primary dark:text-white' : 'text-amber-700 dark:text-amber-400'}"
 						icon={isUpToDate ? 'verified' : 'error_outline'}
 						type="material"
 					/>
 					<span class="text-sm text-body dark:text-white">
-						{formatVerifiedHuman(merchant.verified_at, $locale)}
+						<!-- A stale date reads as its age: "22 months ago" -->
+						{$_('verification.verifiedOn', {
+							values: {
+								date: isUpToDate
+									? formatVerifiedHuman(merchant.verified_at, $locale)
+									: formatVerifiedAge(merchant.verified_at, $locale),
+							},
+						})}
 					</span>
 				{:else if isLoading}
 					<Skeleton class="h-5 w-32 rounded" />
@@ -457,7 +468,7 @@ async function fetchComments(placeId: number) {
 
 			{#if showVerifyAsk}
 				<div class="mt-2">
-					<VerifyAsk placeId={merchant.id} source={surface} />
+					<VerifyAsk placeId={merchant.id} source={surface} layout="drawer" />
 				</div>
 			{/if}
 		</div>
