@@ -1,7 +1,7 @@
 import { get } from "svelte/store";
 
 import { trackEvent } from "#lib/analytics.js";
-import { errorStatus } from "#lib/apiError.js";
+import { errorMessage, errorStatus } from "#lib/apiError.js";
 import { authedClient } from "#lib/authedApi.js";
 import api from "#lib/axios.js";
 import type { SignedAuthEvent } from "#lib/nostr.js";
@@ -73,8 +73,14 @@ export const loginWithNostrEvent = async (
 	return start(username, token, npub);
 };
 
-// The API's answer to wrong credentials, or to a signature it won't accept
+// The API's answer to wrong credentials, or to a signature it won't accept.
+// An unknown username gets 401, but a wrong password gets 400 with this
+// message, not the 401 the API docs list (#1797). Any other 400 there (a
+// broken stored hash) isn't the user's password being wrong.
+const WRONG_PASSWORD = "Invalid credentials";
+
 export const isLoginRefused = (error: unknown): boolean => {
 	const status = errorStatus(error);
-	return status === 401 || status === 403;
+	if (status === 401 || status === 403) return true;
+	return status === 400 && errorMessage(error) === WRONG_PASSWORD;
 };
