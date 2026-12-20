@@ -12,7 +12,6 @@ import Icon from "$components/Icon.svelte";
 import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 
 import MerchantCountryLink from "./MerchantCountryLink.svelte";
-import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
 
 type Props = {
@@ -97,8 +96,13 @@ const withProtocol = (value: string, base: string): string =>
 {/snippet}
 
 <div class="space-y-6 text-left">
-	<!-- contact + hours -->
-	<dl class="divide-y divide-gray-300 dark:divide-white/10">
+	<!-- contact + hours. In the lg+ sidebar each label sits above its value;
+	     the selectors reach every row so new rows follow without their own
+	     classes. divide-y draws each row's bottom border, so the row before a
+	     hidden last address row drops its own. -->
+	<dl
+		class="divide-y divide-gray-300 dark:divide-white/10 lg:[&>div]:flex-col lg:[&>div]:gap-1 lg:[&_dd]:text-left lg:[&_dd_details]:text-left lg:[&_dd_ul]:ml-0 lg:[&>div:has(+.address-row:last-child)]:border-b-0"
+	>
 		{#if data.phone}
 			<div class="flex items-start justify-between gap-4 py-3">
 				<dt class={labelClass}>{$_('info.contact')}</dt>
@@ -110,8 +114,9 @@ const withProtocol = (value: string, base: string): string =>
 			{@render addFieldRow('phone', $_('info.contact'), addUrl)}
 		{/if}
 
+		<!-- At lg+ the map card above shows the address with Copy -->
 		{#if data.address}
-			<div class="flex items-start justify-between gap-4 py-3">
+			<div class="address-row flex items-start justify-between gap-4 py-3 lg:hidden">
 				<dt class={labelClass}>{$_('merchant.address')}</dt>
 				<dd class="text-right text-sm text-primary dark:text-white">{data.address}</dd>
 			</div>
@@ -127,6 +132,7 @@ const withProtocol = (value: string, base: string): string =>
 						lon={data.lon}
 						source="merchant_page"
 						align="end"
+						openAtLg
 					/>
 				</dd>
 			</div>
@@ -218,7 +224,4 @@ const withProtocol = (value: string, base: string): string =>
 			</div>
 		</div>
 	{/if}
-
-	<!-- tagger tools -->
-	<TaggerTools osmTags={data.osmTags} issues={data.issues} osmViewUrl={data.osmViewUrl} />
 </div>

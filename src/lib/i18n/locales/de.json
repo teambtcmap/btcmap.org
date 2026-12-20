@@ -215,6 +215,7 @@
 		"deletedBanner": "Dieser Händler wurde entfernt.",
 		"deletedNotice": "Dieser Händler wurde von BTC Map entfernt und akzeptiert möglicherweise kein Bitcoin mehr.",
 		"deletedDetail": "Die unten angezeigten Daten sind veraltet und dienen nur als Referenz.",
+		"deletedLabel": "Gelöscht",
 		"merchantName": "Händlername",
 		"address": "Adresse",
 		"copyAddress": "Adresse kopieren",
