@@ -149,3 +149,110 @@ describe("elementsSync loading status", () => {
 		]);
 	});
 });
+
+describe("elementsSync errors", () => {
+	// Every error the pages would toast, in order.
+	const recordErrors = () => {
+		const seen: string[] = [];
+		const unsubscribe = placesError.subscribe((error) => {
+			if (error) seen.push(error);
+		});
+		return { seen, unsubscribe };
+	};
+
+	const runSync = async () => {
+		const { seen, unsubscribe } = recordErrors();
+		await elementsSync();
+		unsubscribe();
+		return seen;
+	};
+
+	// No cache: the CDN baseline comes first, then the updates since it.
+	const coldCache = () => {
+		vi.mocked(readPlaceCache).mockResolvedValue(null);
+		vi.mocked(readPlacesSyncedAt).mockResolvedValue(null);
+		vi.mocked(api.head).mockResolvedValue({
+			headers: { "last-modified": new Date().toUTCString() },
+		});
+		vi.mocked(parseJSON).mockResolvedValue([row(1)] as never);
+	};
+
+	// A cache from a recent sync, not yet in the store.
+	const warmCache = () => {
+		vi.mocked(readPlaceCache).mockResolvedValue([row(1)]);
+		vi.mocked(readPlacesSyncedAt).mockResolvedValue(new Date().toISOString());
+		vi.mocked(parseJSON).mockResolvedValue([row(1)] as never);
+	};
+
+	beforeEach(() => {
+		vi.mocked(api.get).mockReset();
+		vi.mocked(api.head).mockReset();
+		vi.mocked(readPlaceCache).mockReset();
+		vi.mocked(readPlacesSyncedAt).mockReset();
+		vi.mocked(parseJSON).mockReset();
+		vi.mocked(publishPlaces).mockReset();
+		vi.mocked(writePlacesSyncedAt).mockImplementation(async (iso) => iso);
+		vi.mocked(publishPlaces).mockResolvedValue({ persisted: true });
+		places.set([]);
+		placesError.set("");
+		placesLoadingProgress.set(0);
+		placesLoadingStatus.set(null);
+	});
+
+	it("names a failed CDN baseline download", async () => {
+		coldCache();
+		vi.mocked(api.get).mockRejectedValue(new Error("CDN down"));
+
+		expect(await runSync()).toEqual(["errors.loadError"]);
+	});
+
+	it("names failed updates on top of the cache", async () => {
+		warmCache();
+		vi.mocked(api.get).mockRejectedValue(new Error("API down"));
+
+		expect(await runSync()).toEqual(["errors.updateError"]);
+	});
+
+	it("names failed updates on top of the CDN baseline", async () => {
+		coldCache();
+		vi.mocked(api.get)
+			.mockResolvedValueOnce({ data: "[]" })
+			.mockRejectedValueOnce(new Error("API down"));
+
+		expect(await runSync()).toEqual(["errors.recentUpdates"]);
+	});
+
+	it("names places that could not be stored", async () => {
+		coldCache();
+		vi.mocked(api.get)
+			.mockResolvedValueOnce({ data: "[]" })
+			.mockResolvedValueOnce({ data: [] });
+		vi.mocked(publishPlaces).mockResolvedValue({ persisted: false });
+
+		expect(await runSync()).toEqual(["errors.storePlaces"]);
+	});
+
+	it("names a failed local load, then loads the CDN fallback", async () => {
+		warmCache();
+		vi.mocked(api.get)
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: "[]" });
+		vi.mocked(publishPlaces).mockRejectedValueOnce(new Error("quota"));
+
+		expect(await runSync()).toEqual(["errors.loadPlacesLocally"]);
+		expect(publishPlaces).toHaveBeenCalledTimes(2);
+	});
+
+	it("names a failed local load and a failed CDN fallback", async () => {
+		warmCache();
+		vi.mocked(api.get)
+			.mockResolvedValueOnce({ data: [] })
+			.mockRejectedValueOnce(new Error("CDN down"));
+		vi.mocked(publishPlaces).mockRejectedValueOnce(new Error("quota"));
+
+		expect(await runSync()).toEqual([
+			"errors.loadPlacesLocally",
+			"errors.loadError",
+		]);
+	});
+});

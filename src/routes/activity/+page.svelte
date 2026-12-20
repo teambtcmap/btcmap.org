@@ -14,9 +14,10 @@ import {
 import { batchSync } from "#lib/sync/batchSync.js";
 import { eventsSync } from "#lib/sync/events.js";
 import { usersSync } from "#lib/sync/users.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import { theme } from "#lib/theme.js";
 import type { ActivityEvent, Event, Place, User } from "#lib/types.js";
-import { errToast, formatElementID } from "#lib/utils.js";
+import { formatElementID } from "#lib/utils.js";
 import LatestTagger from "$components/LatestTagger.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
@@ -29,11 +30,11 @@ onMount(() => {
 });
 
 // alert for user errors
-$: $userError && errToast($userError);
+$: $userError && syncErrorToast($userError);
 // alert for event errors
-$: $eventError && errToast($eventError);
+$: $eventError && syncErrorToast($eventError);
 // alert for element errors
-$: $placesError && errToast($placesError);
+$: $placesError && syncErrorToast($placesError);
 
 let elementsLoading: boolean;
 let supertaggers: ActivityEvent[];

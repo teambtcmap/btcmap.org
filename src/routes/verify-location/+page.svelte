@@ -10,6 +10,7 @@ import { submissionErrorKey } from "#lib/giteaOutage.js";
 import { _ } from "#lib/i18n/index.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { placesError } from "#lib/store.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import { theme } from "#lib/theme.js";
 import { errToast } from "#lib/utils.js";
 import { parseVerifyAnswer, verifyPrefill } from "#lib/verifyLocation.js";
@@ -138,7 +139,7 @@ function resetForm() {
 
 // alert for map errors
 $effect(() => {
-	if ($placesError) errToast($placesError);
+	if ($placesError) syncErrorToast($placesError);
 });
 
 onMount(async () => {

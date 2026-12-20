@@ -29,6 +29,7 @@ import { parseHashCoords, writeHashCoords } from "#lib/map/mapHash.js";
 import { areaError, areas } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
 import { batchSync } from "#lib/sync/batchSync.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import { theme } from "#lib/theme.js";
 import type { Area } from "#lib/types.js";
 import { areaIconSrc, errToast } from "#lib/utils.js";
@@ -59,7 +60,7 @@ const communityQuery = page.url.searchParams.get("community");
 const communityLang = page.url.searchParams.get("communityLang");
 const organization = page.url.searchParams.get("organization");
 
-$: $areaError && errToast($areaError);
+$: $areaError && syncErrorToast($areaError);
 
 const SOURCE_ID = "communities";
 const FILL_LAYER_ID = "communities-fill";

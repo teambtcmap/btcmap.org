@@ -3,23 +3,46 @@ import type { Writable } from "svelte/store";
 
 import { API_BASE } from "#lib/api-base.js";
 import api from "#lib/axios.js";
+import type { SyncError, SyncErrorKey } from "#lib/store.js";
 import { clearTables } from "#lib/sync/clearTables.js";
 
-// Base interface for syncable entities
-interface SyncableEntity {
+// Base type for syncable entities
+type SyncableEntity = {
 	id: string | number;
 	updated_at: string;
 	deleted_at?: string | null;
-}
+};
+
+// The i18n keys of each sync's error messages
+const SYNC_ERRORS = {
+	areas: {
+		loadLocally: "errors.loadAreasLocally",
+		sync: "errors.syncAreas",
+		loadFromApi: "errors.loadAreasFromApi",
+	},
+	events: {
+		loadLocally: "errors.loadEventsLocally",
+		sync: "errors.syncEvents",
+		loadFromApi: "errors.loadEventsFromApi",
+	},
+	users: {
+		loadLocally: "errors.loadUsersLocally",
+		sync: "errors.syncUsers",
+		loadFromApi: "errors.loadUsersFromApi",
+	},
+} as const satisfies Record<
+	string,
+	Record<"loadLocally" | "sync" | "loadFromApi", SyncErrorKey>
+>;
 
 // Configuration for creating a sync function
-export interface SyncConfig<T extends SyncableEntity> {
-	name: string;
+export type SyncConfig<T extends SyncableEntity> = {
+	name: keyof typeof SYNC_ERRORS;
 	storageKey: string;
 	apiEndpoint: string;
 	limit: number;
 	store: Writable<T[]>;
-	errorStore: Writable<string>;
+	errorStore: Writable<SyncError>;
 	filterDeleted: (item: T) => boolean;
 	legacyTables?: string[];
 	// Server-side cache (optional, only areas uses this)
@@ -29,7 +52,7 @@ export interface SyncConfig<T extends SyncableEntity> {
 		getLastSync: () => Date | null;
 	};
 	cacheDuration?: number;
-}
+};
 
 // A usable row is an object with a string/number id and a parseable
 // updated_at — the two fields the merge maps and the pagination cursor
@@ -162,9 +185,7 @@ export function createSyncFunction<T extends SyncableEntity>(
 						: null;
 				} catch (err) {
 					console.error(`Could not load ${config.name} locally:`, err);
-					config.errorStore.set(
-						`Could not load ${config.name} locally, please try again or contact BTC Map.`,
-					);
+					config.errorStore.set(SYNC_ERRORS[config.name].loadLocally);
 				}
 			}
 
@@ -177,7 +198,7 @@ export function createSyncFunction<T extends SyncableEntity>(
 					config.limit,
 					config.filterDeleted,
 					config.errorStore,
-					config.name,
+					SYNC_ERRORS[config.name].loadFromApi,
 				);
 			} else {
 				// Incremental sync - update from cached data
@@ -216,9 +237,7 @@ export function createSyncFunction<T extends SyncableEntity>(
 			}
 		} catch (err) {
 			console.error(`${config.name} sync failed:`, err);
-			config.errorStore.set(
-				`Could not sync ${config.name}, please try again or contact BTC Map.`,
-			);
+			config.errorStore.set(SYNC_ERRORS[config.name].sync);
 		} finally {
 			syncInProgress = false;
 		}
@@ -230,8 +249,8 @@ async function initialSync<T extends SyncableEntity>(
 	apiEndpoint: string,
 	limit: number,
 	filterDeleted: (item: T) => boolean,
-	errorStore: Writable<string>,
-	name: string,
+	errorStore: SyncConfig<T>["errorStore"],
+	errorKey: SyncErrorKey,
 ): Promise<T[]> {
 	let updatedSince = "2022-01-01T00:00:00.000Z";
 	let responseCount: number;
@@ -260,9 +279,7 @@ async function initialSync<T extends SyncableEntity>(
 				dataMap.set(item.id, item);
 			}
 		} catch (error) {
-			errorStore.set(
-				`Could not load ${name} from API, please try again or contact BTC Map.`,
-			);
+			errorStore.set(errorKey);
 			console.error(error);
 			break;
 		}
