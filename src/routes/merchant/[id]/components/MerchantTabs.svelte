@@ -1,7 +1,11 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import { tick, untrack } from "svelte";
 
+import { opensComments } from "#lib/commentPermalink.js";
 import { _ } from "#lib/i18n/index.js";
+
+import { page } from "$app/state";
 
 // Comments / Activity behind a tab bar at every size, Comments open first
 // (#1793): stacked, the activity log pushed Nearby far down the wide column.
@@ -22,6 +26,16 @@ let {
 }: Props = $props();
 
 let tab = $state<TabKey>("comments");
+
+// A #comments or #comment-<id> link followed on this page (history, the
+// drawer, a permalink) can arrive with Activity open: show Comments, then
+// land on the target, which the browser couldn't scroll to while hidden.
+$effect(() => {
+	const hash = page.url.hash;
+	if (!opensComments(hash) || untrack(() => tab) === "comments") return;
+	tab = "comments";
+	tick().then(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+});
 
 const tabs = $derived([
 	{

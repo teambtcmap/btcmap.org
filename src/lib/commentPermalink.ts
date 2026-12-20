@@ -10,3 +10,8 @@ export const commentDomId = (id: number): string => `comment-${id}`;
 // tab deep-link from the map drawer.
 export const commentAnchorFromHash = (hash: string): string | null =>
 	/^#comment-\d+$/.test(hash) ? hash.slice(1) : null;
+
+// A hash that should show the Comments tab: the drawer's #comments link, or a
+// comment permalink. Same-page navigation can arrive with Activity open.
+export const opensComments = (hash: string): boolean =>
+	hash === "#comments" || commentAnchorFromHash(hash) !== null;
