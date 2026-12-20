@@ -41,8 +41,9 @@ counts.
 - **Ready**: when the route shows what the visitor came for, as in the table
   above. This is the number to watch. LCP alone can't tell a skeleton from the
   content behind it.
-- **LCP** and **server time (TTFB)**: TTFB is unthrottled, so it is the real
-  time SSR and its API calls take.
+- **LCP** and **TTFB**: TTFB is when the first byte of the HTML arrived,
+  so it includes the throttled round trip, not only the time SSR and its API
+  calls take (those run unthrottled).
 - **JS** and **all bytes**: what went over the wire, gzip-compressed as
   `vite preview` and Netlify send it, for every request the page made until
   it had both loaded and shown its content ("while loading" in the comment).
@@ -50,7 +51,7 @@ counts.
 
 ## Where the time goes on `main` (December 2026)
 
-| Route | Ready | LCP | Server | JS (gzip) | All bytes |
+| Route | Ready | LCP | TTFB | JS (gzip) | All bytes |
 | --- | --- | --- | --- | --- | --- |
 | Place page | 1.6 s | 6.9 s | 0.8 s | 501 KB | 701 KB |
 | Place page, no photos | 1.5 s | 4.9 s | 0.7 s | 501 KB | 733 KB |

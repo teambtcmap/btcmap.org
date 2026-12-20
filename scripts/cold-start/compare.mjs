@@ -287,7 +287,7 @@ export const toMarkdown = (rows, { hasBase = true, ...links } = {}) => {
 	lines.push(
 		`<details${hasBase ? "" : " open"}><summary>All routes (median of ${runs} cold loads, phone on slow 4G)</summary>`,
 		"",
-		"| Route | Ready | LCP | Server | JS (gzip) | All bytes | Requests |",
+		"| Route | Ready | LCP | TTFB | JS (gzip) | All bytes | Requests |",
 		"| --- | --- | --- | --- | --- | --- | --- |",
 	);
 	for (const { before, after } of rows) {

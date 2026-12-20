@@ -11,8 +11,8 @@ import { KEY_ROUTES } from "./key-routes.mjs";
 
 // Close to Lighthouse's mobile preset: a slow 4G link and a CPU four times
 // slower than the machine running the test, applied by the browser rather
-// than simulated. The server side (SSR and its API calls) runs unthrottled,
-// so `ttfb` is the real server time.
+// than simulated. `ttfb` is the browser's responseStart: the throttled
+// round trip plus the time SSR and its API calls take, which run unthrottled.
 const NETWORK = {
 	offline: false,
 	latency: 150,
@@ -58,12 +58,7 @@ const kindOf = (url, type) => {
 	return "other";
 };
 
-const measureOnce = async (browser, route) => {
-	const context = await browser.newContext({
-		...DEVICE,
-		// A service worker would serve the second run from its cache
-		serviceWorkers: "block",
-	});
+const measureIn = async (context, route) => {
 	const page = await context.newPage();
 	await page.addInitScript(() => {
 		window.__lcp = { time: 0 };
@@ -121,8 +116,18 @@ const measureOnce = async (browser, route) => {
 				const box = element.getBoundingClientRect();
 				if (box.width === 0 || box.height === 0) continue;
 				if (text && !element.textContent?.includes(text)) continue;
-				// An image counts once it has arrived, not when its box is laid out
-				if (loaded && !(element.complete && element.naturalWidth > 0)) continue;
+				if (loaded) {
+					// A gallery lays out its other photos beside the one on screen:
+					// only an image the visitor can see counts
+					const onScreen =
+						box.bottom > 0 &&
+						box.right > 0 &&
+						box.top < window.innerHeight &&
+						box.left < window.innerWidth;
+					if (!onScreen) continue;
+					// An image counts once it has arrived, not when its box is laid out
+					if (!(element.complete && element.naturalWidth > 0)) continue;
+				}
 				return performance.now();
 			}
 			return false;
@@ -131,7 +136,11 @@ const measureOnce = async (browser, route) => {
 		{ polling: "raf", timeout: READY_TIMEOUT_MS },
 	);
 	const found = await readyHandle.jsonValue();
-	await page.waitForLoadState("load");
+	// The content is on screen, so the run counts from here on: a load event
+	// held up by a slow third party only leaves `load` at 0
+	await page
+		.waitForLoadState("load", { timeout: SETTLE_TIMEOUT_MS })
+		.catch(() => {});
 	// Let requests already under way finish, so their bytes are complete; a
 	// long download (the places sync) counts with what arrived by then
 	await page
@@ -167,7 +176,6 @@ const measureOnce = async (browser, route) => {
 			load: navigation?.loadEventEnd ?? 0,
 		};
 	});
-	await context.close();
 	// Nothing is on screen before the first paint, even when it is laid out
 	const ready = Math.max(found, paint.fcp);
 
@@ -214,6 +222,21 @@ const measureOnce = async (browser, route) => {
 	};
 };
 
+// A fresh context per run, closed however the run ends: a failed run would
+// otherwise leave its page loading and throttled beside the next one
+const measureOnce = async (browser, route) => {
+	const context = await browser.newContext({
+		...DEVICE,
+		// A service worker would serve the second run from its cache
+		serviceWorkers: "block",
+	});
+	try {
+		return await measureIn(context, route);
+	} finally {
+		await context.close();
+	}
+};
+
 // CHROMIUM_PATH: a Chromium other than the one `playwright install` fetched
 const browser = await chromium.launch({
 	executablePath: process.env.CHROMIUM_PATH || undefined,
@@ -226,14 +249,17 @@ const warmUp = async (route) => {
 		...DEVICE,
 		serviceWorkers: "block",
 	});
-	const page = await context.newPage();
-	await page
-		.goto(routeUrl(route), { waitUntil: "load" })
-		.then(() =>
-			page.waitForLoadState("networkidle", { timeout: SETTLE_TIMEOUT_MS }),
-		)
-		.catch(() => {});
-	await context.close();
+	try {
+		const page = await context.newPage();
+		await page
+			.goto(routeUrl(route), { waitUntil: "load" })
+			.then(() =>
+				page.waitForLoadState("networkidle", { timeout: SETTLE_TIMEOUT_MS }),
+			)
+			.catch(() => {});
+	} finally {
+		await context.close();
+	}
 };
 
 const results = [];
