@@ -1453,6 +1453,8 @@
 		"creating": "Création du compte...",
 		"error": "Impossible de créer le compte. Veuillez réessayer.",
 		"usernameTaken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
+		"usernameHint": "Lettres A–Z, chiffres et _ uniquement. Enregistré en minuscules.",
+		"usernameInvalid": "Utilisez uniquement des lettres A–Z, des chiffres et _.",
 		"haveAccount": "Vous avez déjà un compte ?",
 		"signIn": "Se connecter avec un mot de passe ou Nostr"
 	},
@@ -1541,6 +1543,8 @@
 			"description": "Affiché sur vos commentaires, vos photos et dans le classement. Ce nom vous sert également à vous connecter.",
 			"label": "Nom d'utilisateur",
 			"required": "Saisissez un nom d'utilisateur.",
+			"hint": "Lettres A–Z, chiffres et _ uniquement. Enregistré en minuscules.",
+			"invalid": "Utilisez uniquement des lettres A–Z, des chiffres et _.",
 			"taken": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre.",
 			"save": "Enregistrer le nom d'utilisateur",
 			"success": "Nom d'utilisateur modifié.",

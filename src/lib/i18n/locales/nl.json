@@ -157,6 +157,8 @@
 		"creating": "Account aanmaken...",
 		"error": "Account aanmaken mislukt. Probeer het opnieuw.",
 		"usernameTaken": "Deze gebruikersnaam is al bezet. Probeer een andere.",
+		"usernameHint": "Alleen letters A–Z, cijfers en _. Wordt in kleine letters opgeslagen.",
+		"usernameInvalid": "Alleen letters A–Z, cijfers en _ zijn toegestaan.",
 		"haveAccount": "Heb je al een account?",
 		"signIn": "Aanmelden met een wachtwoord of Nostr"
 	},
@@ -1545,6 +1547,8 @@
 			"description": "Zichtbaar bij je reacties, foto's en op het klassement. Je meldt je er ook mee aan.",
 			"label": "Gebruikersnaam",
 			"required": "Vul een gebruikersnaam in.",
+			"hint": "Alleen letters A–Z, cijfers en _. Wordt in kleine letters opgeslagen.",
+			"invalid": "Alleen letters A–Z, cijfers en _ zijn toegestaan.",
 			"taken": "Deze gebruikersnaam is al bezet. Probeer een andere.",
 			"save": "Gebruikersnaam opslaan",
 			"success": "Gebruikersnaam gewijzigd.",

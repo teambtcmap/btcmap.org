@@ -122,6 +122,12 @@ function normalizeCredentials(
 export const isUsernameTaken = (error: unknown): boolean =>
 	errorStatus(error) === 409;
 
+// The API refused the chosen username for its characters: a new name takes
+// only a-z, A-Z, 0-9 and _ (stored lowercased), and that is the only 400
+// on signup and rename (btcmap-api a0b424d, #1799)
+export const isUsernameInvalid = (error: unknown): boolean =>
+	errorStatus(error) === 400;
+
 // Mints a Bearer token for a user (shared by login and signup). The
 // password goes in the body, not in the Bearer header the API also
 // accepts: a header can't carry characters above U+00FF and the API reads

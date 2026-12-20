@@ -516,16 +516,17 @@ describe("session store", () => {
 	});
 });
 
-describe("isUsernameTaken", () => {
-	const apiError = (status: number) =>
-		new AxiosError("Request failed", "ERR_BAD_REQUEST", undefined, undefined, {
-			status,
-			statusText: "",
-			data: { code: "conflict", message: "username already taken" },
-			headers: {},
-			config: { headers: new AxiosHeaders() },
-		});
+// What btcmap-api's RestApiError sends: { code, message } with the status
+const apiError = (status: number) =>
+	new AxiosError("Request failed", "ERR_BAD_REQUEST", undefined, undefined, {
+		status,
+		statusText: "",
+		data: { code: "conflict", message: "username already taken" },
+		headers: {},
+		config: { headers: new AxiosHeaders() },
+	});
 
+describe("isUsernameTaken", () => {
 	// btcmap-api answers a taken name with 409 Conflict
 	// (teambtcmap/btcmap-api#119)
 	it("is true for a 409 from the API", async () => {
@@ -538,5 +539,21 @@ describe("isUsernameTaken", () => {
 		expect(isUsernameTaken(apiError(500))).toBe(false);
 		expect(isUsernameTaken(apiError(400))).toBe(false);
 		expect(isUsernameTaken(new Error("offline"))).toBe(false);
+	});
+});
+
+describe("isUsernameInvalid", () => {
+	// btcmap-api answers a new name with other characters than a-z, A-Z,
+	// 0-9 and _ with 400 (btcmap-api a0b424d, #1799)
+	it("is true for a 400 from the API", async () => {
+		const { isUsernameInvalid } = await import("#lib/session.js");
+		expect(isUsernameInvalid(apiError(400))).toBe(true);
+	});
+
+	it("is false for any other failure", async () => {
+		const { isUsernameInvalid } = await import("#lib/session.js");
+		expect(isUsernameInvalid(apiError(409))).toBe(false);
+		expect(isUsernameInvalid(apiError(500))).toBe(false);
+		expect(isUsernameInvalid(new Error("offline"))).toBe(false);
 	});
 });
