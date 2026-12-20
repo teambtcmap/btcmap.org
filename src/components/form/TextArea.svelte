@@ -4,6 +4,7 @@ import type { HTMLTextareaAttributes } from "svelte/elements";
 
 import { fieldBorderClasses } from "#lib/fieldStyles.js";
 import { _ } from "#lib/i18n/index.js";
+import { fitTextarea } from "#lib/textareaGrow.js";
 import FieldError from "$components/form/FieldError.svelte";
 
 // TextField's multi-line sibling (#1406), with the same contract: a label,
@@ -21,6 +22,8 @@ type Props = {
 	value?: string;
 	element?: HTMLTextAreaElement;
 	rows?: number;
+	// Grows with the text up to this many rows, then scrolls inside
+	maxRows?: number;
 	error?: string;
 	// Taken out of the rest props so a caller's values merge with the
 	// error state instead of overriding it.
@@ -38,6 +41,7 @@ let {
 	value = $bindable(""),
 	element = $bindable(),
 	rows = 3,
+	maxRows,
 	error,
 	"aria-describedby": ariaDescribedby,
 	"aria-invalid": ariaInvalid,
@@ -58,6 +62,32 @@ const invalid = $derived(error ? "true" : ariaInvalid);
 // rule shared with another control, marked through aria-invalid.
 const showInvalid = $derived(invalid === true || invalid === "true");
 const note = $derived(labelNote ?? (optional ? $_("forms.optional") : ""));
+
+// The height auto-grow last set. A drag on the resize handle (desktop)
+// changes it, and from then on the user's height stands
+let grownHeight: number | undefined;
+
+$effect(() => {
+	void value;
+	if (!element || maxRows === undefined) return;
+	if (grownHeight !== undefined && element.offsetHeight !== grownHeight) return;
+	const style = getComputedStyle(element);
+	const px = (v: string) => Number.parseFloat(v) || 0;
+	element.style.height = "auto";
+	const fit = fitTextarea(
+		{
+			scrollHeight: element.scrollHeight,
+			lineHeight: px(style.lineHeight),
+			paddingY: px(style.paddingTop) + px(style.paddingBottom),
+			borderY: px(style.borderTopWidth) + px(style.borderBottomWidth),
+		},
+		rows,
+		maxRows,
+	);
+	element.style.height = `${fit.height}px`;
+	element.style.overflowY = fit.overflows ? "auto" : "hidden";
+	grownHeight = element.offsetHeight;
+});
 </script>
 
 <div>
@@ -80,7 +110,7 @@ const note = $derived(labelNote ?? (optional ? $_("forms.optional") : ""));
 		bind:value
 		aria-invalid={invalid}
 		aria-describedby={describedBy}
-		class="w-full rounded-2xl border-2 {fieldBorderClasses(
+		class="w-full resize-y rounded-2xl border-2 {fieldBorderClasses(
 			showInvalid,
 		)} p-3 text-primary transition-all disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:bg-white/[0.15] dark:text-white dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
 		{...rest}
