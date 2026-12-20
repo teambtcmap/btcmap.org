@@ -233,4 +233,38 @@ test.describe('Map Drawer', () => {
 		// Drawer should be dismissed
 		await expect(drawer).not.toBeVisible({ timeout: 5000 });
 	});
+
+	test.describe('tab title', () => {
+		// The place requests go straight to api.btcmap.org: blocking the
+		// service worker lets page.route answer them
+		test.use({ serviceWorkers: 'block' });
+
+		test('names the place the drawer shows, and the site once it closes', async ({ page }) => {
+			// Fixed names, so the test doesn't depend on the live data
+			const names: Record<string, string> = { '6556': 'Kiosk Eins', '10970': 'Café Zwei' };
+			await page.route(
+				(url) => /^\/v4\/places\/(6556|10970)$/.test(url.pathname),
+				async (route) => {
+					const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+					const response = await route.fetch();
+					const json = await response.json();
+					json.name = names[id];
+					json.localized_name = {};
+					await route.fulfill({ response, json });
+				}
+			);
+
+			await page.goto('/map?merchant=6556#15/53.55573/10.00825', { waitUntil: 'load' });
+			await expect(page).toHaveTitle('Kiosk Eins - BTC Map', { timeout: 15000 });
+
+			await page.evaluate(() => {
+				history.pushState(null, '', '/map?merchant=10970#15/53.55573/10.00825');
+				window.dispatchEvent(new Event('merchant-url-change'));
+			});
+			await expect(page).toHaveTitle('Café Zwei - BTC Map');
+
+			await page.getByRole('button', { name: 'Close merchant details' }).click();
+			await expect(page).toHaveTitle('BTC Map');
+		});
+	});
 });
