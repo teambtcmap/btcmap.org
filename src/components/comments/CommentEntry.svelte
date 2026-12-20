@@ -28,7 +28,8 @@ let { layout, empty, deleted, elementId, source, onSuccess }: Props = $props();
 	<CommentsEmpty {layout} invite={!deleted} />
 {/if}
 {#if !deleted}
-	<div class={layout === 'page' ? 'mb-4' : 'mb-2'}>
+	<!-- The drawer's comments column spaces its rows itself -->
+	<div class={layout === 'page' ? 'mb-4' : ''}>
 		<CommentAddButton {layout} {elementId} {source} {onSuccess} />
 	</div>
 {/if}
