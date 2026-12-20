@@ -463,8 +463,11 @@ const handleFiles = async (event: Event) => {
 	<!-- The page's lead photo comes first: below lg the header moves under it
 	     (the page puts the photos at the top), at lg+ the grid carries Add photo
 	     and the count (All photos), so the header stays only to offer Reorder -->
-	<section
-		aria-labelledby="place-photos-{placeId}-{layout}"
+	<!-- The page wraps the photos in its own "Photos" region, so a second
+	     region here would only repeat it; the drawer has none -->
+	<svelte:element
+		this={layout === 'page' ? 'div' : 'section'}
+		aria-labelledby={layout === 'page' ? undefined : `place-photos-${placeId}-${layout}`}
 		class={layout === 'page' ? 'flex flex-col' : undefined}
 	>
 		<div
@@ -585,7 +588,7 @@ const handleFiles = async (event: Event) => {
 				{/if}
 			</div>
 		{/if}
-	</section>
+	</svelte:element>
 {:else if canAdd}
 	<button
 		bind:this={addButton}
