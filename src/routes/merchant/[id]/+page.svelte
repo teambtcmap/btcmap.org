@@ -197,18 +197,27 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	</div>
 {/if}
 
-<!-- One column on the phone, in the order below (map first, #1790). A
-     place the server found photos for leads with them instead, and the map
-     shrinks to a strip with the address below the actions (#1779); decided
-     once per load, so an upload or a failed image doesn't move the page.
-     At lg+ (#1793) the header and photos run across the page, then a wide column
-     for what people do and write and a 360 px sidebar for the facts; the
-     column wrappers dissolve (`contents`) below lg so `order` can interleave
-     their parts. Not sticky: the sidebar is taller than a laptop screen. -->
+<!-- One column on the phone, in DOM order, so focus follows what you see
+     (map first, #1790). A place the server found photos for leads with them
+     instead, and the map shrinks to a strip with the address below the
+     actions (#1779); decided once per load, so an upload or a failed image
+     doesn't move the page. At lg+ (#1793) the header and photos run across
+     the page, then a wide column for what people do and write and a 360 px
+     sidebar for the facts. The wide column's parts are grid items in rows
+     3 to 5; the sidebar is one item spanning rows 3 to 6, whose last row
+     (1fr) takes up its extra height so the wide column's rows stay tight.
+     Below lg the sidebar dissolves (`contents`) between the actions and the
+     tabs. Not sticky: the sidebar is taller than a laptop screen. -->
 <div
-	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8"
+	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-6"
 >
-	<div class="max-lg:order-2 lg:col-span-2">
+	{#if photosLead}
+		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
+			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
+		</section>
+	{/if}
+
+	<div class="lg:col-span-2 lg:row-start-1 lg:mb-2">
 		<MerchantHeader
 			id={data.id}
 			name={displayName}
@@ -221,113 +230,50 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		/>
 	</div>
 
-	<section
-		aria-label={$_('placePhotos.title')}
-		class="lg:col-span-2 {photosLead ? 'max-lg:order-1' : 'max-lg:order-3'}"
-	>
-		<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
-	</section>
+	{#if !photosLead}
+		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
+			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
+		</section>
+	{/if}
 
-	<!-- wide column -->
-	<div class="flex min-w-0 flex-col gap-6 max-lg:contents">
-		<div class="space-y-4 max-lg:order-4">
-			{#if hasPaymentPill || companionAppUrl}
-				<div class="rounded-2xl border border-gray-300 p-4 dark:border-white/20 dark:bg-white/5">
-					<div class="flex flex-wrap items-center gap-2">
-						{#if hasPaymentPill}
-							<PaymentMethodPills
-								onchain={data.osmTags?.['payment:onchain']}
-								lightning={data.osmTags?.['payment:lightning']}
-								contactless={data.osmTags?.['payment:lightning_contactless']}
-							/>
-						{/if}
-						{#if companionAppUrl}
-							<CompanionAppPill url={companionAppUrl} />
-						{/if}
-					</div>
+	<div class="space-y-4 lg:col-start-1 lg:row-start-3">
+		{#if hasPaymentPill || companionAppUrl}
+			<div class="rounded-2xl border border-gray-300 p-4 dark:border-white/20 dark:bg-white/5">
+				<div class="flex flex-wrap items-center gap-2">
+					{#if hasPaymentPill}
+						<PaymentMethodPills
+							onchain={data.osmTags?.['payment:onchain']}
+							lightning={data.osmTags?.['payment:lightning']}
+							contactless={data.osmTags?.['payment:lightning_contactless']}
+						/>
+					{/if}
+					{#if companionAppUrl}
+						<CompanionAppPill url={companionAppUrl} />
+					{/if}
 				</div>
-			{/if}
-
-			{#if hours}
-				<div><OpenStatusPill {hours} {lat} {long} /></div>
-			{/if}
-
-			<MerchantActionChips
-				place={{ lat, lon: long, name: placeName }}
-				{phone}
-				osmEditUrl={data.osmEditUrl}
-			/>
-
-			{#if description}
-				<p class="text-primary dark:text-white">{description}</p>
-			{/if}
-		</div>
-
-		<div class="max-lg:order-10 max-lg:mt-2">
-			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
-				{#snippet commentsPanel()}
-					<CommentEntry
-						layout="page"
-						empty={!comments.length}
-						deleted={!!deletedAt}
-						elementId={data.id}
-						source="merchant_page"
-						onSuccess={refreshAll}
-					/>
-					{#if comments && comments.length}
-						<div class="space-y-2">
-							{#each [...comments].reverse() as comment (comment.id)}
-								<MerchantComment
-									layout="page"
-									commentId={comment.id}
-									text={comment.text}
-									time={comment['created_at']}
-									authorId={comment.user_id}
-									highlighted={targetCommentAnchor === commentDomId(comment.id)}
-								/>
-							{/each}
-						</div>
-					{/if}
-				{/snippet}
-
-				{#snippet activityPanel()}
-					{#if merchantEvents && merchantEvents.length}
-						<div class="divide-y divide-gray-200 dark:divide-white/10">
-							{#each eventsPaginated as event (event.id)}
-								<MerchantEvent
-									action={event.type}
-									user_id={event.user_id}
-									user_name={event.user_name}
-									user_tip={event.user_tip}
-									time={event['created_at']}
-								/>
-							{/each}
-						</div>
-
-						{#if eventsPaginated.length !== merchantEvents.length}
-							<button
-								class="mx-auto mt-4 block text-xl font-semibold text-link transition-colors hover:text-hover"
-								on:click={() => (eventCount = eventCount + 50)}>{$_('info.loadMore')}</button
-							>
-						{/if}
-					{:else}
-						<p class="text-body dark:text-white">{$_('info.noActivity')}</p>
-					{/if}
-				{/snippet}
-			</MerchantTabs>
-		</div>
-
-		<!-- Nearby places right under the comments (#1782) -->
-		{#if data.nearby.length}
-			<div class="pt-2 max-lg:order-11 lg:pt-0">
-				<MerchantNearby places={data.nearby} {lat} lon={long} />
 			</div>
+		{/if}
+
+		{#if hours}
+			<div><OpenStatusPill {hours} {lat} {long} /></div>
+		{/if}
+
+		<MerchantActionChips
+			place={{ lat, lon: long, name: placeName }}
+			{phone}
+			osmEditUrl={data.osmEditUrl}
+		/>
+
+		{#if description}
+			<p class="text-primary dark:text-white">{description}</p>
 		{/if}
 	</div>
 
 	<!-- sidebar -->
-	<div class="flex min-w-0 flex-col gap-6 max-lg:contents">
-		<div class={photosLead ? 'max-lg:order-5' : 'max-lg:order-1'}>
+	<div class="flex min-w-0 flex-col gap-6 max-lg:contents lg:col-start-2 lg:row-span-4 lg:row-start-3">
+		<!-- The one part the phone shows out of DOM order: without photos the
+		     map leads the page. Details lead the sidebar's facts at lg. -->
+		<div class="lg:order-first {photosLead ? '' : 'max-lg:order-first'}">
 			<MerchantMapCard
 				id={data.id}
 				{address}
@@ -339,21 +285,12 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<section
-			class="max-lg:order-8 max-lg:mt-2 lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
-		>
-			<h3 class="mb-4 text-lg font-semibold text-primary lg:mb-1 dark:text-white">
-				{$_('merchant.details')}
-			</h3>
-			<MerchantDetailsPanel {data} />
-		</section>
-
 		<!-- Last surveyed / verify -->
-		<div class="max-lg:order-6">
+		<div>
 			<MerchantVerifyRow place={data.placeData} />
 		</div>
 
-		<div class="max-lg:order-7">
+		<div>
 			<BoostCard
 				boosted={!!boosted}
 				boostedUntil={boosted}
@@ -362,10 +299,80 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<div class="max-lg:order-9">
+		<section
+			class="max-lg:mt-2 lg:order-first lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
+		>
+			<h3 class="mb-4 text-lg font-semibold text-primary lg:mb-1 dark:text-white">
+				{$_('merchant.details')}
+			</h3>
+			<MerchantDetailsPanel {data} />
+		</section>
+
+		<div>
 			<TaggerTools osmTags={data.osmTags} issues={data.issues} osmViewUrl={data.osmViewUrl} />
 		</div>
 	</div>
+
+	<div class="max-lg:mt-2 lg:col-start-1 lg:row-start-4">
+		<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
+			{#snippet commentsPanel()}
+				<CommentEntry
+					layout="page"
+					empty={!comments.length}
+					deleted={!!deletedAt}
+					elementId={data.id}
+					source="merchant_page"
+					onSuccess={refreshAll}
+				/>
+				{#if comments && comments.length}
+					<div class="space-y-2">
+						{#each [...comments].reverse() as comment (comment.id)}
+							<MerchantComment
+								layout="page"
+								commentId={comment.id}
+								text={comment.text}
+								time={comment['created_at']}
+								authorId={comment.user_id}
+								highlighted={targetCommentAnchor === commentDomId(comment.id)}
+							/>
+						{/each}
+					</div>
+				{/if}
+			{/snippet}
+
+			{#snippet activityPanel()}
+				{#if merchantEvents && merchantEvents.length}
+					<div class="divide-y divide-gray-200 dark:divide-white/10">
+						{#each eventsPaginated as event (event.id)}
+							<MerchantEvent
+								action={event.type}
+								user_id={event.user_id}
+								user_name={event.user_name}
+								user_tip={event.user_tip}
+								time={event['created_at']}
+							/>
+						{/each}
+					</div>
+
+					{#if eventsPaginated.length !== merchantEvents.length}
+						<button
+							class="mx-auto mt-4 block text-xl font-semibold text-link transition-colors hover:text-hover"
+							on:click={() => (eventCount = eventCount + 50)}>{$_('info.loadMore')}</button
+						>
+					{/if}
+				{:else}
+					<p class="text-body dark:text-white">{$_('info.noActivity')}</p>
+				{/if}
+			{/snippet}
+		</MerchantTabs>
+	</div>
+
+	<!-- Nearby places right under the comments (#1782) -->
+	{#if data.nearby.length}
+		<div class="pt-2 lg:col-start-1 lg:row-start-5 lg:pt-0">
+			<MerchantNearby places={data.nearby} {lat} lon={long} />
+		</div>
+	{/if}
 </div>
 
 {#if browser}
