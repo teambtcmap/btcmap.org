@@ -269,6 +269,7 @@ const handlePaymentSuccess = async () => {
 								name="comment"
 								label={$_("commentAdd.yourComment")}
 								required
+								maxRows={6}
 								error={fieldError(field) && $_("commentAdd.pleaseEnterComment")}
 								{...inputProps(field)}
 								bind:element={commentInput}
