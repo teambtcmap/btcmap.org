@@ -700,6 +700,7 @@
 		"communities": "Общности на {name}",
 		"deletedBanner": "Този търговец е премахнат.",
 		"deletedDetail": "Показаните данни са остарели и са само за справка.",
+		"deletedLabel": "Изтрит",
 		"deletedNotice": "Този търговец е премахнат от BTC Map и може вече да не приема биткойн.",
 		"distanceAway": "{distance} разстояние",
 		"nearby": "Наблизо",

@@ -294,6 +294,7 @@
 		"deletedBanner": "Deze ondernemer is verwijderd.",
 		"deletedNotice": "Deze ondernemer is van BTC Map verwijderd en accepteert mogelijk geen Bitcoin meer.",
 		"deletedDetail": "De onderstaande gegevens zijn niet meer actueel en staan er puur ter informatie.",
+		"deletedLabel": "Verwijderd",
 		"merchantName": "Naam ondernemer",
 		"address": "Adres",
 		"copyAddress": "Adres kopiëren",

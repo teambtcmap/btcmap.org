@@ -294,6 +294,7 @@
 		"deletedBanner": "Questo commerciante è stato rimosso.",
 		"deletedNotice": "Questo commerciante è stato rimosso da BTC Map e potrebbe non accettare più Bitcoin.",
 		"deletedDetail": "I dati mostrati di seguito sono obsoleti e solo a scopo di riferimento.",
+		"deletedLabel": "Eliminato",
 		"merchantName": "Nome del commerciante",
 		"address": "Indirizzo",
 		"copyAddress": "Copia indirizzo",
