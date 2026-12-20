@@ -126,7 +126,11 @@ type EventPayloads = {
 	merchant_country_click: undefined;
 	merchant_list_item_click: { mode: MerchantListMode };
 	merchant_name_click: undefined;
-	merchant_nearby_click: undefined;
+	// A place in the place page's Nearby list; `deleted` when the page is a
+	// removed place's, where the list leads the page
+	merchant_nearby_click: { deleted: boolean };
+	// The map link a removed place shows when nothing is nearby
+	merchant_nearby_map_click: undefined;
 	merchant_profile_click: undefined;
 	// Share: the place page's (beside Save in the header, or in the action
 	// row) and the drawers' action row

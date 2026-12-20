@@ -12,13 +12,18 @@ import { resolve } from "$app/paths";
 // The places nearest to this one, each linked to its page (#1782): a way on
 // when this one is closed, without going back to the map. Distances in the
 // units of the place's country, as the map list does for the visitor's.
+// On a removed place the list is the way on, so it leads the page and says
+// so; with nobody nearby it points at the map around the place instead.
 type Props = {
 	places: NearbyListing[];
 	lat: number;
 	lon: number;
+	deleted?: boolean;
 };
 
-let { places, lat, lon }: Props = $props();
+let { places, lat, lon, deleted = false }: Props = $props();
+
+const mapHref = $derived(`${resolve("map")}#14/${lat}/${lon}`);
 
 const metric = $derived(!isInUnitedStates(lat, lon));
 const language = $derived(getDisplayLang($locale));
@@ -29,15 +34,27 @@ const language = $derived(getDisplayLang($locale));
 		id="merchant-nearby-heading"
 		class="mb-3 text-lg font-semibold text-primary dark:text-white"
 	>
-		{$_('merchant.nearby')}
+		{deleted ? $_('merchant.nearbyInstead') : $_('merchant.nearby')}
 	</h3>
+	{#if places.length === 0}
+		<p class="text-sm text-body dark:text-white/70">
+			{$_('merchant.nearbyNone')}
+			<a
+				href={mapHref}
+				onclick={() => trackEvent('merchant_nearby_map_click')}
+				class="font-semibold text-link hover:text-hover"
+			>
+				{$_('merchant.nearbyNoneMap')}
+			</a>
+		</p>
+	{/if}
 	<ul class="space-y-2">
 		{#each places as place (place.id)}
 			{@const distance = formatDistance(place.distanceKm, metric)}
 			<li>
 				<a
 					href={resolve(`merchant/${place.id}`)}
-					onclick={() => trackEvent('merchant_nearby_click')}
+					onclick={() => trackEvent('merchant_nearby_click', { deleted })}
 					class="flex items-start gap-3 rounded-2xl border border-gray-300 p-3 transition-colors hover:border-link dark:border-white/20 dark:bg-white/5 dark:hover:border-link"
 				>
 					<CategoryIconTile icon={place.icon} />
