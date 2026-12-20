@@ -82,6 +82,7 @@ import {
 	placeMatchesIssueCodes,
 	serializeIssuesParam,
 } from "#lib/placeIssues.js";
+import { mapTabTitle } from "#lib/placeName.js";
 import { savedPlaceIds } from "#lib/session.js";
 import {
 	paymentTagsLoaded,
@@ -887,6 +888,9 @@ $: if (map && styleLoaded) {
 	syncSelectionPulse($merchantDrawer.merchantId);
 }
 
+// The tab names the place the drawer shows, in the app language (#1807)
+$: tabTitle = mapTabTitle($merchantDrawer.merchant, getDisplayLang($locale));
+
 // Populate the nearby list/count once on first load. The initial camera is
 // set programmatically (no moveend fires), so without this the peek pill and
 // nearby list stay empty until the user pans or opens the panel.
@@ -1456,7 +1460,7 @@ onDestroy(() => {
 </script>
 
 <svelte:head>
-	<title>BTC Map</title>
+	<title>{tabTitle}</title>
 	<meta property="og:image" content={data.merchantOgImage ?? "https://btcmap.org/images/og/map.png"} />
 	<meta name="twitter:title" content="BTC Map" />
 	<meta name="twitter:image" content={data.merchantOgImage ?? "https://btcmap.org/images/og/map.png"} />
