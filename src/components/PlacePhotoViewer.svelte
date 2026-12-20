@@ -254,15 +254,17 @@ onDestroy(() => {
 	<div class="flex items-start gap-3 pt-[max(0.875rem,env(safe-area-inset-top))] pr-3.5 pb-2.5 pl-4 md:pl-5">
 		<div class="min-w-0 flex-1">
 			<p class="truncate text-[15px] leading-5 font-bold">{placeName}</p>
-			<p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] leading-[18px] text-white/80">
-				<span>
+			<!-- One line whatever the name: a second line would shrink the photo
+			     below, so it jumped while swiping (#1804). The name gives way -->
+			<p class="mt-0.5 flex items-center gap-1.5 text-[13px] leading-[18px] text-white/80">
+				<span class="min-w-0 truncate">
 					{authorName
 						? $_('placePhotos.credit', { values: { name: authorName } })
 						: $_('placePhotos.communityPhoto')}
 				</span>
-				<span aria-hidden="true">·</span>
+				<span aria-hidden="true" class="shrink-0">·</span>
 				<!-- live keeps "a few seconds ago" current while the viewer is open -->
-				<LocalTime timestamp={photo.created_at} relative live />
+				<LocalTime timestamp={photo.created_at} relative live class="shrink-0 whitespace-nowrap" />
 			</p>
 		</div>
 		<span
