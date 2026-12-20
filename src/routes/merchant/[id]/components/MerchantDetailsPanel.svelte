@@ -198,17 +198,17 @@ const withProtocol = (value: string, base: string): string =>
 	{#if data.areas && data.areas.length}
 		<div class="space-y-3">
 			<h4 class={labelClass}>{$_('nav.communities')}</h4>
-			<div class="flex flex-wrap gap-4">
+			<div class="flex flex-col gap-2">
 				{#each data.areas as community (community.id)}
 					<a
 						href={resolve(`community/${encodeURIComponent(community.id)}`)}
-						class="flex w-20 flex-col items-center gap-1 transition-transform hover:scale-105"
+						class="flex items-center gap-3 rounded-xl border border-gray-300 px-2.5 py-2 text-sm font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link"
 					>
 						<img
 							src={areaIconSrc(community.id, community.tags['icon:square'])}
-							alt={$_('aria.logoAlt')}
+							alt=""
 							loading="lazy"
-							class="h-16 w-16 rounded-full object-cover"
+							class="h-7 w-7 shrink-0 rounded-full object-cover"
 							onerror={(event) => {
 								const target = event.target;
 								if (target instanceof HTMLImageElement) {
@@ -216,9 +216,7 @@ const withProtocol = (value: string, base: string): string =>
 								}
 							}}
 						/>
-						<span class="text-center text-xs font-semibold text-body dark:text-white/80">
-							{community.tags.name}
-						</span>
+						<span class="min-w-0 break-words">{community.tags.name}</span>
 					</a>
 				{/each}
 			</div>
