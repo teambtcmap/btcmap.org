@@ -97,12 +97,16 @@ const osmEditUrl = $derived(
 		`https://www.openstreetmap.org/node/${merchant.id}`,
 );
 
-// Missing hours or phone read "Add …" once the details are in (#1793)
-const askMissing = $derived(
-	shouldAskMissingField(merchant, osmEditUrl, {
+// Missing hours or phone read "Add …" once the details are in (#1793).
+// Only with the API's own editor link: the fallbacks above can be the OSM
+// viewer, or a node URL built from BTC Map's id, which is no OSM node.
+const addFieldUrl = $derived(
+	shouldAskMissingField(merchant, merchant.osm_edit_url, {
 		loading: isLoading,
 		failed: detailsFailed,
-	}),
+	})
+		? merchant.osm_edit_url
+		: undefined,
 );
 
 onDestroy(() => {
@@ -204,10 +208,10 @@ async function fetchComments(placeId: number) {
 }
 </script>
 
-{#snippet addFieldRow(field: MissingField, icon: string)}
+{#snippet addFieldRow(field: MissingField, icon: string, editUrl: string)}
 	<div class="flex items-center gap-2">
 		<Icon w="16" h="16" class="shrink-0 text-body dark:text-white/70" {icon} type="material" />
-		<AddFieldLink {field} editUrl={osmEditUrl} source={surface} class="text-sm" />
+		<AddFieldLink {field} {editUrl} source={surface} class="text-sm" />
 	</div>
 {/snippet}
 
@@ -286,8 +290,8 @@ async function fetchComments(placeId: number) {
 				/>
 			</div>
 		</div>
-	{:else if askMissing}
-		{@render addFieldRow('hours', 'schedule')}
+	{:else if addFieldUrl}
+		{@render addFieldRow('hours', 'schedule', addFieldUrl)}
 	{/if}
 
 	{#if phone}
@@ -303,8 +307,8 @@ async function fetchComments(placeId: number) {
 				{phone}
 			</a>
 		</div>
-	{:else if askMissing}
-		{@render addFieldRow('phone', 'phone')}
+	{:else if addFieldUrl}
+		{@render addFieldRow('phone', 'phone', addFieldUrl)}
 	{/if}
 
 	{#if website}
