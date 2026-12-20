@@ -93,11 +93,14 @@ test.describe('Signup — inline validation', () => {
 
 		await username.fill('satoshi-1');
 		await page.getByLabel('Password', { exact: true }).fill('long enough');
+		await recordDescriptionAtFocus(username);
 		await page.getByRole('button', { name: 'Create account' }).click();
 
 		await expect(username).toBeFocused();
 		await expect(username).toHaveAttribute('aria-invalid', 'true');
 		await expect(username).toHaveAccessibleDescription(USERNAME_ERROR);
+		// The error is on screen when focus lands, not the rule it replaces
+		expect(await descriptionAtFocus(page)).toBe(USERNAME_ERROR);
 		await expect(page.locator('#signup-username-rule')).toHaveText(USERNAME_ERROR);
 		await expect(username).toHaveCSS('border-top-color', ERROR_RED);
 
