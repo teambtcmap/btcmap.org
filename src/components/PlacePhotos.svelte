@@ -358,7 +358,7 @@ const handleFiles = async (event: Event) => {
 	{/if}
 {:else if photos === undefined}
 	<LoadingStatus />
-	<Skeleton class="block aspect-[4/3] w-full rounded-xl" />
+	<Skeleton class="block aspect-video w-full rounded-xl" />
 {:else if photos.length || uploading}
 	<!-- The page's lead photo comes first: below lg the header moves under it
 	     (the page puts the photos at the top), at lg+ the grid carries Add photo

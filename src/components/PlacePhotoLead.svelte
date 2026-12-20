@@ -179,10 +179,11 @@ const PILL_CLASS =
 const PAGE_SLIDE_SIZE_CLASS =
 	"aspect-[4/3] max-h-[28rem] w-full lg:aspect-auto lg:h-full lg:max-h-none";
 // The breakpoint classes below answer the viewport, not the drawer's width:
-// in the drawer they are left out
+// in the drawer they are left out. 16:9 there: a 4:3 photo took most of a
+// phone's sheet.
 const page = $derived(layout === "page");
 const slideSize = $derived(
-	page ? PAGE_SLIDE_SIZE_CLASS : "aspect-[4/3] w-full rounded-xl",
+	page ? PAGE_SLIDE_SIZE_CLASS : "aspect-video w-full rounded-xl",
 );
 const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 </script>
