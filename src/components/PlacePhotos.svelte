@@ -63,6 +63,9 @@ type Props = {
 	canAdd?: boolean;
 	// Where the photo/add analytics events came from
 	source: PlacePhotoSource;
+	// The page knows from the server whether photos are coming: the skeleton
+	// then holds the lead's size instead of the empty row's
+	expectPhotos?: boolean;
 };
 
 let {
@@ -71,6 +74,7 @@ let {
 	layout = "page",
 	canAdd = true,
 	source,
+	expectPhotos = false,
 }: Props = $props();
 
 // The drawer's tiles, and the viewer's filmstrip
@@ -437,10 +441,14 @@ const handleFiles = async (event: Event) => {
 {#if loadFailed}
 	<!-- Nothing: see loadFailed -->
 {:else if photos === undefined && layout === 'page'}
-	<!-- The empty row's size: most places have no photos yet, and on the phone
-	     a place with photos moves them to the top once they're in anyway -->
+	<!-- The size of what's coming: the lead (4:3 across the phone, the grid at
+	     lg+) when the server counted photos, else the empty row -->
 	<LoadingStatus />
-	<Skeleton class="block h-16 rounded-2xl" />
+	{#if expectPhotos}
+		<Skeleton class="-mx-4 block aspect-[4/3] max-h-[28rem] lg:mx-0 lg:aspect-auto lg:h-[408px] lg:max-h-none lg:rounded-xl" />
+	{:else}
+		<Skeleton class="block h-16 rounded-2xl" />
+	{/if}
 {:else if photos === undefined}
 	<div
 		class="flex gap-2 overflow-hidden"

@@ -44,7 +44,7 @@ Risk: no npm release since May 2024, although fixes land in the repo until Nov 2
 - Drawer: square 88px tiles.
 - Scroll chevrons on pointer devices (Tailwind `pointer-fine`), in every layout (merchant page and drawers): back and forward, each with an edge fade into the background behind the strip (white in the drawer). The page's photo lead (#1779, `PlacePhotoLead`) has no fade: its slides are whole photos, and a fade would dim the one on screen; its chevrons show below `lg` only, since the `lg+` grid doesn't scroll. Each shows only while that direction can scroll (`stripScrollState`), scrolls by `clientWidth * 0.8` and fires `place_photo_strip_scroll` with its `direction`.
 - Tile caption on hover or keyboard focus: the uploader's name (or "Community photo"), plus the relative date on the merchant page. `aria-hidden`; the alt names the link.
-- Skeleton: a single row at tile height in the drawer, and a 64px block the size of the empty row on the page, from the shared `Skeleton` component.
+- Skeleton: a single row at tile height in the drawer, and on the page the lead's size when the server counted photos (`expectPhotos`), else a 64px block the size of the empty row, from the shared `Skeleton` component.
 - New i18n keys in all 9 locales: `placePhotos.emptyTitle`, `emptyHint`, `morePhotos`, `previousPhotos`.
 
 ### 2. PhotoSwipe wrapper (`src/lib/placePhotoLightbox.ts`)
