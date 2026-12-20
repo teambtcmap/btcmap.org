@@ -20,7 +20,7 @@ import { isBoosted } from "#lib/utils.js";
 import Boost from "$components/Boost.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
-import CommentAddButton from "$components/comments/CommentAddButton.svelte";
+import CommentEntry from "$components/comments/CommentEntry.svelte";
 import Icon from "$components/Icon.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
@@ -105,8 +105,6 @@ $: heroIcon = deletedAt
 let comments: typeof data.comments;
 $: comments = data.comments;
 
-$: verifiedAt = data.placeData?.verified_at;
-
 // Boost reflects both server data and store updates, but only while active.
 let boosted: string | undefined;
 $: {
@@ -184,18 +182,17 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	<meta name="twitter:image" content={ogImage} />
 </svelte:head>
 
-<div class="mx-auto my-10 max-w-5xl text-left md:my-16">
-	{#if data.placeData.deleted_at}
-		<!-- In the content column, rounded like the page's other cards -->
-		<div class="mb-6 rounded-2xl bg-red-600 p-4 text-center text-white md:mb-8">
-			<p class="text-lg font-semibold">
-				<Icon w="20" h="20" class="mr-2 inline-block text-white" icon="skull" type="material" />
-				{$_('merchant.deletedNotice')}
-			</p>
-			<p class="mt-1 text-sm">{$_('merchant.deletedDetail')}</p>
-		</div>
-	{/if}
+{#if data.placeData.deleted_at}
+	<div class="bg-red-600 py-4 text-center text-white">
+		<p class="text-lg font-semibold">
+			<Icon w="20" h="20" class="mr-2 inline-block text-white" icon="skull" type="material" />
+			{$_('merchant.deletedNotice')}
+		</p>
+		<p class="mt-1 text-sm">{$_('merchant.deletedDetail')}</p>
+	</div>
+{/if}
 
+<div class="mx-auto my-10 max-w-5xl text-left md:my-16">
 	<div
 		class="space-y-4 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-8 lg:space-y-0"
 	>
@@ -248,17 +245,16 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 				<p class="text-primary dark:text-white">{description}</p>
 			{/if}
 
-			<!-- Last surveyed / verify; a deleted place can't be verified or boosted -->
-			<MerchantVerifyRow id={data.id} verifiedAt={verifiedAt} canVerify={!deletedAt} />
+			<!-- Last surveyed / verify -->
+			<MerchantVerifyRow place={data.placeData} />
 
-			{#if !deletedAt}
-				<BoostCard
-					boosted={!!boosted}
-					boostedUntil={boosted}
-					loading={boostLoading}
-					onClick={handleBoost}
-				/>
-			{/if}
+			<!-- Boost -->
+			<BoostCard
+				boosted={!!boosted}
+				boostedUntil={boosted}
+				loading={boostLoading}
+				onClick={handleBoost}
+			/>
 		</div>
 
 		<!-- content: static details (pinned) + comments / activity feed -->
@@ -274,9 +270,14 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
 				<svelte:fragment slot="comments">
-					<div class="mb-4">
-						<CommentAddButton layout="page" elementId={data.id} onSuccess={refreshAll} source="merchant_page" />
-					</div>
+					<CommentEntry
+						layout="page"
+						empty={!comments.length}
+						deleted={!!deletedAt}
+						elementId={data.id}
+						source="merchant_page"
+						onSuccess={refreshAll}
+					/>
 					{#if comments && comments.length}
 						<div class="space-y-2">
 							{#each [...comments].reverse() as comment (comment.id)}
@@ -290,8 +291,6 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 								/>
 							{/each}
 						</div>
-					{:else}
-						<p class="text-body dark:text-white">{$_('comments.none')}</p>
 					{/if}
 				</svelte:fragment>
 

@@ -175,7 +175,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			// Place data for BoostButton and other components
 			placeData,
 			osmViewUrl: placeData.osm_url ?? "",
-			osmEditUrl: placeData.osm_edit_url ?? "",
+			osmEditUrl: placeData.osm_edit_url,
 		};
 	} catch (err) {
 		console.error(err);
