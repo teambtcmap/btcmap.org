@@ -67,8 +67,7 @@ describe("loginWithPassword", () => {
 		expect(get(session)).toMatchObject({ savedPlaces: [4], savedAreas: [8] });
 	});
 
-	// The API finds the account whatever the case (#1799); the session keeps
-	// the account's own name, so "Satoshi" doesn't show where "satoshi" is
+	// #1799
 	it("keeps the account's name, not the one typed", async () => {
 		vi.mocked(api.post).mockResolvedValue({
 			data: { token: "tok", user: { name: "satoshi" } },

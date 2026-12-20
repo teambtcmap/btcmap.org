@@ -226,7 +226,7 @@ describe("session store", () => {
 
 			await expect(mintToken("алиса", "пароль-ü-密码")).resolves.toEqual({
 				token: "tok",
-				username: "алиса",
+				accountName: "алиса",
 			});
 
 			// Exactly two arguments: no request config, so no Authorization
@@ -236,8 +236,7 @@ describe("session store", () => {
 			);
 		});
 
-		// Lookups ignore case and new names are stored lowercased (#1799):
-		// the answer names the account as it is, not as it was typed
+		// #1799
 		it("answers with the account's name as the API has it", async () => {
 			const post = await postMock();
 			post.mockResolvedValueOnce({
@@ -248,7 +247,7 @@ describe("session store", () => {
 
 			await expect(mintToken("Satoshi", "pw")).resolves.toEqual({
 				token: "tok",
-				username: "satoshi",
+				accountName: "satoshi",
 			});
 		});
 
