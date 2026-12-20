@@ -1,8 +1,12 @@
 <script lang="ts">
+import type { MissingField } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
+import { shouldAskMissingField } from "#lib/missingField.js";
+import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
 import { websiteLink } from "#lib/websiteLink.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
@@ -65,6 +69,14 @@ const hasLinks = $derived(
 	),
 );
 
+// Missing hours or phone read "Add …" (#1793). The page has its details
+// from the server, so there is no loading state to wait for.
+const addUrl = $derived(
+	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
+		? data.osmEditUrl
+		: undefined,
+);
+
 const labelClass =
 	"text-xs font-semibold uppercase tracking-wide text-body dark:text-white/60";
 const chip =
@@ -73,6 +85,15 @@ const chip =
 const withProtocol = (value: string, base: string): string =>
 	value.startsWith("http") ? value : `${base}${value}`;
 </script>
+
+{#snippet addFieldRow(field: MissingField, label: string, editUrl: string)}
+	<div class="flex items-start justify-between gap-4 py-3">
+		<dt class={labelClass}>{label}</dt>
+		<dd class="text-right text-sm">
+			<AddFieldLink {field} {editUrl} source="merchant_page" />
+		</dd>
+	</div>
+{/snippet}
 
 <div class="space-y-6 text-left">
 	<!-- contact + hours. In the lg+ sidebar each label sits above its value;
@@ -89,6 +110,8 @@ const withProtocol = (value: string, base: string): string =>
 					<a href={`tel:${data.phone}`} class="text-link hover:text-hover">{data.phone}</a>
 				</dd>
 			</div>
+		{:else if addUrl}
+			{@render addFieldRow('phone', $_('info.contact'), addUrl)}
 		{/if}
 
 		<!-- At lg+ the map card above shows the address with Copy -->
@@ -113,6 +136,8 @@ const withProtocol = (value: string, base: string): string =>
 					/>
 				</dd>
 			</div>
+		{:else if addUrl}
+			{@render addFieldRow('hours', $_('info.hours'), addUrl)}
 		{/if}
 	</dl>
 

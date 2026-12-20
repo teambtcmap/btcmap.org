@@ -179,7 +179,8 @@ export type MerchantPageData = {
 	// Place data for BoostButton and other components
 	placeData: Place;
 	osmViewUrl: string;
-	osmEditUrl: string;
+	// Unset when the API has none
+	osmEditUrl?: string;
 };
 
 export type PlaceIssue = {
