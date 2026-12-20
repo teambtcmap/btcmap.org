@@ -257,11 +257,14 @@ onDestroy(() => {
 			<!-- One line whatever the name: a second line would shrink the photo
 			     below, so it jumped while swiping (#1804). The name gives way -->
 			<p class="mt-0.5 flex items-center text-[13px] leading-[18px] text-white/80">
-				<span class="min-w-0 truncate">
-					{authorName
-						? $_('placePhotos.credit', { values: { name: authorName } })
-						: $_('placePhotos.communityPhoto')}
-				</span>
+				{#if authorName}
+					<!-- The name alone, like the photo grid's caption. Screen readers
+					     get "Photo by …": a bare name doesn't say whose it is -->
+					<span class="sr-only">{$_('placePhotos.credit', { values: { name: authorName } })}</span>
+					<span aria-hidden="true" class="min-w-0 truncate">{authorName}</span>
+				{:else}
+					<span class="min-w-0 truncate">{$_('placePhotos.communityPhoto')}</span>
+				{/if}
 				<!-- "· time" never shrinks, so the name gives way first. Capped at the
 				     line's width, it's cut there and can't run over the counter and
 				     the menu on a narrow phone. live keeps "a few seconds ago" current
