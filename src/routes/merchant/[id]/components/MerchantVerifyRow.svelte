@@ -11,13 +11,14 @@ import Icon from "$components/Icon.svelte";
 // (MerchantDetailsContent) shows for an up-to-date place; the drawer asks
 // "still accepts bitcoin?" on an outdated one instead (#1620). Neutral
 // styling — here the verify link is always present so a user can verify
-// in any state.
+// in any state but a deleted place, which keeps only the survey date.
 type Props = {
 	id: MerchantPageData["id"];
 	verifiedAt?: string | null;
+	canVerify?: boolean;
 };
 
-let { id, verifiedAt }: Props = $props();
+let { id, verifiedAt, canVerify = true }: Props = $props();
 
 const upToDate = $derived(isRecentlyVerified(verifiedAt));
 const href = $derived(verifyLocationHref(id));
@@ -44,13 +45,15 @@ const href = $derived(verifyLocationHref(id));
 		<span class="text-sm text-body dark:text-white">{$_('verification.notSurveyed')}</span>
 	{/if}
 
-	<span class="text-body dark:text-white/50">·</span>
-	<a
-		href={href}
-		onclick={() => trackEvent('verify_location_click', { source: 'merchant_page' })}
-		class="text-sm font-semibold text-link transition-colors hover:text-hover"
-		title={$_('verification.helpImprove')}
-	>
-		{$_('verification.verifyLocation')}
-	</a>
+	{#if canVerify}
+		<span class="text-body dark:text-white/50">·</span>
+		<a
+			href={href}
+			onclick={() => trackEvent('verify_location_click', { source: 'merchant_page' })}
+			class="text-sm font-semibold text-link transition-colors hover:text-hover"
+			title={$_('verification.helpImprove')}
+		>
+			{$_('verification.verifyLocation')}
+		</a>
+	{/if}
 </div>

@@ -37,6 +37,16 @@ test.describe('Deleted Merchant Page', () => {
 		).toBeVisible();
 	});
 
+	test('hides Verify and Boost', async ({ page }) => {
+		await page.goto(`/merchant/${DELETED_MERCHANT_ID}`);
+
+		await expect(
+			page.getByText('This merchant has been removed from BTC Map')
+		).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Verify Location' })).toHaveCount(0);
+		await expect(page.locator('#boost-button')).toHaveCount(0);
+	});
+
 	test('renders map for deleted merchant', async ({ page }) => {
 		await page.goto(`/merchant/${DELETED_MERCHANT_ID}`);
 

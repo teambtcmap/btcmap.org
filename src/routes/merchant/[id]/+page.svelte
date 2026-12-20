@@ -247,16 +247,17 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 				<p class="text-primary dark:text-white">{description}</p>
 			{/if}
 
-			<!-- Last surveyed / verify -->
-			<MerchantVerifyRow id={data.id} verifiedAt={verifiedAt} />
+			<!-- Last surveyed / verify; a deleted place can't be verified or boosted -->
+			<MerchantVerifyRow id={data.id} verifiedAt={verifiedAt} canVerify={!deletedAt} />
 
-			<!-- Boost -->
-			<BoostCard
-				boosted={!!boosted}
-				boostedUntil={boosted}
-				loading={boostLoading}
-				onClick={handleBoost}
-			/>
+			{#if !deletedAt}
+				<BoostCard
+					boosted={!!boosted}
+					boostedUntil={boosted}
+					loading={boostLoading}
+					onClick={handleBoost}
+				/>
+			{/if}
 		</div>
 
 		<!-- content: static details (pinned) + comments / activity feed -->
