@@ -1,14 +1,12 @@
 name: Cold Start
 
 # Loads the key routes (docs/key-routes.md) cold on an emulated phone, for the
-# PR and for its base, and fails when the PR makes one slower or heavier
-# beyond the budgets in scripts/cold-start/compare.mjs. The table lands in
-# the run's summary.
+# PR and for its base, and posts what changed as one comment on the PR that
+# each push updates. It reports and doesn't fail: reviewers decide.
 
 on:
   pull_request:
     branches: ['**']
-    types: [opened, synchronize, reopened, labeled, unlabeled]
     paths:
       - 'src/**'
       - 'static/**'
@@ -21,6 +19,10 @@ on:
 concurrency:
   group: cold-start-${{ github.event.pull_request.number }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   cold-start:
@@ -81,31 +83,33 @@ jobs:
           node scripts/cold-start/measure.mjs --base-url http://127.0.0.1:4173 --out cold-start-head.json
 
       - name: Compare
-        # pipefail, so a broken budget fails the step through tee
-        shell: bash
-        env:
-          # A slowdown the PR means to ship: the table still shows it
-          ACCEPTED: "${{ contains(github.event.pull_request.labels.*.name, 'cold-start: accepted') }}"
         run: |
-          {
-            echo "## Cold start on key routes"
-            echo
-            echo "Base → PR, median of 3 cold loads on an emulated phone (slow 4G, 4× slower CPU). See docs/key-routes.md."
-            echo
-          } >> "$GITHUB_STEP_SUMMARY"
-          if node scripts/cold-start/compare.mjs cold-start-base.json cold-start-head.json | tee -a "$GITHUB_STEP_SUMMARY"; then
-            exit 0
+          node scripts/cold-start/compare.mjs cold-start-base.json cold-start-head.json \
+            "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha }}/docs/key-routes.md" \
+            > cold-start-report.md
+          cat cold-start-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # A PR from a fork gets a read-only token; its report stays in the run
+      # summary
+      - name: Comment on the PR
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          existing=$(gh api "$COMMENTS?per_page=100" --jq \
+            '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- cold-start-report -->")))][0].id // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" -F body=@cold-start-report.md > /dev/null
+          else
+            gh api -X POST "$COMMENTS" -F body=@cold-start-report.md > /dev/null
           fi
-          if [ "$ACCEPTED" = true ]; then
-            echo "::warning::Over budget, accepted by the 'cold-start: accepted' label"
-            exit 0
-          fi
-          echo "::error::A key route got slower or heavier; see the run summary and docs/key-routes.md"
-          exit 1
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: cold-start
-          path: cold-start-*.json
+          path: |
+            cold-start-*.json
+            cold-start-report.md
           retention-days: 30

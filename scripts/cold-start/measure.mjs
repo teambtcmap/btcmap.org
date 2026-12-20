@@ -59,9 +59,16 @@ const measureOnce = async (browser, route) => {
 	});
 	const page = await context.newPage();
 	await page.addInitScript(() => {
-		window.__lcp = 0;
+		window.__lcp = { time: 0 };
 		new PerformanceObserver((list) => {
-			for (const entry of list.getEntries()) window.__lcp = entry.startTime;
+			for (const entry of list.getEntries()) {
+				window.__lcp = {
+					time: entry.startTime,
+					url: entry.url || undefined,
+					tag: entry.element?.tagName.toLowerCase(),
+					text: entry.url ? undefined : entry.element?.textContent?.trim().slice(0, 40),
+				};
+			}
 		}).observe({ type: "largest-contentful-paint", buffered: true });
 	});
 
@@ -139,7 +146,8 @@ const measureOnce = async (browser, route) => {
 		return {
 			ttfb: navigation?.responseStart ?? 0,
 			fcp: fcp?.startTime ?? 0,
-			lcp: window.__lcp,
+			lcp: window.__lcp.time,
+			lcpElement: window.__lcp,
 			load: navigation?.loadEventEnd ?? 0,
 		};
 	});
@@ -163,8 +171,24 @@ const measureOnce = async (browser, route) => {
 		.map(({ host, pathname }) => `${host}${pathname}`)
 		.sort();
 
+	// What the LCP is, and when the page asked for it if it is an image: a late
+	// request is the usual reason a photo paints late
+	const { lcpElement, ...timings } = paint;
+	const lcpRequest = lcpElement.url
+		? [...requests.values()].find((request) => request.url === lcpElement.url)
+		: undefined;
+	const lcpUrl = lcpElement.url ? new URL(lcpElement.url) : undefined;
+
 	return {
-		...paint,
+		...timings,
+		lcpElement: {
+			tag: lcpElement.tag,
+			text: lcpElement.text,
+			url: lcpUrl ? `${lcpUrl.host}${lcpUrl.pathname}${lcpUrl.search}` : undefined,
+			requestedAt: lcpRequest
+				? (lcpRequest.start - navigationStart) * 1000
+				: undefined,
+		},
 		ready,
 		requests: cold.length,
 		bytes,

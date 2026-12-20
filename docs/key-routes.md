@@ -77,24 +77,32 @@ the page's own images and scripts.
 - **Images below the fold get `loading="lazy"`,** and the lead image a width
   and height so the layout doesn't jump.
 
-## The CI check
+## The PR comment
 
 `.github/workflows/cold-start.yml` builds the PR and its base, measures both
-with the PR's script and posts the comparison in the run's summary. It fails
-when a key route breaks a budget (`BUDGETS` in `scripts/cold-start/compare.mjs`):
+with the PR's script, and posts one comment on the PR, which each push
+updates (`scripts/cold-start/compare.mjs` writes it). The comment opens with
+what changed, in words, and names the cause where it can:
 
-- **Ready** or **LCP** got more than 25 % *and* more than 1 s slower. Over
-  10 % and 300 ms only warns: timings wobble a little on shared CI machines.
-  LCP counts because a design can keep the content fast and still make the
-  page look unfinished for longer, as a lead photo that loads late does.
-- **JS** before ready grew by more than 20 KB (uncompressed).
-- A route **never got ready** within two minutes.
+> **Place page** `/merchant/11274`: the largest thing on screen appears
+> **3.4 s later** (6.9 s → 10.3 s, +49 %).
+> Largest element: `img` `api.btcmap.org/v4/places/11274/images/636?h=800`,
+> requested at 6.3 s. Before: `img` `api.btcmap.org/v4/places/11274/images/636?h=224`.
 
-A new BTC Map API call on the cold path shows as a warning.
+The full table sits collapsed under it. A route gets a line when:
 
-When a PR means to ship a slower or heavier key route, say why in the PR and
-add the `cold-start: accepted` label; the check then passes and the table still
-shows the cost.
+- **Ready** or **LCP** moved by more than 10 % *and* more than 0.5 s, either
+  way. Timings wobble a few hundred ms on shared CI machines. LCP counts
+  because a design can keep the content fast and still make the page look
+  unfinished for longer, as a lead photo that loads late does.
+- **JS** before ready grew or shrank by more than 20 KB (uncompressed).
+- It makes a BTC Map API call before ready that the base didn't.
+- It didn't show its content within two minutes in every load.
+
+The check doesn't fail. A slower key route is a trade-off for the PR's author
+and reviewers to make with the numbers in front of them: say in the PR why it
+is worth it, or fix it first. A PR from a fork gets a read-only token, so its
+report only lands in the run's summary.
 
 ## Running it yourself
 
