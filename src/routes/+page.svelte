@@ -100,12 +100,12 @@ function openAppModal(app: AppConfig) {
 				<div class="my-8 flex flex-wrap justify-center gap-4">
 					<a
 						href={resolve('/map')}
-						class="rounded-full bg-link px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-hover"
+						class="rounded-full bg-action px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-actionHover"
 						>{$_('home.openMap')}</a
 					>
 					<a
 						href={placementEntryUrl('nav')}
-						class="rounded-full bg-link px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-hover"
+						class="rounded-full bg-action px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-actionHover"
 						>{$_('home.addLocation')}</a
 					>
 					<!-- The recruiting CTA (#1376): data maintainers are the
@@ -113,7 +113,7 @@ function openAppModal(app: AppConfig) {
 					     entry — same destination, same words. -->
 					<a
 						href="/join-us"
-						class="rounded-full bg-link px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-hover"
+						class="rounded-full bg-action px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-actionHover"
 						on:click={() => trackEvent('join_us_link_click', { target: 'home-cta' })}
 						>{$_('nav.joinUs')}</a
 					>

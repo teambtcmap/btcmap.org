@@ -68,7 +68,7 @@ function handleClick() {
 			>
 				{#if app.sponsor}
 					<span
-						class="absolute top-3 right-3 rounded-full bg-link px-2 py-0.5 text-xs font-semibold text-white"
+						class="absolute top-3 right-3 rounded-full bg-action px-2 py-0.5 text-xs font-semibold text-white"
 					>
 						{$_('apps.sponsor')}
 					</span>
@@ -95,13 +95,13 @@ function handleClick() {
 			>
 				{#if app.sponsor}
 					<span
-						class="absolute top-3 right-3 rounded-full bg-link px-2 py-0.5 text-xs font-semibold text-white"
+						class="absolute top-3 right-3 rounded-full bg-action px-2 py-0.5 text-xs font-semibold text-white"
 					>
 						{$_('apps.sponsor')}
 					</span>
 				{/if}
 				{#if app.tag === 'btcmap' && platformIcons[app.stores[0]?.platform]}
-					<span class="inline-flex rounded-full bg-link p-6 text-white">
+					<span class="inline-flex rounded-full bg-action p-6 text-white">
 						<IconApps w="56" h="56" icon={platformIcons[app.stores[0].platform]} />
 					</span>
 				{:else}

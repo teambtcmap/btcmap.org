@@ -808,7 +808,7 @@ onDestroy(() => {
 							<button
 								type="button"
 								on:click={() => prefillName && onAddFromSearch?.(prefillName)}
-								class="rounded-full border border-link px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white focus:outline-link"
+								class="rounded-full border border-link px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-action hover:text-white focus:outline-link"
 							>
 								{$_('search.addPlaceButton')}
 							</button>
