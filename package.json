@@ -14,6 +14,8 @@
 		"build": "vite build",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"cold-start": "node scripts/cold-start/measure.mjs",
+		"cold-start:compare": "node scripts/cold-start/compare.mjs",
 		"dev": "vite dev --host",
 		"format": "biome check src",
 		"format:fix": "biome format --write src",
