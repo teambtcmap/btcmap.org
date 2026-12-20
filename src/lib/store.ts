@@ -29,9 +29,27 @@ export const placesById = derived(
 );
 // A sync error is the i18n key of its message, not text: a sync can run
 // before the first locale has loaded, so the page that toasts it translates
-// it (syncErrorToast).
-export type SyncErrorKey = `errors.${keyof (typeof en)["errors"]}`;
-export const placesError = writable<SyncErrorKey | "">("");
+// it (syncErrorToast). A key that is not in en.json does not compile.
+type ErrorKey<K extends keyof (typeof en)["errors"]> = `errors.${K}`;
+export type SyncErrorKey = ErrorKey<
+	| "loadError"
+	| "updateError"
+	| "recentUpdates"
+	| "storePlaces"
+	| "loadPlacesLocally"
+	| "loadAreasLocally"
+	| "loadEventsLocally"
+	| "loadUsersLocally"
+	| "syncAreas"
+	| "syncEvents"
+	| "syncUsers"
+	| "loadAreasFromApi"
+	| "loadEventsFromApi"
+	| "loadUsersFromApi"
+>;
+// What a sync error store holds: "" while there is no error
+export type SyncError = SyncErrorKey | "";
+export const placesError = writable<SyncError>("");
 
 // Progress tracking for places sync. The status is an i18n key with its
 // values, not text: the root layout starts the sync before the first locale
@@ -56,13 +74,13 @@ export const verifiedDatesLoaded = writable(false);
 export const paymentTagsLoaded = writable(false);
 
 export const users: Writable<User[]> = writable([]);
-export const userError = writable<SyncErrorKey | "">("");
+export const userError = writable<SyncError>("");
 
 export const events: Writable<Event[]> = writable([]);
-export const eventError = writable<SyncErrorKey | "">("");
+export const eventError = writable<SyncError>("");
 
 export const areas: Writable<Area[]> = writable([]);
-export const areaError = writable<SyncErrorKey | "">("");
+export const areaError = writable<SyncError>("");
 
 export const syncStatus: Writable<boolean> = writable();
 

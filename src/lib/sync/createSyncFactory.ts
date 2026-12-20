@@ -3,15 +3,15 @@ import type { Writable } from "svelte/store";
 
 import { API_BASE } from "#lib/api-base.js";
 import api from "#lib/axios.js";
-import type { SyncErrorKey } from "#lib/store.js";
+import type { SyncError, SyncErrorKey } from "#lib/store.js";
 import { clearTables } from "#lib/sync/clearTables.js";
 
-// Base interface for syncable entities
-interface SyncableEntity {
+// Base type for syncable entities
+type SyncableEntity = {
 	id: string | number;
 	updated_at: string;
 	deleted_at?: string | null;
-}
+};
 
 // The i18n keys of each sync's error messages
 const SYNC_ERRORS = {
@@ -36,13 +36,13 @@ const SYNC_ERRORS = {
 >;
 
 // Configuration for creating a sync function
-export interface SyncConfig<T extends SyncableEntity> {
+export type SyncConfig<T extends SyncableEntity> = {
 	name: keyof typeof SYNC_ERRORS;
 	storageKey: string;
 	apiEndpoint: string;
 	limit: number;
 	store: Writable<T[]>;
-	errorStore: Writable<SyncErrorKey | "">;
+	errorStore: Writable<SyncError>;
 	filterDeleted: (item: T) => boolean;
 	legacyTables?: string[];
 	// Server-side cache (optional, only areas uses this)
@@ -52,7 +52,7 @@ export interface SyncConfig<T extends SyncableEntity> {
 		getLastSync: () => Date | null;
 	};
 	cacheDuration?: number;
-}
+};
 
 // A usable row is an object with a string/number id and a parseable
 // updated_at — the two fields the merge maps and the pagination cursor
