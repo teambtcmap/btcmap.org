@@ -11,6 +11,7 @@ import {
 } from "#lib/accountValidation.js";
 import { trackEvent } from "#lib/analytics.js";
 import { authedClient } from "#lib/authedApi.js";
+import { focusInvalid } from "#lib/formValidation.js";
 import { _ } from "#lib/i18n/index.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import { session } from "#lib/session.js";
@@ -41,17 +42,25 @@ const form = createForm(() => ({
 	onSubmit: async ({ value }) => {
 		if (!$session) return;
 		const client = authedClient();
+		// Only this submit's answer counts
+		taken = false;
+		invalid = false;
+		const username = value.username.trim();
 		await save.run(
 			$_("account.username.error"),
 			async () => {
-				const result = await changeUsername(value.username.trim(), client);
+				const result = await changeUsername(username, client);
 				if (result.status === "taken" || result.status === "invalid") {
 					trackEvent("account_username_save_failure", {
 						status: result.status,
 					});
-					taken = result.status === "taken";
-					invalid = result.status === "invalid";
-					usernameInput?.focus();
+					// Only for the name still in the field: an edit while the
+					// request ran already answered it
+					if (form.state.values.username.trim() === username) {
+						taken = result.status === "taken";
+						invalid = result.status === "invalid";
+						focusInvalid(usernameInput);
+					}
 					return;
 				}
 				session.setUsername(client, result.username);
