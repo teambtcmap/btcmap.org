@@ -46,7 +46,7 @@ route loads three times and the median counts.
 
 | Route | Ready | LCP | Server | JS | All bytes |
 | --- | --- | --- | --- | --- | --- |
-| Place page | 1.6 s | 4.9 s | 0.8 s | 501 KB | 701 KB |
+| Place page | 1.6 s | 6.9 s | 0.8 s | 501 KB | 701 KB |
 | Place page, no photos | 1.5 s | 4.9 s | 0.7 s | 501 KB | 733 KB |
 | Map drawer link | 16.3 s | 0.8 s | 0.2 s | 867 KB | 1.7 MB |
 | Community page | 17.8 s | 1.9 s | 1.0 s | 820 KB | 2.7 MB |
