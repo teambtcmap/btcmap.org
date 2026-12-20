@@ -173,7 +173,10 @@ test.describe('Place page on the phone: photos lead, the map follows', () => {
 		await page.setViewportSize({ width: 390, height: 900 });
 		const { card, header } = await openPlace(page, 'en', PLACE_WITH_PHOTOS);
 		const navigate = page.getByRole('link', { name: locale('en').merchant.navigate });
-		const photos = page.getByRole('region', { name: locale('en').placePhotos.title });
+		const photos = page.getByRole('region', {
+			name: locale('en').placePhotos.title,
+			exact: true
+		});
 
 		expect((await box(photos)).y).toBeLessThan((await box(header)).y);
 		expect((await box(card)).y).toBeGreaterThan((await box(navigate)).y);
