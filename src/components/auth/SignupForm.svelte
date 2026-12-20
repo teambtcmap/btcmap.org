@@ -4,6 +4,7 @@ import { createForm } from "@tanstack/svelte-form";
 import type { SignupSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
+import { focusInvalid } from "#lib/formValidation.js";
 import { _ } from "#lib/i18n/index.js";
 import {
 	PASSWORD_MAX_LENGTH,
@@ -81,7 +82,8 @@ const form = createForm(() => ({
 				if (form.state.values.username.trim() === username) {
 					usernameTaken = taken;
 					usernameInvalid = !taken;
-					usernameInput?.focus();
+					// Once the error is on screen, for screen readers
+					focusInvalid(usernameInput);
 				}
 			} else {
 				trackFailure("signup_create_account_failure", { source }, err);
