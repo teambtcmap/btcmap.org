@@ -132,10 +132,18 @@ export const isUsernameInvalid = (error: unknown): boolean =>
 // password goes in the body, not in the Bearer header the API also
 // accepts: a header can't carry characters above U+00FF and the API reads
 // only ASCII there, so a non-ASCII password could never sign in (#1772).
+// The answer names the account as the API has it: lookups ignore case and
+// new names are stored lowercased (#1799), so it can differ from the name
+// typed.
+type MintedToken = {
+	token: CreateTokenResponse["token"];
+	username: CreateTokenResponse["user"]["name"];
+};
+
 export const mintToken = async (
 	username: string,
 	password: string,
-): Promise<string> => {
+): Promise<MintedToken> => {
 	const body: CreateTokenArgs = { label: "BTC Map Web", password };
 	const res = await api.post<CreateTokenResponse>(
 		`${API_BASE}/v4/users/${encodeURIComponent(username)}/tokens`,
@@ -145,7 +153,11 @@ export const mintToken = async (
 	if (typeof token !== "string" || !token) {
 		throw new BadResponseError("token mint returned no token");
 	}
-	return token;
+	const name = res.data?.user?.name;
+	if (typeof name !== "string" || !name) {
+		throw new BadResponseError("token mint returned no username");
+	}
+	return { token, username: name };
 };
 
 // The list with `id` added, or removed if it was already in it.
@@ -197,7 +209,7 @@ function createSessionStore() {
 
 		let token: string;
 		try {
-			token = await mintToken(returnedUsername, credentials.password);
+			token = (await mintToken(returnedUsername, credentials.password)).token;
 		} catch (error) {
 			throw new SignupTokenError(error);
 		}

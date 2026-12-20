@@ -218,17 +218,49 @@ describe("session store", () => {
 		// there; the body takes any UTF-8 password (#1772)
 		it("sends a non-ASCII password in the body and no header", async () => {
 			const post = await postMock();
-			post.mockResolvedValueOnce({ data: { token: "tok" } });
+			post.mockResolvedValueOnce({
+				data: { token: "tok", user: { name: "алиса" } },
+			});
 			vi.resetModules();
 			const { mintToken } = await import("#lib/session.js");
 
-			await expect(mintToken("алиса", "пароль-ü-密码")).resolves.toBe("tok");
+			await expect(mintToken("алиса", "пароль-ü-密码")).resolves.toEqual({
+				token: "tok",
+				username: "алиса",
+			});
 
 			// Exactly two arguments: no request config, so no Authorization
 			expect(post).toHaveBeenCalledWith(
 				`${API_BASE}/v4/users/${encodeURIComponent("алиса")}/tokens`,
 				{ label: "BTC Map Web", password: "пароль-ü-密码" },
 			);
+		});
+
+		// Lookups ignore case and new names are stored lowercased (#1799):
+		// the answer names the account as it is, not as it was typed
+		it("answers with the account's name as the API has it", async () => {
+			const post = await postMock();
+			post.mockResolvedValueOnce({
+				data: { token: "tok", user: { name: "satoshi" } },
+			});
+			vi.resetModules();
+			const { mintToken } = await import("#lib/session.js");
+
+			await expect(mintToken("Satoshi", "pw")).resolves.toEqual({
+				token: "tok",
+				username: "satoshi",
+			});
+		});
+
+		it("rejects an answer that doesn't name the account", async () => {
+			const post = await postMock();
+			post.mockResolvedValueOnce({ data: { token: "tok" } });
+			vi.resetModules();
+			const { mintToken } = await import("#lib/session.js");
+
+			await expect(mintToken("satoshi", "pw")).rejects.toMatchObject({
+				name: "BadResponseError",
+			});
 		});
 	});
 
@@ -237,7 +269,9 @@ describe("session store", () => {
 			const post = await postMock();
 			post
 				.mockResolvedValueOnce({ data: { name: "alice" } })
-				.mockResolvedValueOnce({ data: { token: "tok" } });
+				.mockResolvedValueOnce({
+					data: { token: "tok", user: { name: "alice" } },
+				});
 			const session = await createTestSession();
 
 			await session.signUp({
@@ -259,7 +293,9 @@ describe("session store", () => {
 			const post = await postMock();
 			post
 				.mockResolvedValueOnce({ data: { name: "alice" } })
-				.mockResolvedValueOnce({ data: { token: "tok" } });
+				.mockResolvedValueOnce({
+					data: { token: "tok", user: { name: "alice" } },
+				});
 			const session = await createTestSession();
 
 			const current = await session.signUp({
@@ -277,7 +313,9 @@ describe("session store", () => {
 			const post = await postMock();
 			post
 				.mockResolvedValueOnce({ data: { name: "bob" } })
-				.mockResolvedValueOnce({ data: { token: "tok" } });
+				.mockResolvedValueOnce({
+					data: { token: "tok", user: { name: "bob" } },
+				});
 			const session = await createTestSession();
 
 			await session.signUp({
