@@ -161,6 +161,10 @@ type EventPayloads = {
 	note_prompt_login_click: undefined;
 	note_visibility_change: { public: boolean };
 	opening_hours_toggle: { open: boolean; source: OpeningHoursSource };
+	place_missing_field_click: {
+		field: MissingField;
+		source: MissingFieldSource;
+	};
 	place_photo_add_click: {
 		source: PlacePhotoSource;
 		entry: "header" | "empty";
@@ -278,11 +282,20 @@ export type NavigateSource =
 export type VerifyLocationSource =
 	"map_drawer" | "area_drawer" | "issues_row" | "merchant_page" | "add_place";
 
-// The drawers that ask "still accepts bitcoin?" (verify_prompt_* breakdown).
+// The drawers that show a place's details (MerchantDetailsContent): the
+// source of every event fired from there
+export type DrawerSurface = "map_drawer" | "area_drawer";
+
+// Where "still accepts bitcoin?" was asked (verify_prompt_* breakdown).
 export type VerifyPromptSource = Extract<
 	VerifyLocationSource,
-	"map_drawer" | "area_drawer"
+	"map_drawer" | "area_drawer" | "merchant_page"
 >;
+
+// The place details an "Add" link offers to fill in on OSM, and where the
+// link was (place_missing_field_click)
+export type MissingField = "hours" | "phone";
+export type MissingFieldSource = "merchant_page" | "map_drawer" | "area_drawer";
 
 // Where the week of opening hours was opened or closed
 // (opening_hours_toggle breakdown)

@@ -221,6 +221,8 @@
 		"copyAddress": "Adresse kopieren",
 		"addressCopied": "Adresse kopiert",
 		"openingHours": "Öffnungszeiten",
+		"addHours": "Öffnungszeiten hinzufügen",
+		"addPhone": "Telefonnummer hinzufügen",
 		"openNow": "Jetzt geöffnet",
 		"closed": "Geschlossen",
 		"closesAt": "Schließt {time}",
@@ -474,6 +476,7 @@
 		"title": "Kommentare",
 		"adding": "Kommentieren...",
 		"none": "Noch keine Kommentare.",
+		"noneHint": "Schon mal hier gewesen? Erzähl als Erstes, wie das Bezahlen lief.",
 		"anonymous": "Anonym",
 		"boxPlaceholder": "Erzähl, wie das Bezahlen lief…",
 		"boxAction": "Kommentieren"

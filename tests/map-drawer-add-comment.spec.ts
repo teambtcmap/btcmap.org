@@ -286,5 +286,41 @@ test.describe('Map drawer — add comment', () => {
 			await page.keyboard.type('Paid with Lightning');
 			await expect(comment).toHaveValue('Paid with Lightning');
 		});
+
+		// Phones have no resize handle, so the field grows with the text up to
+		// six lines and only then scrolls inside (#1793)
+		test('the comment field grows with the text, then scrolls', async ({ page }) => {
+			await page.route('**/v4/place-comments', async (route) => {
+				await route.abort();
+			});
+			await openDrawer(page, 0, []);
+			// The collapsed sheet hides its content, the comment box with it
+			await page.keyboard.press('ArrowUp');
+			await expect(page.locator('[aria-controls="drawer-content"]')).toHaveAttribute(
+				'aria-expanded',
+				'true'
+			);
+			await page.getByRole('button', { name: 'Share how paying went' }).tap();
+			const comment = page.getByLabel('Your comment');
+			await expect(comment).toBeVisible();
+
+			const height = () => comment.evaluate((el) => el.getBoundingClientRect().height);
+			const start = await height();
+
+			await comment.fill('one\ntwo\nthree\nfour\nfive');
+			const grown = await height();
+			expect(grown).toBeGreaterThan(start);
+
+			await comment.fill(Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n'));
+			const capped = await height();
+			expect(capped).toBeGreaterThan(grown);
+			expect(await comment.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+			await comment.fill(Array.from({ length: 40 }, (_, i) => `line ${i}`).join('\n'));
+			expect(await height()).toBe(capped);
+
+			await comment.fill('');
+			expect(await height()).toBe(start);
+		});
 	});
 });
