@@ -1,7 +1,7 @@
 <script lang="ts">
 import { createForm } from "@tanstack/svelte-form";
 import axios from "axios";
-import { tick, untrack } from "svelte";
+import { tick } from "svelte";
 import { fade, fly } from "svelte/transition";
 import { OutClick } from "svelte-outclick";
 
@@ -48,11 +48,6 @@ type Props = {
 	elementId: PostPlaceCommentArgs["place_id"] | undefined;
 	// Which surface opened the flow; reported with the `comment_add_success` event.
 	source?: CommentSource;
-	// The place page's comment box hands over what was typed there: the form
-	// opens with it, and gives the text back on close (edits included, or
-	// empty once it is posted), so the box and the form hold one draft.
-	initialText?: string;
-	onDraftChange?: (text: string) => void;
 };
 let {
 	open = false,
@@ -60,8 +55,6 @@ let {
 	onSuccess = () => {},
 	elementId,
 	source = "merchant_page",
-	initialText = "",
-	onDraftChange,
 }: Props = $props();
 
 let stage = $state(0);
@@ -92,7 +85,6 @@ const closeModal = () => {
 	invoiceRequest?.abort();
 	invoiceRequest = null;
 	onOpenChange(false);
-	onDraftChange?.(form.state.values.comment);
 	// The draft stays for the next open; its error doesn't.
 	form.reset(form.state.values);
 	validation.reset();
@@ -120,15 +112,6 @@ $effect(() => {
 	return () => {
 		current = false;
 	};
-});
-
-// The comment box's text, on every open: the box is the draft's home
-// untrack: setting the field reads the form's state, which would make this
-// effect depend on what it writes
-$effect(() => {
-	if (!open || !initialText) return;
-	const text = initialText;
-	untrack(() => form.setFieldValue("comment", text));
 });
 
 $effect(() => {
@@ -227,8 +210,6 @@ const handlePaymentSuccess = async () => {
 	// reported the payment, so it is live now
 	stage = 2;
 	trackEvent("comment_add_success", { source, public: orderedPublic });
-	// Posted: the next open starts empty, and so does the box that opened it
-	form.reset({ comment: "" });
 
 	// Update the place in localforage and store immediately, then let the host
 	// refresh its own view (after, so it reads the updated place)

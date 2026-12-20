@@ -2,15 +2,13 @@
 import type { CommentSource } from "#lib/analytics.js";
 import type { PlaceLayout } from "#lib/placeLayout.js";
 import CommentAddButton from "$components/comments/CommentAddButton.svelte";
-import CommentComposer from "$components/comments/CommentComposer.svelte";
 import CommentsEmpty from "$components/comments/CommentsEmpty.svelte";
 
 import type { PostPlaceCommentArgs } from "$types/btcmap-api/PostPlaceCommentArgs";
 
 // The top of a place's comments (#1793), on the page and in the drawer: the
 // empty state when there are none, above the comment box that invites the
-// first one: typed in on the page, a button that opens the form in the
-// drawer. A deleted place takes no new comments, so it gets neither the box
+// first one, a button that opens the form. A deleted place takes no new comments, so it gets neither the box
 // nor the invite.
 
 type Props = {
@@ -32,10 +30,10 @@ let { layout, empty, deleted, elementId, source, onSuccess }: Props = $props();
 {#if !deleted}
 	{#if layout === 'page'}
 		<div class="mb-4">
-			<CommentComposer {elementId} {source} {onSuccess} />
+			<CommentAddButton {layout} {elementId} {source} {onSuccess} />
 		</div>
 	{:else}
 		<!-- The drawer's comments column spaces its rows itself -->
-		<CommentAddButton {elementId} {source} {onSuccess} />
+		<CommentAddButton {layout} {elementId} {source} {onSuccess} />
 	{/if}
 {/if}

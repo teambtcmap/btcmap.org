@@ -188,9 +188,7 @@ test.describe('Saving without an account in the app language', () => {
 		await page.keyboard.press('Escape');
 		await expect(prompt).toBeHidden();
 
-		// The page's box is the field: Kommentieren hands the text to the form
-		await page.getByPlaceholder('Erzähl, wie das Bezahlen lief…').fill('Mit Lightning bezahlt');
-		await page.getByRole('button', { name: 'Kommentieren', exact: true }).click();
+		await page.getByRole('button', { name: 'Erzähl, wie das Bezahlen lief' }).click();
 		await expect(page.getByText('Kommentieren...', { exact: true })).toBeVisible();
 	});
 
