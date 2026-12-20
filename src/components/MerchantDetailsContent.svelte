@@ -430,10 +430,12 @@ async function fetchComments(placeId: number) {
 					/>
 					<span class="text-sm text-body dark:text-white">
 						<!-- A stale date reads as its age: "22 months ago" -->
-						{$_('verification.verifiedOn', {
+						{$_('verification.verifiedWhen', {
 							values: {
 								date: isUpToDate
-									? formatVerifiedHuman(merchant.verified_at, $locale)
+									? formatVerifiedHuman(merchant.verified_at, $locale, {
+										inSentence: true,
+									})
 									: formatVerifiedAge(merchant.verified_at, $locale),
 							},
 						})}

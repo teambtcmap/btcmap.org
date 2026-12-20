@@ -3,7 +3,11 @@ import type { Snippet } from "svelte";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 
-import type { PlacePhotoOpenVia, PlacePhotoSource } from "#lib/analytics.js";
+import type {
+	PlacePhotoAddEntry,
+	PlacePhotoOpenVia,
+	PlacePhotoSource,
+} from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import type { PlaceLayout } from "#lib/placeLayout.js";
@@ -44,9 +48,9 @@ type Props = {
 	highlightClass: string;
 	source: PlacePhotoSource;
 	onOpen: (index: number, via: PlacePhotoOpenVia) => void;
-	onAdd: () => void;
+	onAdd: (entry: PlacePhotoAddEntry) => void;
 	// The page below lg: drawn on the lead photo's top-left corner (Save)
-	topLeft?: Snippet;
+	photoAction?: Snippet;
 };
 
 let {
@@ -60,7 +64,7 @@ let {
 	source,
 	onOpen,
 	onAdd,
-	topLeft,
+	photoAction,
 }: Props = $props();
 
 const grid = $derived(photoLeadGrid(photos.length));
@@ -290,7 +294,7 @@ const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 								<button
 									bind:this={addButton}
 									type="button"
-									onclick={onAdd}
+									onclick={() => onAdd('grid')}
 									class="{PILL_CLASS} {highlightClass}"
 								>
 									{#if uploading}
@@ -324,14 +328,14 @@ const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 	<!-- The page below lg: Save and Add photo on the photo, so the header
 	     and the row under the photo stay free (#1793) -->
 	{#if page}
-		{#if topLeft}
-			<div class="absolute top-3 left-3 z-[1] lg:hidden">{@render topLeft()}</div>
+		{#if photoAction}
+			<div class="absolute top-3 left-3 z-[1] lg:hidden">{@render photoAction()}</div>
 		{/if}
 		{#if canAdd}
 			<button
 				bind:this={stripAddButton}
 				type="button"
-				onclick={onAdd}
+				onclick={() => onAdd('photo')}
 				class="absolute bottom-3 left-3 z-[1] lg:hidden {PILL_CLASS} {highlightClass}"
 			>
 				{#if uploading}

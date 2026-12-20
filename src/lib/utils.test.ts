@@ -699,6 +699,18 @@ describe("formatVerifiedHuman", () => {
 		expect(formatVerifiedHuman("not a date", "de")).toBe("not a date");
 	});
 
+	it("keeps today lowercase inside a sentence", () => {
+		expect(
+			formatVerifiedHuman(at(2026, 9, 7, 8), "en", { inSentence: true }),
+		).toBe("today");
+		expect(
+			formatVerifiedHuman(at(2026, 9, 7, 8), "de", { inSentence: true }),
+		).toBe("heute");
+		expect(formatVerifiedHuman(daysAgo(3), "en", { inSentence: true })).toBe(
+			"3 days ago",
+		);
+	});
+
 	it("keeps the English wording when no locale is given", () => {
 		expect(formatVerifiedHuman(at(2026, 9, 7, 8))).toBe("Today");
 		expect(formatVerifiedHuman(daysAgo(1))).toBe("1 day ago");
@@ -788,8 +800,8 @@ describe("formatVerifiedAge", () => {
 		expect(formatVerifiedAge("not a date", "de")).toBe("not a date");
 	});
 
-	it("matches formatVerifiedHuman within the last 30 days", () => {
-		expect(formatVerifiedAge(at(2026, 9, 7))).toBe("Today");
+	it("reads like formatVerifiedHuman in a sentence within the last 30 days", () => {
+		expect(formatVerifiedAge(at(2026, 9, 7))).toBe("today");
 		expect(formatVerifiedAge(at(2026, 9, 4))).toBe("3 days ago");
 	});
 

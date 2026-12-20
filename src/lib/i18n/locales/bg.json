@@ -1012,7 +1012,7 @@
 		"outdatedTooltip": "Остаряло, моля препроверете",
 		"surveyedBy": "Попълнено от членове на общността BTC Map",
 		"verified": "Проверено",
-		"verifiedOn": "Проверено: {date}",
+		"verifiedWhen": "Проверено: {date}",
 		"verifiedTooltip": "Проверено през последната година",
 		"verifyLocation": "Провери място"
 	},

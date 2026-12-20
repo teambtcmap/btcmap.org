@@ -400,7 +400,7 @@
 	},
 	"verification": {
 		"verified": "Geverifieerd",
-		"verifiedOn": "Geverifieerd: {date}",
+		"verifiedWhen": "Geverifieerd: {date}",
 		"outdated": "Verouderd",
 		"notSurveyed": "Deze locatie moet worden gecontroleerd!",
 		"verifyLocation": "Verifieer locatie",

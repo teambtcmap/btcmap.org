@@ -321,7 +321,7 @@
 	},
 	"verification": {
 		"verified": "Vérifié",
-		"verifiedOn": "Vérifié : {date}",
+		"verifiedWhen": "Vérifié : {date}",
 		"outdated": "Obsolète",
 		"notSurveyed": "Ce lieu doit être vérifié !",
 		"verifyLocation": "Vérifier le lieu",

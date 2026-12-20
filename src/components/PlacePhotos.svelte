@@ -59,7 +59,7 @@ type Props = {
 	// then holds the lead's size instead of the empty row's
 	expectPhotos?: boolean;
 	// The page: drawn on the phone's lead photo (Save)
-	onPhoto?: Snippet;
+	photoAction?: Snippet;
 };
 
 let {
@@ -69,7 +69,7 @@ let {
 	canAdd = true,
 	source,
 	expectPhotos = false,
-	onPhoto,
+	photoAction,
 }: Props = $props();
 
 // The viewer's filmstrip
@@ -421,8 +421,8 @@ const handleFiles = async (event: Event) => {
 			highlightClass={highlightAdd ? HIGHLIGHT_ADD_CLASS : ''}
 			{source}
 			onOpen={openViewer}
-			onAdd={() => handleAddClick('grid')}
-			topLeft={onPhoto}
+			onAdd={handleAddClick}
+			{photoAction}
 		/>
 	</svelte:element>
 {:else if canAdd}

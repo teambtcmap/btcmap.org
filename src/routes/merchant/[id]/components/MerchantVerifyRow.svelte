@@ -28,11 +28,11 @@ const href = $derived(verifyLocationHref(String(place.id)));
 			w="16"
 			h="16"
 			class="shrink-0 {upToDate ? 'text-primary dark:text-white' : 'text-amber-700 dark:text-amber-400'}"
-			icon={upToDate ? 'verified' : 'error_outline'}
+			icon={upToDate ? 'verified' : 'schedule'}
 			type="material"
 		/>
 		<span class="text-sm text-body dark:text-white"
-			>{$_('verification.verifiedOn', { values: { date: formatVerifiedHuman(verifiedAt, $locale) } })}</span
+			>{$_('verification.verifiedWhen', { values: { date: formatVerifiedHuman(verifiedAt, $locale, { inSentence: true }) } })}</span
 		>
 	{:else}
 		<Icon

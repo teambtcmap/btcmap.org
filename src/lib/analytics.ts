@@ -308,7 +308,8 @@ export type OpeningHoursSource =
 export type PlacePhotoSource =
 	"merchant_page" | "map_drawer" | "area_drawer" | "my_photos";
 // Which Add photo was pressed: the header's, the empty row, the page grid's
-export type PlacePhotoAddEntry = "header" | "empty" | "grid";
+// "photo": the Add photo on the phone's lead photo (#1793)
+export type PlacePhotoAddEntry = "header" | "empty" | "grid" | "photo";
 // How the viewer opened: a tile, a ?photo= link, the page grid's All photos
 export type PlacePhotoOpenVia = "tile" | "deeplink" | "all";
 

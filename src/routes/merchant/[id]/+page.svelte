@@ -12,6 +12,7 @@ import {
 	merchantMetaDescription,
 } from "#lib/merchantMeta.js";
 import { shouldAskMissingField } from "#lib/missingField.js";
+import { getOpenStatus } from "#lib/openingHoursStatus.js";
 import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
 import { placeCategoryKey, placeFeatures } from "#lib/placeKind.js";
@@ -81,6 +82,8 @@ $: addHoursUrl =
 	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
 		? data.osmEditUrl
 		: undefined;
+// Hours the parser can't read show no state, so they don't hold the card open
+$: hasOpenStatus = !!getOpenStatus(hours, { lat: data.lat, lon: data.lon });
 // "Been here recently?" (#1620) under the comment box (#1793)
 $: showVerifyAsk = shouldAskVerify(data.placeData, DETAILS_LOADED);
 $: lat = data.lat;
@@ -229,7 +232,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	{#if photosLead}
 		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
 			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0}>
-				{#snippet onPhoto()}
+				{#snippet photoAction()}
 					<SaveButton id={Number(data.id)} type="place" variant="photo" class="!mx-0 !w-auto" />
 				{/snippet}
 			</PlacePhotos>
@@ -259,7 +262,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	<div class="space-y-4 lg:col-start-1 lg:row-start-3">
 		<!-- What it takes and whether it's open now (#1793): the state at the
 		     end of the line, under the pills when they fill it -->
-		{#if hasPaymentPill || companionAppUrl || hours || addHoursUrl}
+		{#if hasPaymentPill || companionAppUrl || hasOpenStatus || addHoursUrl}
 			<div class="rounded-2xl border border-gray-300 p-4 dark:border-white/20 dark:bg-white/5">
 				<div class="flex flex-wrap items-center gap-2">
 					{#if hasPaymentPill}
@@ -273,7 +276,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 						<CompanionAppPill url={companionAppUrl} />
 					{/if}
 					{#if hours}
-						<span class="ml-auto"><OpenStatusPill {hours} {lat} {long} plain /></span>
+						<span class="ml-auto"><OpenStatusPill {hours} {lat} {long} variant="text" /></span>
 					{:else if addHoursUrl}
 						<span class="ml-auto text-sm text-body dark:text-white/80">
 							{$_('merchant.hoursUnknown')} ·

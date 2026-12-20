@@ -400,7 +400,7 @@
 	},
 	"verification": {
 		"verified": "Verified",
-		"verifiedOn": "Verified {date}",
+		"verifiedWhen": "Verified {date}",
 		"outdated": "Outdated",
 		"notSurveyed": "This location needs to be surveyed!",
 		"verifyLocation": "Verify Location",

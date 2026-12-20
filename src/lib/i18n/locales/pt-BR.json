@@ -321,7 +321,7 @@
 	},
 	"verification": {
 		"verified": "Verificado",
-		"verifiedOn": "Verificado: {date}",
+		"verifiedWhen": "Verificado: {date}",
 		"outdated": "Desatualizado",
 		"notSurveyed": "Este local precisa ser verificado!",
 		"verifyLocation": "Verificar Local",

@@ -321,7 +321,7 @@
 	},
 	"verification": {
 		"verified": "Подтверждено",
-		"verifiedOn": "Проверено: {date}",
+		"verifiedWhen": "Проверено: {date}",
 		"outdated": "Устарело",
 		"notSurveyed": "Это место нужно проверить!",
 		"verifyLocation": "Подтвердить местоположение",

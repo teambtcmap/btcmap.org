@@ -449,6 +449,8 @@ const dateLocale = (locale: string): string =>
 export const formatVerifiedHuman = (
 	isoDateString?: string,
 	locale?: string | null,
+	// Inside "Verified {date}": "today" stays lowercase
+	{ inSentence = false }: { inSentence?: boolean } = {},
 ): string => {
 	if (!isoDateString) return "";
 
@@ -462,6 +464,7 @@ export const formatVerifiedHuman = (
 		const today = new Intl.RelativeTimeFormat(appLocale, {
 			numeric: "auto",
 		}).format(0, "day");
+		if (inSentence) return today;
 		return today.charAt(0).toLocaleUpperCase(appLocale) + today.slice(1);
 	}
 
@@ -505,7 +508,7 @@ export const formatVerifiedAge = (
 	if (!parsedDate) return isoDateString;
 
 	if (isToday(parsedDate) || isRecentDate(parsedDate)) {
-		return formatVerifiedHuman(isoDateString, locale);
+		return formatVerifiedHuman(isoDateString, locale, { inSentence: true });
 	}
 
 	const relative = new Intl.RelativeTimeFormat(
