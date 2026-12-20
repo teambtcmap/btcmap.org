@@ -20,7 +20,7 @@ import { isBoosted } from "#lib/utils.js";
 import Boost from "$components/Boost.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
-import CommentAddButton from "$components/comments/CommentAddButton.svelte";
+import CommentEntry from "$components/comments/CommentEntry.svelte";
 import Icon from "$components/Icon.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
@@ -109,8 +109,6 @@ $: heroIcon = deletedAt
 // Make comments reactive to server data updates (from refreshAll() after adding comment)
 let comments: typeof data.comments;
 $: comments = data.comments;
-
-$: verifiedAt = data.placeData?.verified_at;
 
 // Boost reflects both server data and store updates, but only while active.
 let boosted: string | undefined;
@@ -268,9 +266,14 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		<div class="max-lg:order-10 max-lg:mt-2">
 			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
 				{#snippet commentsPanel()}
-					<div class="mb-4">
-						<CommentAddButton layout="page" elementId={data.id} onSuccess={refreshAll} source="merchant_page" />
-					</div>
+					<CommentEntry
+						layout="page"
+						empty={!comments.length}
+						deleted={!!deletedAt}
+						elementId={data.id}
+						source="merchant_page"
+						onSuccess={refreshAll}
+					/>
 					{#if comments && comments.length}
 						<div class="space-y-2">
 							{#each [...comments].reverse() as comment (comment.id)}
@@ -284,8 +287,6 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 								/>
 							{/each}
 						</div>
-					{:else}
-						<p class="text-body dark:text-white">{$_('comments.none')}</p>
 					{/if}
 				{/snippet}
 
@@ -349,7 +350,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 		<!-- Last surveyed / verify -->
 		<div class="max-lg:order-6">
-			<MerchantVerifyRow id={data.id} verifiedAt={verifiedAt} />
+			<MerchantVerifyRow place={data.placeData} />
 		</div>
 
 		<div class="max-lg:order-7">

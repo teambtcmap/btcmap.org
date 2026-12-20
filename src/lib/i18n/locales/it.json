@@ -300,6 +300,8 @@
 		"copyAddress": "Copia indirizzo",
 		"addressCopied": "Indirizzo copiato",
 		"openingHours": "Orari di apertura",
+		"addHours": "Aggiungi gli orari di apertura",
+		"addPhone": "Aggiungi un numero di telefono",
 		"openNow": "Aperto ora",
 		"closed": "Chiuso",
 		"closesAt": "Chiude alle {time}",
@@ -553,6 +555,7 @@
 		"title": "Commenti",
 		"adding": "Invio commento...",
 		"none": "Ancora nessun commento.",
+		"noneHint": "Sei stato qui? Racconta per primo com'è andato il pagamento.",
 		"anonymous": "Anonimo",
 		"boxPlaceholder": "Racconta com'è andato il pagamento…",
 		"boxAction": "Commenta"

@@ -300,6 +300,8 @@
 		"copyAddress": "Adres kopiëren",
 		"addressCopied": "Adres gekopieerd",
 		"openingHours": "Openingstijden",
+		"addHours": "Openingstijden toevoegen",
+		"addPhone": "Telefoonnummer toevoegen",
 		"openNow": "Nu open",
 		"closed": "Gesloten",
 		"closesAt": "Sluit {time}",
@@ -553,6 +555,7 @@
 		"title": "Reacties",
 		"adding": "Bezig...",
 		"none": "Er zijn nog geen reacties.",
+		"noneHint": "Ben je hier geweest? Vertel als eerste hoe het betalen ging.",
 		"anonymous": "Anoniem",
 		"boxPlaceholder": "Vertel hoe het betalen ging…",
 		"boxAction": "Reageren"
