@@ -15,10 +15,13 @@ import {
 	fetchPlacePhotos,
 	firstUnarrangedIndex,
 	fitWithin,
+	leadSlideIndex,
 	MAX_PHOTOS_PER_PICK,
 	moveItem,
+	opensInPlace,
 	photoAuthorName,
 	photoIdFromSearch,
+	photoLeadGrid,
 	photoPagePath,
 	photoShareUrl,
 	placePhotoUrl,
@@ -671,5 +674,61 @@ describe("canReorderPhotos", () => {
 		const admin = { id: 1, roles: ["admin" as const] };
 		expect(canReorderPhotos([two[0]], admin)).toBe(false);
 		expect(canReorderPhotos(undefined, admin)).toBe(false);
+	});
+});
+
+describe("photoLeadGrid", () => {
+	it("shows the large tile alone for one photo", () => {
+		expect(photoLeadGrid(1)).toEqual({ tiles: 1, columns: 1 });
+	});
+
+	it("puts one tile beside the large one for two photos", () => {
+		expect(photoLeadGrid(2)).toEqual({ tiles: 2, columns: 2 });
+	});
+
+	it("has no tile without photos", () => {
+		expect(photoLeadGrid(0)).toEqual({ tiles: 0, columns: 1 });
+	});
+
+	it("shows three tiles at most", () => {
+		expect(photoLeadGrid(3)).toEqual({ tiles: 3, columns: 2 });
+		expect(photoLeadGrid(12)).toEqual({ tiles: 3, columns: 2 });
+	});
+});
+
+describe("leadSlideIndex", () => {
+	it("picks the slide closest to the strip's start", () => {
+		expect(leadSlideIndex([0, 390, 780])).toBe(0);
+		expect(leadSlideIndex([-390, 0, 390])).toBe(1);
+		expect(leadSlideIndex([-500, -110, 280])).toBe(1);
+	});
+
+	it("measures right-to-left strips by distance alone", () => {
+		expect(leadSlideIndex([780, 390, 0])).toBe(2);
+		expect(leadSlideIndex([1170, 780, -10, -400])).toBe(2);
+	});
+
+	it("falls back to the first slide without slides", () => {
+		expect(leadSlideIndex([])).toBe(0);
+	});
+});
+
+describe("opensInPlace", () => {
+	const click = {
+		metaKey: false,
+		ctrlKey: false,
+		shiftKey: false,
+		altKey: false,
+	};
+
+	it("opens a plain click in place", () => {
+		expect(opensInPlace(click)).toBe(true);
+	});
+
+	it("leaves a modified click to the browser", () => {
+		expect(opensInPlace({ ...click, metaKey: true })).toBe(false);
+		expect(opensInPlace({ ...click, ctrlKey: true })).toBe(false);
+		expect(opensInPlace({ ...click, shiftKey: true })).toBe(false);
+		expect(opensInPlace({ ...click, altKey: true })).toBe(false);
 	});
 });

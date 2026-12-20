@@ -1483,6 +1483,7 @@
 		"uploaded": "{count, plural, one {Bedankt! Je foto staat online.} other {Bedankt! Je # foto's staan online.}}",
 		"uploadFailed": "{count, plural, one {Een foto kon niet worden geüpload. Probeer het opnieuw.} other {# foto's konden niet worden geüpload. Probeer het opnieuw.}}",
 		"photoAlt": "Foto {n} van {total}",
+		"allPhotos": "Alle foto's ({count})",
 		"previous": "Vorige foto",
 		"next": "Volgende foto",
 		"close": "Sluiten",

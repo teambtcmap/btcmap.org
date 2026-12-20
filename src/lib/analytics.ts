@@ -167,7 +167,7 @@ type EventPayloads = {
 	};
 	place_photo_add_click: {
 		source: PlacePhotoSource;
-		entry: "header" | "empty";
+		entry: PlacePhotoAddEntry;
 		signedIn: boolean;
 	};
 	place_photo_add_failure: {
@@ -188,7 +188,7 @@ type EventPayloads = {
 	place_photo_open: {
 		source: PlacePhotoSource;
 		index: number;
-		via: "tile" | "deeplink";
+		via: PlacePhotoOpenVia;
 	};
 	place_photo_prompt_create_account_click: undefined;
 	place_photo_prompt_login_click: undefined;
@@ -305,6 +305,10 @@ export type OpeningHoursSource =
 // Where the photo strip, viewer or My photos was used (funnel breakdown).
 export type PlacePhotoSource =
 	"merchant_page" | "map_drawer" | "area_drawer" | "my_photos";
+// Which Add photo was pressed: the header's, the empty row, the page grid's
+export type PlacePhotoAddEntry = "header" | "empty" | "grid";
+// How the viewer opened: a tile, a ?photo= link, the page grid's All photos
+export type PlacePhotoOpenVia = "tile" | "deeplink" | "all";
 
 // Which Nostr transport signed the login or link.
 export type NostrSignMethod =

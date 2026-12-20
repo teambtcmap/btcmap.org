@@ -1483,6 +1483,7 @@
 		"uploaded": "{count, plural, one {Grazie! La tua foto è online.} other {Grazie! Le tue # foto sono online.}}",
 		"uploadFailed": "{count, plural, one {Impossibile caricare una foto. Riprova.} other {Impossibile caricare # foto. Riprova.}}",
 		"photoAlt": "Foto {n} di {total}",
+		"allPhotos": "Tutte le foto ({count})",
 		"previous": "Foto precedente",
 		"next": "Foto successiva",
 		"close": "Chiudi",

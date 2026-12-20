@@ -225,7 +225,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		aria-label={$_('placePhotos.title')}
 		class="lg:col-span-2 {photosLead ? 'max-lg:order-1' : 'max-lg:order-3'}"
 	>
-		<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" />
+		<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
 	</section>
 
 	<!-- wide column -->
