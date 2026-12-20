@@ -89,12 +89,14 @@ const labels = $derived({
 				class="shrink-0 transition-transform group-open:rotate-180"
 			/>
 		</summary>
-		{@render weekList(days)}
+		{@render weekList(days, align)}
 	</details>
 	{#if openAtLg}
-		<div class="hidden break-normal lg:block {align === 'end' ? 'text-right' : 'text-left'}">
+		<!-- The sidebar sets its labels above the values, so the open week
+		     starts at the left whatever `align` says -->
+		<div class="hidden break-normal text-left lg:block">
 			<p class="inline-flex items-center gap-1">{@render today(days)}</p>
-			{@render weekList(days)}
+			{@render weekList(days, 'start')}
 		</div>
 	{/if}
 {:else}
@@ -110,8 +112,8 @@ const labels = $derived({
 	<span>{formatDayHours(week[0], language, labels)}</span>
 {/snippet}
 
-{#snippet weekList(week: DayHours[])}
-	<ul class="mt-2 w-fit space-y-1 {align === 'end' ? 'ml-auto' : ''}">
+{#snippet weekList(week: DayHours[], listAlign: typeof align)}
+	<ul class="mt-2 w-fit space-y-1 {listAlign === 'end' ? 'ml-auto' : ''}">
 		{#each week as day, i (day.date.getTime())}
 			<li class="flex justify-between gap-6 {i === 0 ? 'font-semibold' : ''}">
 				<span class="text-left whitespace-nowrap">{weekdayName(day.date, language)}</span>
