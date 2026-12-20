@@ -25,7 +25,16 @@ const openDrawer = async (page: Page, overrides: Record<string, unknown>) => {
 			delete json.opening_hours;
 			delete json.phone;
 			delete json['osm:contact:phone'];
-			Object.assign(json, { comments: 0, deleted_at: null }, overrides);
+			// The Add links need the API's own editor link
+			Object.assign(
+				json,
+				{
+					comments: 0,
+					deleted_at: null,
+					osm_edit_url: 'https://www.openstreetmap.org/edit?node=6556'
+				},
+				overrides
+			);
 			await route.fulfill({ response, json });
 		}
 	);
