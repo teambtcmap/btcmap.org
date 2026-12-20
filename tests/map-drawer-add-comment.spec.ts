@@ -46,13 +46,18 @@ test.describe('Map drawer — add comment', () => {
 		await page.route('**/v4/places/*/comments', async (route) => {
 			await fulfillJson(route, comments);
 		});
-		await page.route('**/v4/places/6556', async (route) => {
-			const response = await route.fetch();
-			const json = await response.json();
-			json.comments = count;
-			json.deleted_at = null;
-			await route.fulfill({ response, json });
-		});
+		// The details request carries ?fields=, which a glob without a query
+		// doesn't match
+		await page.route(
+			(url) => url.pathname.endsWith('/v4/places/6556'),
+			async (route) => {
+				const response = await route.fetch();
+				const json = await response.json();
+				json.comments = count;
+				json.deleted_at = null;
+				await route.fulfill({ response, json });
+			}
+		);
 		await page.goto(MERCHANT_URL, { waitUntil: 'load' });
 		await waitForMarkersToLoad(page);
 		const drawer = page.locator('[role="dialog"]');
