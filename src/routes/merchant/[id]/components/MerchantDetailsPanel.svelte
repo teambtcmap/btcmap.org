@@ -10,6 +10,7 @@ import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 
+import MerchantAreaRow from "./MerchantAreaRow.svelte";
 import MerchantCountryLink from "./MerchantCountryLink.svelte";
 import { resolve } from "$app/paths";
 
@@ -199,24 +200,12 @@ const withProtocol = (value: string, base: string): string =>
 			<h4 class={labelClass}>{$_('nav.communities')}</h4>
 			<div class="flex flex-col gap-2">
 				{#each data.areas as community (community.id)}
-					<a
+					<MerchantAreaRow
 						href={resolve(`community/${encodeURIComponent(community.id)}`)}
-						class="flex items-center gap-3 rounded-xl border border-gray-300 px-2.5 py-2 text-sm font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link"
-					>
-						<img
-							src={areaIconSrc(community.id, community.tags['icon:square'])}
-							alt=""
-							loading="lazy"
-							class="h-7 w-7 shrink-0 rounded-full object-cover"
-							onerror={(event) => {
-								const target = event.target;
-								if (target instanceof HTMLImageElement) {
-									target.src = '/images/bitcoin.svg';
-								}
-							}}
-						/>
-						<span class="min-w-0 break-words">{community.tags.name}</span>
-					</a>
+						name={community.tags.name}
+						image={areaIconSrc(community.id, community.tags['icon:square'])}
+						shape="logo"
+					/>
 				{/each}
 			</div>
 		</div>

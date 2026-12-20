@@ -1,11 +1,8 @@
 <script lang="ts">
-import { onDestroy } from "svelte";
-
-import { trackEvent } from "#lib/analytics.js";
 import type { DirectionsPlace } from "#lib/directions.js";
 import { _ } from "#lib/i18n/index.js";
+import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { MerchantPageData } from "#lib/types.js";
-import { shareMerchant } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import NavigateLink from "$components/NavigateLink.svelte";
 
@@ -23,20 +20,7 @@ type Props = {
 
 let { id, place, phone, osmEditUrl }: Props = $props();
 
-// Share copies the page link; the icon confirms for two seconds, like the
-// header's
-let shareConfirm = $state(false);
-let shareTimeout: ReturnType<typeof setTimeout>;
-
-const share = () => {
-	trackEvent("merchant_share_click", { source: "actions" });
-	shareMerchant(id);
-	clearTimeout(shareTimeout);
-	shareConfirm = true;
-	shareTimeout = setTimeout(() => (shareConfirm = false), 2000);
-};
-
-onDestroy(() => clearTimeout(shareTimeout));
+const shareLink = createShareConfirm(() => "actions");
 
 const chip =
 	"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-link/60 px-2 py-2.5 text-xs font-semibold text-link transition-colors hover:bg-link/10 lg:w-fit lg:flex-row lg:gap-2 lg:px-4 lg:text-sm lg:whitespace-nowrap dark:border-white/40 dark:text-white dark:hover:bg-white/10";
@@ -56,8 +40,8 @@ const chip =
 		</a>
 	{/if}
 
-	<button type="button" onclick={share} class={chip}>
-		<Icon w="20" h="20" icon={shareConfirm ? 'check_circle' : 'share'} type="material" class="shrink-0" />
+	<button type="button" onclick={() => shareLink.share(id)} class={chip}>
+		<Icon w="20" h="20" icon={shareLink.confirmed ? 'check_circle' : 'share'} type="material" class="shrink-0" />
 		{$_('merchant.share')}
 	</button>
 

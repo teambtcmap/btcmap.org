@@ -1,6 +1,6 @@
 <script lang="ts">
 import axios from "axios";
-import { onDestroy, untrack } from "svelte";
+import { untrack } from "svelte";
 
 import type { DrawerSurface, MissingField } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
@@ -9,12 +9,9 @@ import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import { shouldAskMissingField } from "#lib/missingField.js";
 import { nameInLanguage } from "#lib/placeName.js";
+import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { Place } from "#lib/types.js";
-import {
-	formatVerifiedAge,
-	formatVerifiedHuman,
-	shareMerchant,
-} from "#lib/utils.js";
+import { formatVerifiedAge, formatVerifiedHuman } from "#lib/utils.js";
 import { shouldAskVerify } from "#lib/verifyAsk.js";
 import { verifyLocationHref } from "#lib/verifyLocation.js";
 import { websiteLink } from "#lib/websiteLink.js";
@@ -113,12 +110,7 @@ const addFieldUrl = $derived(
 		: undefined,
 );
 
-onDestroy(() => {
-	clearTimeout(shareTimeout);
-});
-
-let shareConfirm = $state(false);
-let shareTimeout: ReturnType<typeof setTimeout>;
+const shareLink = createShareConfirm(() => surface);
 
 // Comments state
 let comments = $state<PlaceComment[]>([]);
@@ -366,19 +358,13 @@ async function fetchComments(placeId: number) {
 		</a>
 
 		<button
-			onclick={() => {
-				trackEvent("merchant_share_click", { source: surface });
-				shareMerchant(merchant.id);
-				clearTimeout(shareTimeout);
-				shareConfirm = true;
-				shareTimeout = setTimeout(() => (shareConfirm = false), 2000);
-			}}
+			onclick={() => shareLink.share(merchant.id)}
 			class="flex flex-col items-center gap-1 text-primary dark:text-white"
 		>
 			<span
 				class="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 transition-colors hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/10"
 			>
-				<Icon w="18" h="18" icon={shareConfirm ? 'check_circle' : 'share'} type="material" />
+				<Icon w="18" h="18" icon={shareLink.confirmed ? 'check_circle' : 'share'} type="material" />
 			</span>
 			<span class="text-[11px]">{$_('merchant.share')}</span>
 		</button>

@@ -130,7 +130,7 @@ type EventPayloads = {
 	merchant_profile_click: undefined;
 	// Share: the place page's (beside Save in the header, or in the action
 	// row) and the drawers' action row
-	merchant_share_click: { source: "header" | "actions" | DrawerSurface };
+	merchant_share_click: { source: MerchantShareSource };
 	my_account_click: undefined;
 	my_comments_click: undefined;
 	my_comments_delete_cancel: undefined;
@@ -288,6 +288,9 @@ export type VerifyLocationSource =
 // The drawers that show a place's details (MerchantDetailsContent): the
 // source of every event fired from there
 export type DrawerSurface = "map_drawer" | "area_drawer";
+
+// Where a place's Share button was pressed
+export type MerchantShareSource = "header" | "actions" | DrawerSurface;
 
 // Where "still accepts bitcoin?" was asked (verify_prompt_* breakdown).
 export type VerifyPromptSource = Extract<

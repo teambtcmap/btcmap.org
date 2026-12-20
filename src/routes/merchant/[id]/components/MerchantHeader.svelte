@@ -1,11 +1,8 @@
 <script lang="ts">
-import { onDestroy } from "svelte";
-
-import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import type { PlaceFeature } from "#lib/placeKind.js";
+import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { MerchantPageData } from "#lib/types.js";
-import { shareMerchant } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 
@@ -43,19 +40,7 @@ let {
 	saveOnPhoto = false,
 }: Props = $props();
 
-// Share copies the page link; the icon confirms for two seconds
-let shareConfirm = $state(false);
-let shareTimeout: ReturnType<typeof setTimeout>;
-
-const share = () => {
-	trackEvent("merchant_share_click", { source: "header" });
-	shareMerchant(id);
-	clearTimeout(shareTimeout);
-	shareConfirm = true;
-	shareTimeout = setTimeout(() => (shareConfirm = false), 2000);
-};
-
-onDestroy(() => clearTimeout(shareTimeout));
+const shareLink = createShareConfirm(() => "header");
 </script>
 
 <header class="flex items-start gap-3 lg:gap-4">
@@ -100,10 +85,10 @@ onDestroy(() => clearTimeout(shareTimeout));
 		{/if}
 		<button
 			type="button"
-			onclick={share}
+			onclick={() => shareLink.share(id)}
 			class="flex w-fit items-center justify-center gap-1 rounded-lg border border-link px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 max-lg:hidden dark:border-white/40 dark:text-white dark:hover:bg-white/10"
 		>
-			<Icon w="16" h="16" icon={shareConfirm ? 'check_circle' : 'share'} type="material" class="shrink-0" />
+			<Icon w="16" h="16" icon={shareLink.confirmed ? 'check_circle' : 'share'} type="material" class="shrink-0" />
 			{$_('merchant.share')}
 		</button>
 	</div>
