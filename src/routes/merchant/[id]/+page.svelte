@@ -223,14 +223,15 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
      instead, and the map shrinks to a strip with the address below the
      actions (#1779); decided once per load, so an upload or a failed image
      doesn't move the page. At lg+ (#1793) the header and photos run across
-     the page, then a wide column for what people do and write and a 360 px
-     sidebar for the facts. The wide column's parts are grid items in rows
+     the page, then a wide column for what people do and write and a 344 px
+     sidebar for the facts, 64 px apart and 1088 px wide in all, so the text
+     lines stay short and the columns breathe (as HappyCow lays it out). The wide column's parts are grid items in rows
      3 to 5; the sidebar is one item spanning rows 3 to 6, whose last row
      (1fr) takes up its extra height so the wide column's rows stay tight.
      Below lg the sidebar dissolves (`contents`) between the actions and the
      tabs. Not sticky: the sidebar is taller than a laptop screen. -->
 <div
-	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-6"
+	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:mx-auto lg:grid lg:max-w-[1088px] lg:grid-cols-[minmax(0,1fr)_344px] lg:grid-rows-[auto_auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6"
 >
 	{#if photosLead}
 		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
@@ -332,9 +333,9 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<section
-			class="max-lg:mt-2 lg:order-first lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
-		>
+		<!-- Unboxed: the sidebar's facts are set apart by whitespace and the
+		     rules between their rows, not a card around them -->
+		<section class="max-lg:mt-2 lg:order-first">
 			<h3 class="mb-4 text-lg font-semibold text-primary lg:mb-1 dark:text-white">
 				{$_('merchant.details')}
 			</h3>
@@ -363,7 +364,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 					</div>
 				{/if}
 				{#if comments && comments.length}
-					<div class="space-y-2">
+					<div class="space-y-4">
 						{#each [...comments].reverse() as comment (comment.id)}
 							<MerchantComment
 								layout="page"
