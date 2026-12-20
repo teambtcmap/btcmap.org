@@ -53,7 +53,7 @@ test.describe('Sync errors in the app language', () => {
 		await toast(page, AREAS_FROM_API);
 	});
 
-	test('a language switch does not toast the error again', async ({ page }) => {
+	test('a switch to a loaded language does not toast the error again', async ({ page }) => {
 		await failAreas(page);
 		await page.goto('/countries/europe', { waitUntil: 'commit' });
 		await toast(page, AREAS_FROM_API);
@@ -62,7 +62,8 @@ test.describe('Sync errors in the app language', () => {
 		await switchLanguage(page, 'de', /English/);
 		await expect(page.getByRole('button', { name: 'Language' })).toBeVisible();
 
-		// A second toast would come with the same update as the footer text
+		// English is always loaded (the fallback), so the page stays mounted; a
+		// second toast would come with the same update as the footer text
 		expect((await textsSeen(page)).join('\n')).not.toContain('Could not load areas');
 	});
 });
