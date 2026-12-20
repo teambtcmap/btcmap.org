@@ -60,7 +60,7 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 </script>
 
 <div>
-		<div role="tablist" class="flex border-b border-gray-300 dark:border-white/20">
+	<div role="tablist" class="flex border-b border-gray-300 dark:border-white/20">
 		{#each tabs as t, i (t.key)}
 			<button
 				bind:this={tabButtons[i]}

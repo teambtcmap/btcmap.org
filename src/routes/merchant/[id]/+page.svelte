@@ -81,6 +81,9 @@ $: placeName = nameInLanguage(
 );
 $: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
+// The phone leads with the photos when the server found some; a removed
+// place keeps the map on top, under its notice
+$: photosLead = data.photoCount > 0 && !deletedAt;
 
 // Both /merchant/<id> and /merchant/<osm type>:<osm id> name the numeric URL
 $: canonicalUrl = merchantCanonicalUrl(data.placeData.id);
@@ -196,17 +199,16 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	</div>
 {/if}
 
-<!-- One column on the phone, in the order below (map first, #1790). Once
-     photos have loaded (an <img> inside .place-photos), the first photo
-     leads instead and the map shrinks to a strip with the address below the
-     actions (#1779); MerchantMapCard reads the same `group/place` state for
-     its height and address row. At lg+
-     (#1793) the header and photos run across the page, then a wide column
+<!-- One column on the phone, in the order below (map first, #1790). A
+     place the server found photos for leads with them instead, and the map
+     shrinks to a strip with the address below the actions (#1779); decided
+     once per load, so an upload or a failed image doesn't move the page.
+     At lg+ (#1793) the header and photos run across the page, then a wide column
      for what people do and write and a 360 px sidebar for the facts; the
      column wrappers dissolve (`contents`) below lg so `order` can interleave
      their parts. Not sticky: the sidebar is taller than a laptop screen. -->
 <div
-	class="group/place my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8"
+	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8"
 >
 	<div class="max-lg:order-2 lg:col-span-2">
 		<MerchantHeader
@@ -221,9 +223,12 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		/>
 	</div>
 
-	<div class="place-photos max-lg:order-3 max-lg:group-has-[.place-photos_img]/place:order-1 lg:col-span-2">
+	<section
+		aria-label={$_('placePhotos.title')}
+		class="lg:col-span-2 {photosLead ? 'max-lg:order-1' : 'max-lg:order-3'}"
+	>
 		<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" />
-	</div>
+	</section>
 
 	<!-- wide column -->
 	<div class="flex min-w-0 flex-col gap-6 max-lg:contents">
@@ -250,7 +255,6 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			{/if}
 
 			<MerchantActionChips
-				merchantId={data.id}
 				place={{ lat, lon: long, name: placeName }}
 				{phone}
 				osmEditUrl={data.osmEditUrl}
@@ -261,7 +265,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			{/if}
 		</div>
 
-		<div class="max-lg:order-9 max-lg:mt-2">
+		<div class="max-lg:order-10 max-lg:mt-2">
 			<MerchantTabs commentsCount={comments.length} activityCount={merchantEvents.length}>
 				{#snippet commentsPanel()}
 					<div class="mb-4">
@@ -314,7 +318,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 		<!-- Nearby places right under the comments (#1782) -->
 		{#if data.nearby.length}
-			<div class="pt-2 max-lg:order-10 lg:pt-0">
+			<div class="pt-2 max-lg:order-11 lg:pt-0">
 				<MerchantNearby places={data.nearby} {lat} lon={long} />
 			</div>
 		{/if}
@@ -322,12 +326,20 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 	<!-- sidebar -->
 	<div class="flex min-w-0 flex-col gap-6 max-lg:contents">
-		<div class="max-lg:order-1 max-lg:group-has-[.place-photos_img]/place:order-4">
-			<MerchantMapCard id={data.id} {address} {lat} {long} boosted={!!boosted} deleted={!!deletedAt} />
+		<div class={photosLead ? 'max-lg:order-5' : 'max-lg:order-1'}>
+			<MerchantMapCard
+				id={data.id}
+				{address}
+				{lat}
+				{long}
+				boosted={!!boosted}
+				deleted={!!deletedAt}
+				strip={photosLead}
+			/>
 		</div>
 
 		<section
-			class="max-lg:order-7 max-lg:mt-2 lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
+			class="max-lg:order-8 max-lg:mt-2 lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
 		>
 			<h3 class="mb-4 text-lg font-semibold text-primary lg:mb-1 dark:text-white">
 				{$_('merchant.details')}
@@ -336,11 +348,11 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 		</section>
 
 		<!-- Last surveyed / verify -->
-		<div class="max-lg:order-5">
+		<div class="max-lg:order-6">
 			<MerchantVerifyRow id={data.id} verifiedAt={verifiedAt} />
 		</div>
 
-		<div class="max-lg:order-6">
+		<div class="max-lg:order-7">
 			<BoostCard
 				boosted={!!boosted}
 				boostedUntil={boosted}
@@ -349,7 +361,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<div class="max-lg:order-8">
+		<div class="max-lg:order-9">
 			<TaggerTools osmTags={data.osmTags} issues={data.issues} osmViewUrl={data.osmViewUrl} />
 		</div>
 	</div>

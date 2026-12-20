@@ -157,6 +157,9 @@ export type MerchantPageData = {
 	// The nearest places, nearest first (#1782)
 	nearby: NearbyListing[];
 	activity: MerchantActivityEvent[];
+	// How many community photos the API lists (0 when the call fails): the
+	// phone leads with them when there are any (#1779)
+	photoCount: number;
 	// Additional fields from Element data
 	icon?: string;
 	address?: string;
