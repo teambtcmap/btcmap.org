@@ -273,17 +273,18 @@ test.describe('Map drawer — add comment', () => {
 
 		// Auto-grow has sized the field once: it sets an inline height
 		await expect.poll(() => comment.evaluate((el) => el.style.height)).not.toBe('');
-		// What the handle does: an inline height the field didn't set. Two
-		// frames let the field's resize observer see it
-		const dragged = await comment.evaluate(async (el: HTMLTextAreaElement) => {
-			el.style.height = `${el.offsetHeight + 30}px`;
-			await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-			return el.offsetHeight;
-		});
+		// What the handle does: an inline height the field didn't set. The
+		// field's transition-all animates it there
+		const offsetHeight = () => comment.evaluate((el: HTMLTextAreaElement) => el.offsetHeight);
+		const dragged = (await offsetHeight()) + 30;
+		await comment.evaluate((el, h) => {
+			el.style.height = `${h}px`;
+		}, dragged);
+		await expect.poll(offsetHeight).toBe(dragged);
 
 		await comment.fill(lines(30));
 		await expect.poll(() => scrolls(comment)).toBe(true);
-		await expect.poll(() => comment.evaluate((el: HTMLTextAreaElement) => el.offsetHeight)).toBe(dragged);
+		await expect.poll(offsetHeight).toBe(dragged);
 	});
 
 	// The mobile sheet traps focus while expanded and pulls anything that leaves
