@@ -256,15 +256,20 @@ onDestroy(() => {
 			<p class="truncate text-[15px] leading-5 font-bold">{placeName}</p>
 			<!-- One line whatever the name: a second line would shrink the photo
 			     below, so it jumped while swiping (#1804). The name gives way -->
-			<p class="mt-0.5 flex items-center gap-1.5 text-[13px] leading-[18px] text-white/80">
+			<p class="mt-0.5 flex items-center text-[13px] leading-[18px] text-white/80">
 				<span class="min-w-0 truncate">
 					{authorName
 						? $_('placePhotos.credit', { values: { name: authorName } })
 						: $_('placePhotos.communityPhoto')}
 				</span>
-				<span aria-hidden="true" class="shrink-0">·</span>
-				<!-- live keeps "a few seconds ago" current while the viewer is open -->
-				<LocalTime timestamp={photo.created_at} relative live class="shrink-0 whitespace-nowrap" />
+				<!-- "· time" never shrinks, so the name gives way first. Capped at the
+				     line's width, it's cut there and can't run over the counter and
+				     the menu on a narrow phone. live keeps "a few seconds ago" current
+				     while the viewer is open. No whitespace between the two: it
+				     would add a space -->
+				<span class="max-w-full shrink-0 truncate ps-1.5"
+					><span aria-hidden="true">·</span><LocalTime timestamp={photo.created_at} relative live class="ms-1.5" /></span
+				>
 			</p>
 		</div>
 		<span
