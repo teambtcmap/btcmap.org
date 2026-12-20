@@ -1,15 +1,19 @@
 <script lang="ts">
+import { onDestroy } from "svelte";
+
 import { _ } from "#lib/i18n/index.js";
 import type { PlaceFeature } from "#lib/placeKind.js";
 import type { MerchantPageData } from "#lib/types.js";
+import { shareMerchant } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 
 import MerchantFeatures from "./MerchantFeatures.svelte";
 
 // The place's identity across the page (#1793): category icon, name,
-// category, address and feature chips, with Save on the right. The name and
-// address wrap instead of being cut off (#1777).
+// category, address and feature chips, with Save and Share on the right
+// (stacked on the phone, so the name keeps its width). The name and address
+// wrap instead of being cut off (#1777).
 type Props = {
 	id: MerchantPageData["id"];
 	name: string;
@@ -33,6 +37,19 @@ let {
 	boosted = false,
 	deleted = false,
 }: Props = $props();
+
+// Share copies the page link; the icon confirms for two seconds
+let shareConfirm = $state(false);
+let shareTimeout: ReturnType<typeof setTimeout>;
+
+const share = () => {
+	shareMerchant(id);
+	clearTimeout(shareTimeout);
+	shareConfirm = true;
+	shareTimeout = setTimeout(() => (shareConfirm = false), 2000);
+};
+
+onDestroy(() => clearTimeout(shareTimeout));
 </script>
 
 <header class="flex items-start gap-3 lg:gap-4">
@@ -64,9 +81,17 @@ let {
 			</div>
 		{/if}
 	</div>
-	{#if !deleted}
-		<div class="shrink-0">
+	<div class="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:items-start">
+		{#if !deleted}
 			<SaveButton id={Number(id)} type="place" class="!mx-0 !w-auto" />
-		</div>
-	{/if}
+		{/if}
+		<button
+			type="button"
+			onclick={share}
+			class="flex w-fit items-center justify-center gap-1 rounded-lg border border-link px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 max-sm:w-full dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+		>
+			<Icon w="16" h="16" icon={shareConfirm ? 'check_circle' : 'share'} type="material" class="shrink-0" />
+			{$_('merchant.share')}
+		</button>
+	</div>
 </header>

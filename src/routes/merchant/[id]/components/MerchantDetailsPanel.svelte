@@ -77,9 +77,10 @@ const withProtocol = (value: string, base: string): string =>
 <div class="space-y-6 text-left">
 	<!-- contact + hours. In the lg+ sidebar each label sits above its value;
 	     the selectors reach every row so new rows follow without their own
-	     classes. -->
+	     classes. divide-y draws each row's bottom border, so the row before a
+	     hidden last address row drops its own. -->
 	<dl
-		class="divide-y divide-gray-300 dark:divide-white/10 lg:[&>div]:flex-col lg:[&>div]:gap-1 lg:[&_dd]:text-left lg:[&_dd_details]:text-left lg:[&_dd_ul]:ml-0 lg:[&>.address-row:first-child+div]:border-t-0"
+		class="divide-y divide-gray-300 dark:divide-white/10 lg:[&>div]:flex-col lg:[&>div]:gap-1 lg:[&_dd]:text-left lg:[&_dd_details]:text-left lg:[&_dd_ul]:ml-0 lg:[&>div:has(+.address-row:last-child)]:border-b-0"
 	>
 		{#if data.phone}
 			<div class="flex items-start justify-between gap-4 py-3">
@@ -108,6 +109,7 @@ const withProtocol = (value: string, base: string): string =>
 						lon={data.lon}
 						source="merchant_page"
 						align="end"
+						openAtLg
 					/>
 				</dd>
 			</div>

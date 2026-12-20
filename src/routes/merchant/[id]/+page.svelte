@@ -250,7 +250,6 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			{/if}
 
 			<MerchantActionChips
-				merchantId={data.id}
 				place={{ lat, lon: long, name: placeName }}
 				{phone}
 				osmEditUrl={data.osmEditUrl}
