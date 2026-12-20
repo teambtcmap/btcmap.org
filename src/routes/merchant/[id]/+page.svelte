@@ -184,17 +184,18 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	<meta name="twitter:image" content={ogImage} />
 </svelte:head>
 
-{#if data.placeData.deleted_at}
-	<div class="bg-red-600 py-4 text-center text-white">
-		<p class="text-lg font-semibold">
-			<Icon w="20" h="20" class="mr-2 inline-block text-white" icon="skull" type="material" />
-			{$_('merchant.deletedNotice')}
-		</p>
-		<p class="mt-1 text-sm">{$_('merchant.deletedDetail')}</p>
-	</div>
-{/if}
-
 <div class="mx-auto my-10 max-w-5xl text-left md:my-16">
+	{#if data.placeData.deleted_at}
+		<!-- In the content column, rounded like the page's other cards -->
+		<div class="mb-6 rounded-2xl bg-red-600 p-4 text-center text-white md:mb-8">
+			<p class="text-lg font-semibold">
+				<Icon w="20" h="20" class="mr-2 inline-block text-white" icon="skull" type="material" />
+				{$_('merchant.deletedNotice')}
+			</p>
+			<p class="mt-1 text-sm">{$_('merchant.deletedDetail')}</p>
+		</div>
+	{/if}
+
 	<div
 		class="space-y-4 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-8 lg:space-y-0"
 	>
