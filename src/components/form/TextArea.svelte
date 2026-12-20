@@ -19,6 +19,9 @@ type Props = {
 	// A different tag for the label, e.g. "(if applicable)"; wins over
 	// `optional`.
 	labelNote?: string;
+	// For screen readers only, where the box around the field says what it
+	// is for (the place page's comment box)
+	hideLabel?: boolean;
 	value?: string;
 	element?: HTMLTextAreaElement;
 	rows?: number;
@@ -38,6 +41,7 @@ let {
 	label,
 	optional = false,
 	labelNote,
+	hideLabel = false,
 	value = $bindable(""),
 	element = $bindable(),
 	rows = 3,
@@ -114,7 +118,7 @@ $effect(() => {
 </script>
 
 <div>
-	<label for={id} class="mb-2 block font-semibold text-primary dark:text-white">
+	<label for={id} class={hideLabel ? 'sr-only' : 'mb-2 block font-semibold text-primary dark:text-white'}>
 		{label}
 		{#if note}
 			<span class="font-normal">{note}</span>

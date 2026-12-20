@@ -8,6 +8,11 @@ import { OutClick } from "svelte-outclick";
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
+import type { CommentInput } from "#lib/commentValidation.js";
+import {
+	COMMENT_FIELD_ORDER,
+	validateComment,
+} from "#lib/commentValidation.js";
 import type { CurrentUser } from "#lib/currentUser.js";
 import { fetchCurrentUser } from "#lib/currentUser.js";
 import { trapTab } from "#lib/focusTrap.js";
@@ -43,6 +48,11 @@ type Props = {
 	elementId: PostPlaceCommentArgs["place_id"] | undefined;
 	// Which surface opened the flow; reported with the `comment_add_success` event.
 	source?: CommentSource;
+	// The place page's comment box hands over what was typed there: the form
+	// opens with it, and gives the text back on close (edits included, or
+	// empty once it is posted), so the box and the form hold one draft.
+	initialText?: string;
+	onDraftChange?: (text: string) => void;
 };
 let {
 	open = false,
@@ -50,6 +60,8 @@ let {
 	onSuccess = () => {},
 	elementId,
 	source = "merchant_page",
+	initialText = "",
+	onDraftChange,
 }: Props = $props();
 
 let stage = $state(0);
@@ -80,6 +92,7 @@ const closeModal = () => {
 	invoiceRequest?.abort();
 	invoiceRequest = null;
 	onOpenChange(false);
+	onDraftChange?.(form.state.values.comment);
 	// The draft stays for the next open; its error doesn't.
 	form.reset(form.state.values);
 	validation.reset();
@@ -109,6 +122,11 @@ $effect(() => {
 	};
 });
 
+// The comment box's text, on every open: the box is the draft's home
+$effect(() => {
+	if (open && initialText) form.setFieldValue("comment", initialText);
+});
+
 $effect(() => {
 	if (!open || !$session) return;
 	let current = true;
@@ -123,17 +141,14 @@ $effect(() => {
 
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
 // the field (#1410), not toasted, and typing clears it.
-type CommentValues = { comment: string };
-
 const validation = ruleValidation({
-	order: ["comment"],
-	validate: (value: CommentValues): { comment?: "required" } =>
-		value.comment.trim() ? {} : { comment: "required" },
+	order: COMMENT_FIELD_ORDER,
+	validate: validateComment,
 	controls: { comment: () => commentInput },
 });
 
 const form = createForm(() => ({
-	defaultValues: { comment: "" } as CommentValues,
+	defaultValues: { comment: "" } as CommentInput,
 	...validation.options,
 	onSubmit: ({ value }) => {
 		if (!elementId) return;
@@ -208,6 +223,8 @@ const handlePaymentSuccess = async () => {
 	// reported the payment, so it is live now
 	stage = 2;
 	trackEvent("comment_add_success", { source, public: orderedPublic });
+	// Posted: the next open starts empty, and so does the box that opened it
+	form.reset({ comment: "" });
 
 	// Update the place in localforage and store immediately, then let the host
 	// refresh its own view (after, so it reads the updated place)

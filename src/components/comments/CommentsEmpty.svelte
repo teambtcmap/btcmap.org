@@ -15,23 +15,36 @@ type Props = {
 let { layout, invite }: Props = $props();
 
 const styles = {
-	page: { box: "py-4", title: "text-base", hint: "text-sm", iconSize: "32" },
+	page: {
+		box: "py-2",
+		tile: "h-11 w-11",
+		title: "text-lg",
+		hint: "text-sm",
+		iconSize: "22",
+	},
 	// No padding in the drawer: its comments column spaces the rows itself
-	drawer: { box: "", title: "text-sm", hint: "text-xs", iconSize: "24" },
+	drawer: {
+		box: "",
+		tile: "h-9 w-9",
+		title: "text-sm",
+		hint: "text-xs",
+		iconSize: "18",
+	},
 } satisfies Record<PlaceLayout, Record<string, string>>;
 const style = $derived(styles[layout]);
 </script>
 
-<div class="flex flex-col items-center gap-1 text-center {style.box}">
-	<Icon
-		type="material"
-		icon="chat_bubble_outline"
-		w={style.iconSize}
-		h={style.iconSize}
-		class="mb-1 text-gray-400 dark:text-white/40"
-	/>
-	<p class="font-semibold text-primary dark:text-white {style.title}">{$_('comments.none')}</p>
-	{#if invite}
-		<p class="text-body dark:text-white/70 {style.hint}">{$_('comments.noneHint')}</p>
-	{/if}
+<!-- The icon beside the text, like the empty photo row above it -->
+<div class="flex items-center gap-3 text-left {style.box}">
+	<span
+		class="flex shrink-0 items-center justify-center rounded-xl bg-link/10 text-link dark:bg-white/10 dark:text-white {style.tile}"
+	>
+		<Icon type="material" icon="chat_bubble_outline" w={style.iconSize} h={style.iconSize} />
+	</span>
+	<div class="min-w-0">
+		<p class="font-semibold text-primary dark:text-white {style.title}">{$_('comments.none')}</p>
+		{#if invite}
+			<p class="text-body dark:text-white/70 {style.hint}">{$_('comments.noneHint')}</p>
+		{/if}
+	</div>
 </div>
