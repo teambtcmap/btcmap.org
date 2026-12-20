@@ -18,8 +18,9 @@ test.describe('Merchant page — comment box hint', () => {
 		checkForConsoleErrors(page);
 	});
 
+	// The box is the comment field itself (#1793)
 	const commentBox = (page: import('@playwright/test').Page) =>
-		page.getByRole('button', { name: 'Share how paying went…' });
+		page.getByPlaceholder('Share how paying went…');
 
 	test('signed out, the hint says comments are anonymous, and the fee', async ({ page }) => {
 		await page.goto(MERCHANT_URL);
