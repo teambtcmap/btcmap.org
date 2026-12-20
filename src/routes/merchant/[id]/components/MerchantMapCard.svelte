@@ -6,8 +6,9 @@ import CopyButton from "$components/CopyButton.svelte";
 import StaticMapPreview from "$components/StaticMapPreview.svelte";
 
 // A non-interactive map preview with "Open map" on top. On the phone it
-// leads the page above the header; at lg+ it heads the sidebar and adds the
-// address with Copy below the map (#1793).
+// leads the page above the header, or, with `strip` (a place with photos,
+// #1779), follows the actions as a strip with the address and Copy. At lg+
+// it heads the sidebar with the address and Copy below the map (#1793).
 type Props = {
 	id: MerchantPageData["id"];
 	address?: string;
@@ -15,6 +16,8 @@ type Props = {
 	long: number;
 	boosted?: boolean;
 	deleted?: boolean;
+	// Phone only: a short strip that shows the address
+	strip?: boolean;
 };
 
 let {
@@ -24,6 +27,7 @@ let {
 	long,
 	boosted = false,
 	deleted = false,
+	strip = false,
 }: Props = $props();
 </script>
 
@@ -35,10 +39,12 @@ let {
      top corners: the address row closes the card below the map. -->
 <section
 	class="isolate overflow-hidden rounded-3xl border border-gray-300 dark:border-white/20 dark:bg-white/5 [&_.maplibregl-canvas]:rounded-[23px] {address
-		? 'lg:[&_.maplibregl-canvas]:rounded-b-none'
+		? strip
+			? '[&_.maplibregl-canvas]:rounded-b-none'
+			: 'lg:[&_.maplibregl-canvas]:rounded-b-none'
 		: ''}"
 >
-	<div class="relative h-40">
+	<div class="relative lg:h-40 {strip ? 'h-24' : 'h-40'}">
 		<StaticMapPreview {lat} {long} />
 
 		<!-- location marker, centred on the merchant -->
@@ -67,9 +73,10 @@ let {
 		</a>
 	</div>
 
-	<!-- The phone shows the address in the header right below the map -->
+	<!-- With the map on top, the phone shows the address in the header right
+	     below it; the strip further down repeats it with Copy -->
 	{#if address}
-		<div class="hidden items-start gap-2 p-4 lg:flex">
+		<div class="items-start gap-2 p-4 lg:flex {strip ? 'flex' : 'hidden'}">
 			<div class="min-w-0 flex-1">
 				<p class="text-xs font-semibold tracking-wide text-body uppercase dark:text-white/60">
 					{$_('merchant.address')}

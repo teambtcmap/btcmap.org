@@ -158,3 +158,36 @@ test.describe('Place header and map card: Save and the map link', () => {
 		await expectLinkInCard(opened);
 	});
 });
+
+// Phone: a place with photos leads with them, and the map card follows the
+// actions as a strip with the address (#1779). The server counts the photos,
+// where page.route doesn't reach, so these use real places.
+// WARNING: 11274 (Friedel Richter) must keep its community photos, 1128 have
+// none. If that changes, pick other places.
+const PLACE_WITH_PHOTOS = 11274;
+
+test.describe('Place page on the phone: photos lead, the map follows', () => {
+	test('photos above the header and the map strip below the actions (en, 390px)', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		const { card, header } = await openPlace(page, 'en', PLACE_WITH_PHOTOS);
+		const navigate = page.getByRole('link', { name: locale('en').merchant.navigate });
+		const photos = page.getByRole('region', {
+			name: locale('en').placePhotos.title,
+			exact: true
+		});
+
+		expect((await box(photos)).y).toBeLessThan((await box(header)).y);
+		expect((await box(card)).y).toBeGreaterThan((await box(navigate)).y);
+		await expect(card.getByText(locale('en').merchant.address)).toBeVisible();
+	});
+
+	test('without photos the map stays on top (en, 390px)', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 900 });
+		const { card, header } = await openPlace(page, 'en', PLACE);
+
+		expect((await box(card)).y).toBeLessThan((await box(header)).y);
+		await expect(card.getByText(locale('en').merchant.address)).toBeHidden();
+	});
+});
