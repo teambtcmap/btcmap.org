@@ -16,7 +16,8 @@ let { layout, invite }: Props = $props();
 
 const styles = {
 	page: { box: "py-4", title: "text-base", hint: "text-sm", iconSize: "32" },
-	drawer: { box: "py-2", title: "text-sm", hint: "text-xs", iconSize: "24" },
+	// No padding in the drawer: its comments column spaces the rows itself
+	drawer: { box: "", title: "text-sm", hint: "text-xs", iconSize: "24" },
 } satisfies Record<PlaceLayout, Record<string, string>>;
 const style = $derived(styles[layout]);
 </script>
