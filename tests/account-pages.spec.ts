@@ -188,7 +188,7 @@ test.describe('Saving without an account in the app language', () => {
 		await page.keyboard.press('Escape');
 		await expect(prompt).toBeHidden();
 
-		await page.getByRole('button', { name: 'Kommentar hinzufügen', exact: true }).click();
+		await page.getByRole('button', { name: 'Teile deine Erfahrung' }).click();
 		await expect(page.getByText('Kommentieren...', { exact: true })).toBeVisible();
 	});
 

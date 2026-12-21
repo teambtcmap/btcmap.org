@@ -10,7 +10,6 @@ import {
 import { boost } from "#lib/store.js";
 import type { Boost, Place } from "#lib/types.js";
 import { isBoosted as checkBoosted } from "#lib/utils.js";
-import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import CloseButton from "$components/CloseButton.svelte";
 import MerchantDetailsContent from "$components/MerchantDetailsContent.svelte";
 import MerchantDetailsSkeleton from "$components/MerchantDetailsSkeleton.svelte";
@@ -25,7 +24,6 @@ let isLoading = false;
 let lastFetchedId: number | null = null;
 let abortController: AbortController | null = null;
 
-$: isUpToDate = checkUpToDate(merchant);
 $: isBoosted = checkBoosted(merchant);
 
 let boostLoading = false;
@@ -128,12 +126,7 @@ function handleKeydown(event: KeyboardEvent) {
 				<div class="px-5 pb-4">
 					<MerchantDetailsContent
 						{merchant}
-						photoSource="area_drawer"
-						commentSource="area_drawer"
-						verifySource="area_drawer"
-						navigateSource="area_drawer"
-						hoursSource="area_drawer"
-						{isUpToDate}
+						surface="area_drawer"
 						{isBoosted}
 						{boostLoading}
 						onBoostClick={handleBoost}

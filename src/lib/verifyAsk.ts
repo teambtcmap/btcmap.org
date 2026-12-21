@@ -1,3 +1,6 @@
+import type { VerifyPromptSource } from "#lib/analytics.js";
+import type { DetailsState } from "#lib/placeDetailsState.js";
+import { detailsIn } from "#lib/placeDetailsState.js";
 import type { Place } from "#lib/types.js";
 import { isRecentlyVerified } from "#lib/verification.js";
 
@@ -8,20 +11,26 @@ import { isRecentlyVerified } from "#lib/verification.js";
 // place. Never on a deleted place.
 export const shouldAskVerify = (
 	place: Pick<Place, "verified_at" | "deleted_at">,
-	details: { loading: boolean; failed: boolean },
+	details: DetailsState,
 ): boolean => {
-	if (details.loading || details.failed || place.deleted_at) return false;
+	if (!detailsIn(details) || place.deleted_at) return false;
 	return !isRecentlyVerified(place.verified_at);
 };
 
-// verify_prompt_shown counts each place once per visit. The drawer content
-// remounts on every mobile expand, boost view and area-drawer refetch, so
-// counting per mount would inflate the funnel's denominator.
-const shownPlaces = new Set<Place["id"]>();
+// verify_prompt_shown counts each place once per visit and surface. The
+// drawer content remounts on every mobile expand, boost view and area-drawer
+// refetch, so counting per mount would inflate the funnel's denominator; the
+// page asking after the drawer did is a showing of its own funnel.
+const shownPlaces = new Set<`${VerifyPromptSource}:${Place["id"]}`>();
 
-// True the first time the ask shows for this place in this visit.
-export const markVerifyAskShown = (id: Place["id"]): boolean => {
-	if (shownPlaces.has(id)) return false;
-	shownPlaces.add(id);
+// True the first time the ask shows for this place on this surface in this
+// visit.
+export const markVerifyAskShown = (
+	id: Place["id"],
+	source: VerifyPromptSource,
+): boolean => {
+	const key = `${source}:${id}` as const;
+	if (shownPlaces.has(key)) return false;
+	shownPlaces.add(key);
 	return true;
 };

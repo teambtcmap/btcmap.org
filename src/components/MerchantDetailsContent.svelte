@@ -1,30 +1,20 @@
 <script lang="ts">
-import axios from "axios";
-import { onDestroy, untrack } from "svelte";
-
-import type {
-	CommentSource,
-	NavigateSource,
-	OpeningHoursSource,
-	PlacePhotoSource,
-	VerifyPromptSource,
-} from "#lib/analytics.js";
+import type { DrawerSurface, MissingField } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
-import { API_BASE } from "#lib/api-base.js";
-import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import { missingFieldAsks } from "#lib/missingField.js";
+import { createPlaceComments } from "#lib/placeComments.svelte.js";
 import { nameInLanguage } from "#lib/placeName.js";
+import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { Place } from "#lib/types.js";
-import { formatVerifiedHuman, shareMerchant } from "#lib/utils.js";
-import { markVerifyAskShown, shouldAskVerify } from "#lib/verifyAsk.js";
-import type { VerifyAnswer } from "#lib/verifyLocation.js";
-import { verifyLocationHref } from "#lib/verifyLocation.js";
+import { shouldAskVerify } from "#lib/verifyAsk.js";
 import { websiteLink } from "#lib/websiteLink.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
-import CommentAddButton from "$components/comments/CommentAddButton.svelte";
+import CommentEntry from "$components/comments/CommentEntry.svelte";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
@@ -35,15 +25,15 @@ import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
+import PlaceVerifyRow from "$components/PlaceVerifyRow.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 import Skeleton from "$components/Skeleton.svelte";
+import VerifyAsk from "$components/VerifyAsk.svelte";
 
 import { resolve } from "$app/paths";
-import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 
 type Props = {
 	merchant: Place;
-	isUpToDate: boolean;
 	isBoosted: boolean;
 	boostLoading: boolean;
 	onBoostClick: () => void;
@@ -51,63 +41,29 @@ type Props = {
 	// The details request failed and `merchant` is still the bulk-feed row,
 	// which lacks verified_at (the map drawers keep it on error)
 	detailsFailed?: boolean;
-	// Analytics source for the photo strip: this content renders in the /map
-	// drawer and in the area-page drawer
-	photoSource?: Extract<PlacePhotoSource, "map_drawer" | "area_drawer">;
+	// The drawer this renders in: the /map drawer or the area-page drawer.
+	// Every analytics event fired from here reports it as its source.
+	surface?: DrawerSurface;
 	// ?issues worklist (#921): surface the place's derived issues as a
 	// collapsed row. Off by default — only the map drawers opt in, and only
 	// while the worklist mode is active.
 	showIssues?: boolean;
-	// Analytics source for the comment funnel. Its own prop, not photoSource:
-	// the two funnels only share values by coincidence.
-	commentSource?: Extract<CommentSource, "map_drawer" | "area_drawer">;
-	// Analytics source for the verify-location funnel and the drawer's
-	// "still accepts bitcoin?" ask, same split
-	verifySource?: VerifyPromptSource;
-	// Analytics source for the Navigate link, same split
-	navigateSource?: Extract<NavigateSource, "map_drawer" | "area_drawer">;
-	// Analytics source for the week of opening hours, same split
-	hoursSource?: Extract<OpeningHoursSource, "map_drawer" | "area_drawer">;
 };
 let {
 	merchant,
-	isUpToDate,
 	isBoosted,
 	boostLoading,
 	onBoostClick,
 	isLoading = false,
 	detailsFailed = false,
-	photoSource = "map_drawer",
+	surface = "map_drawer",
 	showIssues = false,
-	commentSource = "map_drawer",
-	verifySource = "map_drawer",
-	navigateSource = "map_drawer",
-	hoursSource = "map_drawer",
 }: Props = $props();
 
 // #1620: a place not verified in a year asks "still accepts bitcoin?" in
 // place of the small verify link
-const showVerifyAsk = $derived(
-	shouldAskVerify(merchant, { loading: isLoading, failed: detailsFailed }),
-);
-
-// Counted once per place per visit, however often this content remounts
-$effect(() => {
-	if (!showVerifyAsk) return;
-	const id = merchant.id;
-	untrack(() => {
-		if (markVerifyAskShown(id)) {
-			trackEvent("verify_prompt_shown", { source: verifySource });
-		}
-	});
-});
-
-// An answer is a click on the verify link too, so the #1619 funnel keeps
-// counting every way into /verify-location
-const answerVerify = (answer: VerifyAnswer) => {
-	trackEvent("verify_prompt_answer", { answer, source: verifySource });
-	trackEvent("verify_location_click", { source: verifySource });
-};
+const details = $derived({ loading: isLoading, failed: detailsFailed });
+const showVerifyAsk = $derived(shouldAskVerify(merchant, details));
 
 const displayName = $derived(
 	nameInLanguage(
@@ -133,113 +89,22 @@ const osmEditUrl = $derived(
 		`https://www.openstreetmap.org/node/${merchant.id}`,
 );
 
-onDestroy(() => {
-	clearTimeout(shareTimeout);
-});
+// Missing hours or phone read "Add …" once the details are in (#1793)
+const asks = $derived(missingFieldAsks(merchant, details));
 
-let shareConfirm = $state(false);
-let shareTimeout: ReturnType<typeof setTimeout>;
+const shareLink = createShareConfirm(() => surface);
 
-// Comments state
-let comments = $state<PlaceComment[]>([]);
-let commentsLoading = $state(false);
-let commentsError = $state(false);
-// Plain variables: the fetch guard reads them, but writing them must not
-// re-run the effect below.
-let lastFetchedId: number | null = null;
-// The place a comment was just posted for from this drawer. Its record still
-// says 0 comments (see drawerComments.ts), so the effect below must not wipe
-// the list that was just fetched.
-let addedForId: number | null = null;
-// The place `comments` was fetched for: lifts the chip count past a stale record
-let commentsLoadedFor = $state<number | null>(null);
-let abortController: AbortController | null = null;
-
-// Non-retrying axios instance for fast fail
-const fastApi = axios.create({ timeout: 5000 });
-
-// Fetch comments when merchant changes (with proper guards). `.pre` keeps the
-// legacy `$:` timing: it runs before the first render, so the loading
-// skeleton shows from the first paint.
-$effect.pre(() => {
-	const id = merchant?.id;
-	if (addedForId !== null && addedForId !== id) addedForId = null;
-	const plan = planCommentsSync({
-		id,
-		count: merchant?.comments,
-		lastFetchedId,
-		addedForId,
-	});
-	if (plan === "fetch" && id !== undefined) {
-		untrack(() => fetchComments(id));
-	} else if (plan === "clear") {
-		// Skip fetch if no comments exist. A request still in flight for the
-		// previous place must not repopulate the list.
-		abortController?.abort();
-		abortController = null;
-		comments = [];
-		commentsLoading = false;
-		commentsError = false;
-		lastFetchedId = null;
-		commentsLoadedFor = null;
-	}
-});
-
-// A comment was published from this drawer: show it without a reload
-function handleCommentAdded() {
-	addedForId = merchant.id;
-	fetchComments(merchant.id);
-}
-
-async function fetchComments(placeId: number) {
-	// Cancel any pending request
-	if (abortController) {
-		abortController.abort();
-	}
-	const controller = new AbortController();
-	abortController = controller;
-
-	commentsLoading = true;
-	commentsError = false;
-	lastFetchedId = placeId;
-	commentsLoadedFor = null;
-
-	try {
-		const response = await fastApi.get(
-			`${API_BASE}/v4/places/${placeId}/comments`,
-			{ signal: controller.signal },
-		);
-		// Validate response is an array
-		if (Array.isArray(response.data)) {
-			comments = response.data;
-			commentsLoadedFor = placeId;
-		} else {
-			comments = [];
-			commentsError = true;
-		}
-	} catch (err) {
-		if (axios.isCancel(err)) return;
-		console.error("Error fetching comments:", err);
-		commentsError = true;
-	} finally {
-		// Only the latest request owns the loading state: a cancelled one must
-		// not clear it (or the controller) of the request that replaced it
-		if (abortController === controller) {
-			commentsLoading = false;
-			abortController = null;
-		}
-	}
-}
+const placeComments = createPlaceComments(
+	() => merchant?.id,
+	() => merchant?.comments,
+);
 </script>
 
-{#snippet verifyAnswerLink(answer: VerifyAnswer, label: string)}
-	<a
-		href={verifyLocationHref(String(merchant.id), answer)}
-		onclick={() => answerVerify(answer)}
-		class="flex-1 rounded-full border border-link px-4 py-1.5 text-center text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
-	>
-		{label}
-	</a>
+{#snippet addFieldRow(field: MissingField, icon: string, editUrl: string)}
+	<div class="flex items-center gap-2">
+		<Icon w="16" h="16" class="shrink-0 text-body dark:text-white/70" {icon} type="material" />
+		<AddFieldLink {field} {editUrl} source={surface} class="text-sm" />
+	</div>
 {/snippet}
 
 <div class="space-y-4">
@@ -313,10 +178,12 @@ async function fetchComments(placeId: number) {
 					hours={merchant.opening_hours}
 					lat={merchant.lat}
 					lon={merchant.lon}
-					source={hoursSource}
+					source={surface}
 				/>
 			</div>
 		</div>
+	{:else if asks.hours}
+		{@render addFieldRow('hours', 'schedule', asks.hours)}
 	{/if}
 
 	{#if phone}
@@ -332,6 +199,8 @@ async function fetchComments(placeId: number) {
 				{phone}
 			</a>
 		</div>
+	{:else if asks.phone}
+		{@render addFieldRow('phone', 'phone', asks.phone)}
 	{/if}
 
 	{#if website}
@@ -359,7 +228,7 @@ async function fetchComments(placeId: number) {
 
 		<NavigateLink
 			place={{ lat: merchant.lat, lon: merchant.lon, name: displayName }}
-			source={navigateSource}
+			source={surface}
 			class="flex flex-col items-center gap-1 text-primary dark:text-white"
 		>
 			<span
@@ -385,18 +254,13 @@ async function fetchComments(placeId: number) {
 		</a>
 
 		<button
-			onclick={() => {
-				shareMerchant(merchant.id);
-				clearTimeout(shareTimeout);
-				shareConfirm = true;
-				shareTimeout = setTimeout(() => (shareConfirm = false), 2000);
-			}}
+			onclick={() => shareLink.share(merchant.id)}
 			class="flex flex-col items-center gap-1 text-primary dark:text-white"
 		>
 			<span
 				class="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 transition-colors hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/10"
 			>
-				<Icon w="18" h="18" icon={shareConfirm ? 'check_circle' : 'share'} type="material" />
+				<Icon w="18" h="18" icon={shareLink.confirmed ? 'check_circle' : 'share'} type="material" />
 			</span>
 			<span class="text-[11px]">{$_('merchant.share')}</span>
 		</button>
@@ -408,14 +272,14 @@ async function fetchComments(placeId: number) {
 			<span
 				class="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 transition-colors hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/10"
 			>
-				<span class="text-sm font-bold">{displayCommentCount(merchant.comments, comments.length, commentsLoadedFor === merchant.id)}</span>
+				<span class="text-sm font-bold">{placeComments.count}</span>
 			</span>
 			<span class="text-[11px]">{$_('merchant.comments')}</span>
 		</a>
 	</div>
 
 	<div class="pt-3">
-		<PlacePhotos placeId={merchant.id} placeName={displayName || ""} layout="drawer" canAdd={!merchant.deleted_at} source={photoSource} />
+		<PlacePhotos placeId={merchant.id} placeName={displayName || ""} layout="drawer" canAdd={!merchant.deleted_at} source={surface} />
 	</div>
 
 	<div class="divide-y divide-gray-200 dark:divide-white/10">
@@ -438,54 +302,11 @@ async function fetchComments(placeId: number) {
 		{/if}
 
 		<div class="py-2.5">
-			<div class="flex items-center gap-2">
-				{#if merchant.verified_at}
-					<Icon
-						w="16"
-						h="16"
-						class="shrink-0 text-primary dark:text-white"
-						icon={isUpToDate ? 'verified' : 'error_outline'}
-						type="material"
-					/>
-					<span class="text-sm text-body dark:text-white">
-						{formatVerifiedHuman(merchant.verified_at, $locale)}
-					</span>
-				{:else if isLoading}
-					<Skeleton class="h-5 w-32 rounded" />
-				{:else}
-					<Icon
-						w="16"
-						h="16"
-						class="shrink-0 text-body dark:text-white/70"
-						icon="error_outline"
-						type="material"
-					/>
-					<span class="text-sm text-body dark:text-white" title={$_('verification.outdatedTooltip')}
-						>---</span
-					>
-				{/if}
-
-				{#if !isLoading && !showVerifyAsk && !merchant.deleted_at}
-					<span class="text-body dark:text-white/50">·</span>
-					<a
-						href={verifyLocationHref(String(merchant.id))}
-						onclick={() => trackEvent('verify_location_click', { source: verifySource })}
-						class="text-xs text-link transition-colors hover:text-hover"
-						title={$_('verification.helpImprove')}
-					>
-						{$_('verification.verifyLocation')}
-					</a>
-				{/if}
-			</div>
+			<PlaceVerifyRow place={merchant} {details} layout="drawer" source={surface} />
 
 			{#if showVerifyAsk}
-				<div class="mt-2 rounded-2xl border border-dashed border-gray-300 px-3.5 py-3 dark:border-white/20">
-					<p class="text-[15px] leading-5 font-semibold text-primary dark:text-white">{$_('verification.askTitle')}</p>
-					<p class="text-[13px] leading-[18px] text-body dark:text-white/70">{$_('verification.askQuestion')}</p>
-					<div class="mt-3 flex gap-2">
-						{@render verifyAnswerLink('yes', $_('verification.askYes'))}
-						{@render verifyAnswerLink('no', $_('verification.askNo'))}
-					</div>
+				<div class="mt-2">
+					<VerifyAsk placeId={merchant.id} source={surface} layout="drawer" />
 				</div>
 			{/if}
 		</div>
@@ -506,43 +327,41 @@ async function fetchComments(placeId: number) {
 	{/if}
 
 	<!-- Comments Section: always shown with its entry point, except on a deleted
-	     place without comments -->
-	{#if !merchant.deleted_at || comments.length > 0 || commentsLoading || commentsError}
-		<div class="border-t border-gray-200 pt-4 dark:border-white/10">
-			<div class="mb-2 flex items-center justify-between gap-3">
-				<span class="block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
-				{#if !merchant.deleted_at}
-					<CommentAddButton
-						elementId={String(merchant.id)}
-						source={commentSource}
-						variant="text"
-						onSuccess={handleCommentAdded}
-					/>
-				{/if}
-			</div>
-			{#if commentsLoading}
+	     place without comments. The label, the empty state, the box and the
+	     list sit 12 px apart, so the box neither runs into the hint above it
+	     nor reads as the first card of the list below it -->
+	{#if !merchant.deleted_at || !placeComments.empty}
+		<div class="flex flex-col gap-3 border-t border-gray-200 pt-4 dark:border-white/10">
+			<span class="block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
+			<CommentEntry
+				layout="drawer"
+				empty={placeComments.empty}
+				deleted={!!merchant.deleted_at}
+				elementId={String(merchant.id)}
+				source={surface}
+				onSuccess={placeComments.added}
+			/>
+			{#if placeComments.status === 'loading'}
 				<div class="space-y-2">
 					<LoadingStatus />
 					<Skeleton class="h-12 w-full rounded" />
 					<Skeleton class="h-12 w-full rounded" />
 				</div>
-			{:else if commentsError}
+			{:else if placeComments.status === 'failed'}
 				<div class="rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
 					{$_('errors.loadFailed')}
 				</div>
-			{:else if comments.length > 0}
+			{:else if placeComments.list.length > 0}
 				<div class="space-y-2">
-					{#each [...comments].reverse() as comment (comment.id)}
+					{#each placeComments.list as comment (comment.id)}
 						<MerchantComment
+							layout="drawer"
 							text={comment.text}
 							time={comment.created_at}
 							authorId={comment.user_id}
-							compact={true}
 						/>
 					{/each}
 				</div>
-			{:else}
-				<p class="text-sm text-body dark:text-white/70">{$_('comments.none')}</p>
 			{/if}
 		</div>
 	{/if}

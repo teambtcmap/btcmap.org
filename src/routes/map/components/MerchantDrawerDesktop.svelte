@@ -17,7 +17,6 @@ import { merchantDrawer } from "#lib/merchantDrawerStore.js";
 import { merchantList } from "#lib/merchantListStore.js";
 import { boost, resetBoost } from "#lib/store.js";
 import { isBoosted as checkBoosted } from "#lib/utils.js";
-import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import BoostContent from "$components/BoostContent.svelte";
 import CloseButton from "$components/CloseButton.svelte";
 import Icon from "$components/Icon.svelte";
@@ -58,7 +57,6 @@ $effect(() => {
 	}
 });
 
-const isUpToDate = $derived(checkUpToDate(merchant));
 const isBoosted = $derived(checkBoosted(merchant));
 
 let boostLoading = $state(false);
@@ -157,7 +155,6 @@ export function openDrawer(id: number) {
 				{:else}
 					<MerchantDetailsContent
 						{merchant}
-						{isUpToDate}
 						{isBoosted}
 						{boostLoading}
 						{showIssues}

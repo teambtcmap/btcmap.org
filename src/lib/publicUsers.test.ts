@@ -6,6 +6,7 @@ import api from "#lib/axios.js";
 
 import {
 	authorName,
+	commentAuthor,
 	getPublicUser,
 	resetPublicUserCache,
 	userAvatarUrl,
@@ -29,7 +30,7 @@ const apiError = (status: number) => {
 beforeEach(() => {
 	vi.clearAllMocks();
 	resetPublicUserCache();
-	vi.spyOn(console, "error").mockImplementation(() => {});
+	vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
 describe("getPublicUser", () => {
@@ -55,20 +56,23 @@ describe("getPublicUser", () => {
 		expect(api.get).toHaveBeenCalledTimes(1);
 	});
 
-	it("answers null on any other failure, and asks again next time", async () => {
+	it("rejects on any other failure, and asks again next time", async () => {
 		vi.mocked(api.get)
 			.mockRejectedValueOnce(apiError(503))
 			.mockResolvedValueOnce({ data: alice });
 
-		expect(await getPublicUser(124)).toBeNull();
+		await expect(getPublicUser(124)).rejects.toThrow();
 		expect(await getPublicUser(124)).toEqual(alice);
 		expect(api.get).toHaveBeenCalledTimes(2);
 	});
 
-	it("answers null for a response that isn't a user", async () => {
-		vi.mocked(api.get).mockResolvedValue({ data: "<html>" });
+	it("rejects a response that isn't a user, and asks again next time", async () => {
+		vi.mocked(api.get)
+			.mockResolvedValueOnce({ data: "<html>" })
+			.mockResolvedValueOnce({ data: alice });
 
-		expect(await getPublicUser(124)).toBeNull();
+		await expect(getPublicUser(124)).rejects.toThrow("unexpected response");
+		expect(await getPublicUser(124)).toEqual(alice);
 	});
 });
 
@@ -80,6 +84,33 @@ describe("authorName", () => {
 	it("falls back to the username when the display name is unset or blank", () => {
 		expect(authorName(alice)).toBe("alice");
 		expect(authorName({ ...alice, display_name: "  " })).toBe("alice");
+	});
+});
+
+describe("commentAuthor", () => {
+	it("names the author once their profile is known", () => {
+		expect(commentAuthor(124, alice)).toEqual({ kind: "user", user: alice });
+	});
+
+	it("waits while the lookup runs", () => {
+		expect(commentAuthor(124, undefined)).toEqual({ kind: "pending" });
+	});
+
+	it("reads a comment posted without a name as anonymous", () => {
+		expect(commentAuthor(undefined, undefined)).toEqual({ kind: "anonymous" });
+	});
+
+	it("reads a comment whose author is gone (404) as anonymous", () => {
+		expect(commentAuthor(7, null)).toEqual({ kind: "anonymous" });
+	});
+
+	// The author may well exist: calling them anonymous would be wrong
+	it("names no one when the lookup failed", () => {
+		expect(commentAuthor(124, "failed")).toEqual({ kind: "unknown" });
+	});
+
+	it("waits on an answer about another user, as after the drawer switched places", () => {
+		expect(commentAuthor(125, alice)).toEqual({ kind: "pending" });
 	});
 });
 

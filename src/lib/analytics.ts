@@ -128,6 +128,9 @@ type EventPayloads = {
 	merchant_name_click: undefined;
 	merchant_nearby_click: undefined;
 	merchant_profile_click: undefined;
+	// Share: the place page's (beside Save in the header, or in the action
+	// row) and the drawers' action row
+	merchant_share_click: { source: MerchantShareSource };
 	my_account_click: undefined;
 	my_comments_click: undefined;
 	my_comments_delete_cancel: undefined;
@@ -161,9 +164,13 @@ type EventPayloads = {
 	note_prompt_login_click: undefined;
 	note_visibility_change: { public: boolean };
 	opening_hours_toggle: { open: boolean; source: OpeningHoursSource };
+	place_missing_field_click: {
+		field: MissingField;
+		source: MissingFieldSource;
+	};
 	place_photo_add_click: {
 		source: PlacePhotoSource;
-		entry: "header" | "empty";
+		entry: PlacePhotoAddEntry;
 		signedIn: boolean;
 	};
 	place_photo_add_failure: {
@@ -184,7 +191,7 @@ type EventPayloads = {
 	place_photo_open: {
 		source: PlacePhotoSource;
 		index: number;
-		via: "tile" | "deeplink";
+		via: PlacePhotoOpenVia;
 	};
 	place_photo_prompt_create_account_click: undefined;
 	place_photo_prompt_login_click: undefined;
@@ -278,11 +285,23 @@ export type NavigateSource =
 export type VerifyLocationSource =
 	"map_drawer" | "area_drawer" | "issues_row" | "merchant_page" | "add_place";
 
-// The drawers that ask "still accepts bitcoin?" (verify_prompt_* breakdown).
+// The drawers that show a place's details (MerchantDetailsContent): the
+// source of every event fired from there
+export type DrawerSurface = "map_drawer" | "area_drawer";
+
+// Where a place's Share button was pressed
+export type MerchantShareSource = "header" | "actions" | DrawerSurface;
+
+// Where "still accepts bitcoin?" was asked (verify_prompt_* breakdown).
 export type VerifyPromptSource = Extract<
 	VerifyLocationSource,
-	"map_drawer" | "area_drawer"
+	"map_drawer" | "area_drawer" | "merchant_page"
 >;
+
+// The place details an "Add" link offers to fill in on OSM, and where the
+// link was (place_missing_field_click)
+export type MissingField = "hours" | "phone";
+export type MissingFieldSource = "merchant_page" | "map_drawer" | "area_drawer";
 
 // Where the week of opening hours was opened or closed
 // (opening_hours_toggle breakdown)
@@ -292,6 +311,11 @@ export type OpeningHoursSource =
 // Where the photo strip, viewer or My photos was used (funnel breakdown).
 export type PlacePhotoSource =
 	"merchant_page" | "map_drawer" | "area_drawer" | "my_photos";
+// Which Add photo was pressed: the header's, the empty row, the page grid's
+// "photo": the Add photo on the phone's lead photo (#1793)
+export type PlacePhotoAddEntry = "header" | "empty" | "grid" | "photo";
+// How the viewer opened: a tile, a ?photo= link, the page grid's All photos
+export type PlacePhotoOpenVia = "tile" | "deeplink" | "all";
 
 // Which Nostr transport signed the login or link.
 export type NostrSignMethod =

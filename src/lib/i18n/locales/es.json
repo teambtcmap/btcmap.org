@@ -215,11 +215,17 @@
 		"deletedBanner": "Este comercio ha sido eliminado.",
 		"deletedNotice": "Este comercio ha sido eliminado de BTC Map y puede que ya no acepte Bitcoin.",
 		"deletedDetail": "Los datos mostrados a continuación están desactualizados y son solo de referencia.",
+		"deletedLabel": "Eliminado",
 		"merchantName": "Nombre del comercio",
 		"address": "Dirección",
 		"copyAddress": "Copiar dirección",
 		"addressCopied": "Dirección copiada",
+		"copy": "Copiar",
+		"copied": "Copiado",
 		"openingHours": "Horario de apertura",
+		"addHours": "Añadir horario",
+		"hoursUnknown": "Horario desconocido",
+		"addPhone": "Añadir un teléfono",
 		"openNow": "Abierto ahora",
 		"closed": "Cerrado",
 		"closesAt": "Cierra a las {time}",
@@ -315,6 +321,7 @@
 	},
 	"verification": {
 		"verified": "Verificado",
+		"verifiedWhen": "Verificado: {date}",
 		"outdated": "Desactualizado",
 		"notSurveyed": "¡Esta ubicación necesita ser verificada!",
 		"verifyLocation": "Verificar Ubicación",
@@ -471,9 +478,12 @@
 	},
 	"comments": {
 		"title": "Comentarios",
-		"add": "Agregar Comentario",
 		"adding": "Comentando...",
-		"none": "Aún no hay comentarios."
+		"none": "Aún no hay comentarios.",
+		"noneHint": "¿Has estado aquí? Comparte tu experiencia.",
+		"anonymous": "Anónimo",
+		"boxPlaceholder": "Comparte tu experiencia…",
+		"boxAction": "Comentar"
 	},
 	"errorPage": {
 		"title": "BTC Map - Error",
@@ -1473,6 +1483,7 @@
 		"uploaded": "{count, plural, one {¡Gracias! Tu foto ya está publicada.} other {¡Gracias! Tus # fotos ya están publicadas.}}",
 		"uploadFailed": "{count, plural, one {No se pudo subir una foto. Inténtalo de nuevo.} other {No se pudieron subir # fotos. Inténtalo de nuevo.}}",
 		"photoAlt": "Foto {n} de {total}",
+		"allPhotos": "Todas las fotos ({count})",
 		"previous": "Foto anterior",
 		"next": "Foto siguiente",
 		"close": "Cerrar",

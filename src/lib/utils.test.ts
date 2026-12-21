@@ -23,6 +23,7 @@ import {
 	formatDistance,
 	formatLongDate,
 	formatNearbyPillCount,
+	formatVerifiedAge,
 	formatVerifiedHuman,
 	getCommunitiesAtCoordinates,
 	getGrade,
@@ -698,6 +699,18 @@ describe("formatVerifiedHuman", () => {
 		expect(formatVerifiedHuman("not a date", "de")).toBe("not a date");
 	});
 
+	it("keeps today lowercase inside a sentence", () => {
+		expect(
+			formatVerifiedHuman(at(2026, 9, 7, 8), "en", { inSentence: true }),
+		).toBe("today");
+		expect(
+			formatVerifiedHuman(at(2026, 9, 7, 8), "de", { inSentence: true }),
+		).toBe("heute");
+		expect(formatVerifiedHuman(daysAgo(3), "en", { inSentence: true })).toBe(
+			"3 days ago",
+		);
+	});
+
 	it("keeps the English wording when no locale is given", () => {
 		expect(formatVerifiedHuman(at(2026, 9, 7, 8))).toBe("Today");
 		expect(formatVerifiedHuman(daysAgo(1))).toBe("1 day ago");
@@ -765,5 +778,45 @@ describe("formatLongDate", () => {
 	it("returns undefined without a date or for one it can't read", () => {
 		expect(formatLongDate(undefined, "en")).toBeUndefined();
 		expect(formatLongDate("not a date", "en")).toBeUndefined();
+	});
+});
+
+describe("formatVerifiedAge", () => {
+	// Wednesday 7 October 2026 at noon, local time
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date(2026, 9, 7, 12, 0, 0));
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	const at = (year: number, month: number, day: number) =>
+		new Date(year, month, day, 9).toISOString();
+
+	it("returns an empty string without a date and the input for an invalid one", () => {
+		expect(formatVerifiedAge(undefined)).toBe("");
+		expect(formatVerifiedAge("not a date", "de")).toBe("not a date");
+	});
+
+	it("reads like formatVerifiedHuman in a sentence within the last 30 days", () => {
+		expect(formatVerifiedAge(at(2026, 9, 7))).toBe("today");
+		expect(formatVerifiedAge(at(2026, 9, 4))).toBe("3 days ago");
+	});
+
+	it("counts whole months past 30 days, up to two years", () => {
+		expect(formatVerifiedAge(at(2026, 7, 20))).toBe("1 month ago");
+		expect(formatVerifiedAge(at(2024, 11, 1))).toBe("22 months ago");
+	});
+
+	it("counts years from two years on", () => {
+		expect(formatVerifiedAge(at(2024, 9, 1))).toBe("2 years ago");
+		expect(formatVerifiedAge(at(2021, 3, 1))).toBe("5 years ago");
+	});
+
+	it("speaks the app language", () => {
+		expect(formatVerifiedAge(at(2024, 11, 1), "de")).toBe("vor 22 Monaten");
+		expect(formatVerifiedAge(at(2024, 11, 1), "pt-BR")).toBe("há 22 meses");
 	});
 });

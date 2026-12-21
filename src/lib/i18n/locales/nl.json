@@ -294,11 +294,17 @@
 		"deletedBanner": "Deze ondernemer is verwijderd.",
 		"deletedNotice": "Deze ondernemer is van BTC Map verwijderd en accepteert mogelijk geen Bitcoin meer.",
 		"deletedDetail": "De onderstaande gegevens zijn niet meer actueel en staan er puur ter informatie.",
+		"deletedLabel": "Verwijderd",
 		"merchantName": "Naam ondernemer",
 		"address": "Adres",
 		"copyAddress": "Adres kopiëren",
 		"addressCopied": "Adres gekopieerd",
+		"copy": "Kopiëren",
+		"copied": "Gekopieerd",
 		"openingHours": "Openingstijden",
+		"addHours": "Openingstijden toevoegen",
+		"hoursUnknown": "Openingstijden onbekend",
+		"addPhone": "Telefoonnummer toevoegen",
 		"openNow": "Nu open",
 		"closed": "Gesloten",
 		"closesAt": "Sluit {time}",
@@ -394,6 +400,7 @@
 	},
 	"verification": {
 		"verified": "Geverifieerd",
+		"verifiedWhen": "Geverifieerd: {date}",
 		"outdated": "Verouderd",
 		"notSurveyed": "Deze locatie moet worden gecontroleerd!",
 		"verifyLocation": "Verifieer locatie",
@@ -550,9 +557,12 @@
 	},
 	"comments": {
 		"title": "Reacties",
-		"add": "Reactie toevoegen",
 		"adding": "Bezig...",
-		"none": "Er zijn nog geen reacties."
+		"none": "Er zijn nog geen reacties.",
+		"noneHint": "Ben je hier geweest? Deel je ervaring.",
+		"anonymous": "Anoniem",
+		"boxPlaceholder": "Deel je ervaring…",
+		"boxAction": "Reageren"
 	},
 	"errorPage": {
 		"title": "BTC Map - Fout",
@@ -1477,6 +1487,7 @@
 		"uploaded": "{count, plural, one {Bedankt! Je foto staat online.} other {Bedankt! Je # foto's staan online.}}",
 		"uploadFailed": "{count, plural, one {Een foto kon niet worden geüpload. Probeer het opnieuw.} other {# foto's konden niet worden geüpload. Probeer het opnieuw.}}",
 		"photoAlt": "Foto {n} van {total}",
+		"allPhotos": "Alle foto's ({count})",
 		"previous": "Vorige foto",
 		"next": "Volgende foto",
 		"close": "Sluiten",

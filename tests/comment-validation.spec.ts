@@ -19,7 +19,7 @@ test.describe('Merchant comment — inline validation', () => {
 			await route.abort();
 		});
 		await page.goto(MERCHANT);
-		await page.getByRole('button', { name: 'Add Comment' }).click();
+		await page.getByRole('button', { name: 'Share your experience' }).click();
 
 		const comment = page.getByLabel('Your comment');
 		await expect(comment).toBeVisible();
