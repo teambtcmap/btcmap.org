@@ -1,13 +1,9 @@
 <script lang="ts">
-import axios from "axios";
-import { untrack } from "svelte";
-
 import type { DrawerSurface, MissingField } from "#lib/analytics.js";
 import { trackEvent } from "#lib/analytics.js";
-import { API_BASE } from "#lib/api-base.js";
-import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import { missingFieldAsks } from "#lib/missingField.js";
+import { createPlaceComments } from "#lib/placeComments.svelte.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { Place } from "#lib/types.js";
@@ -35,7 +31,6 @@ import Skeleton from "$components/Skeleton.svelte";
 import VerifyAsk from "$components/VerifyAsk.svelte";
 
 import { resolve } from "$app/paths";
-import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 
 type Props = {
 	merchant: Place;
@@ -99,96 +94,10 @@ const asks = $derived(missingFieldAsks(merchant, details));
 
 const shareLink = createShareConfirm(() => surface);
 
-// Comments state
-let comments = $state<PlaceComment[]>([]);
-let commentsLoading = $state(false);
-let commentsError = $state(false);
-// Plain variables: the fetch guard reads them, but writing them must not
-// re-run the effect below.
-let lastFetchedId: number | null = null;
-// The place a comment was just posted for from this drawer. Its record still
-// says 0 comments (see drawerComments.ts), so the effect below must not wipe
-// the list that was just fetched.
-let addedForId: number | null = null;
-// The place `comments` was fetched for: lifts the chip count past a stale record
-let commentsLoadedFor = $state<number | null>(null);
-let abortController: AbortController | null = null;
-
-// Non-retrying axios instance for fast fail
-const fastApi = axios.create({ timeout: 5000 });
-
-// Fetch comments when merchant changes (with proper guards). `.pre` keeps the
-// legacy `$:` timing: it runs before the first render, so the loading
-// skeleton shows from the first paint.
-$effect.pre(() => {
-	const id = merchant?.id;
-	if (addedForId !== null && addedForId !== id) addedForId = null;
-	const plan = planCommentsSync({
-		id,
-		count: merchant?.comments,
-		lastFetchedId,
-		addedForId,
-	});
-	if (plan === "fetch" && id !== undefined) {
-		untrack(() => fetchComments(id));
-	} else if (plan === "clear") {
-		// Skip fetch if no comments exist. A request still in flight for the
-		// previous place must not repopulate the list.
-		abortController?.abort();
-		abortController = null;
-		comments = [];
-		commentsLoading = false;
-		commentsError = false;
-		lastFetchedId = null;
-		commentsLoadedFor = null;
-	}
-});
-
-// A comment was published from this drawer: show it without a reload
-function handleCommentAdded() {
-	addedForId = merchant.id;
-	fetchComments(merchant.id);
-}
-
-async function fetchComments(placeId: number) {
-	// Cancel any pending request
-	if (abortController) {
-		abortController.abort();
-	}
-	const controller = new AbortController();
-	abortController = controller;
-
-	commentsLoading = true;
-	commentsError = false;
-	lastFetchedId = placeId;
-	commentsLoadedFor = null;
-
-	try {
-		const response = await fastApi.get(
-			`${API_BASE}/v4/places/${placeId}/comments`,
-			{ signal: controller.signal },
-		);
-		// Validate response is an array
-		if (Array.isArray(response.data)) {
-			comments = response.data;
-			commentsLoadedFor = placeId;
-		} else {
-			comments = [];
-			commentsError = true;
-		}
-	} catch (err) {
-		if (axios.isCancel(err)) return;
-		console.error("Error fetching comments:", err);
-		commentsError = true;
-	} finally {
-		// Only the latest request owns the loading state: a cancelled one must
-		// not clear it (or the controller) of the request that replaced it
-		if (abortController === controller) {
-			commentsLoading = false;
-			abortController = null;
-		}
-	}
-}
+const placeComments = createPlaceComments(
+	() => merchant?.id,
+	() => merchant?.comments,
+);
 </script>
 
 {#snippet addFieldRow(field: MissingField, icon: string, editUrl: string)}
@@ -363,7 +272,7 @@ async function fetchComments(placeId: number) {
 			<span
 				class="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 transition-colors hover:bg-gray-50 dark:border-white/20 dark:hover:bg-white/10"
 			>
-				<span class="text-sm font-bold">{displayCommentCount(merchant.comments, comments.length, commentsLoadedFor === merchant.id)}</span>
+				<span class="text-sm font-bold">{placeComments.count}</span>
 			</span>
 			<span class="text-[11px]">{$_('merchant.comments')}</span>
 		</a>
@@ -421,30 +330,30 @@ async function fetchComments(placeId: number) {
 	     place without comments. The label, the empty state, the box and the
 	     list sit 12 px apart, so the box neither runs into the hint above it
 	     nor reads as the first card of the list below it -->
-	{#if !merchant.deleted_at || comments.length > 0 || commentsLoading || commentsError}
+	{#if !merchant.deleted_at || !placeComments.empty}
 		<div class="flex flex-col gap-3 border-t border-gray-200 pt-4 dark:border-white/10">
 			<span class="block text-xs text-mapLabel dark:text-white/70">{$_('merchant.comments')}</span>
 			<CommentEntry
 				layout="drawer"
-				empty={!commentsLoading && !commentsError && comments.length === 0}
+				empty={placeComments.empty}
 				deleted={!!merchant.deleted_at}
 				elementId={String(merchant.id)}
 				source={surface}
-				onSuccess={handleCommentAdded}
+				onSuccess={placeComments.added}
 			/>
-			{#if commentsLoading}
+			{#if placeComments.status === 'loading'}
 				<div class="space-y-2">
 					<LoadingStatus />
 					<Skeleton class="h-12 w-full rounded" />
 					<Skeleton class="h-12 w-full rounded" />
 				</div>
-			{:else if commentsError}
+			{:else if placeComments.status === 'failed'}
 				<div class="rounded-lg bg-red-100 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-300">
 					{$_('errors.loadFailed')}
 				</div>
-			{:else if comments.length > 0}
+			{:else if placeComments.list.length > 0}
 				<div class="space-y-2">
-					{#each [...comments].reverse() as comment (comment.id)}
+					{#each placeComments.list as comment (comment.id)}
 						<MerchantComment
 							layout="drawer"
 							text={comment.text}
