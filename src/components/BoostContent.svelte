@@ -264,7 +264,7 @@ const generateInvoice = () => {
 		</p>
 
 		<PrimaryButton
-			style="w-full rounded-xl p-3 {!selectedBoost ? 'opacity-50 hover:bg-link' : ''}"
+			style="w-full rounded-xl p-3 {!selectedBoost ? 'opacity-50 hover:!bg-action' : ''}"
 			disabled={!selectedBoost || loading}
 			{loading}
 			onclick={generateInvoice}

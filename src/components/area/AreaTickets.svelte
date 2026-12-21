@@ -77,7 +77,7 @@ $: totalTickets = add.length + verify.length + community.length;
 							? 'rounded-t md:rounded-l md:rounded-tr-none'
 							: i === ticketTypes.length - 1
 								? 'rounded-b md:rounded-r md:rounded-bl-none'
-								: ''} {showTypeIndex === i ? 'bg-link text-white' : ''} transition-colors"
+								: ''} {showTypeIndex === i ? 'bg-action text-white dark:bg-white dark:text-primary' : ''} transition-colors"
 						on:click={() => (showTypeIndex = i)}
 						disabled={!filteredTickets.length || ticketError || ticketMaintenance}
 					>

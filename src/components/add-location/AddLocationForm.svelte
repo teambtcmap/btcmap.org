@@ -647,7 +647,7 @@ onMount(() => {
 								bind:this={movePinButton}
 								type="button"
 								onclick={onmovepin}
-								class="relative inline-flex h-[34px] items-center gap-1.5 rounded-full border border-link px-3 text-[13px] font-semibold whitespace-nowrap text-link transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-link hover:text-white focus:outline-link"
+								class="relative inline-flex h-[34px] items-center gap-1.5 rounded-full border border-link px-3 text-[13px] font-semibold whitespace-nowrap text-link transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-action hover:text-white focus:outline-link"
 							>
 								<Icon type="material" icon="my_location" w="15" h="15" />
 								{$_('addLocation.movePin')}

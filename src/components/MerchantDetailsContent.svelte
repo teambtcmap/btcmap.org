@@ -236,7 +236,7 @@ async function fetchComments(placeId: number) {
 	<a
 		href={verifyLocationHref(String(merchant.id), answer)}
 		onclick={() => answerVerify(answer)}
-		class="flex-1 rounded-full border border-link px-4 py-1.5 text-center text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+		class="flex-1 rounded-full border border-link px-4 py-1.5 text-center text-sm font-semibold text-link transition-colors hover:bg-action hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
 	>
 		{label}
 	</a>

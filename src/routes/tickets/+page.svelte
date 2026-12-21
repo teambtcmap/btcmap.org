@@ -104,7 +104,7 @@ const isMaintenance = data.maintenance ?? false;
 								? 'rounded-t md:rounded-l md:rounded-tr-none'
 								: type === 'Community'
 									? 'rounded-b md:rounded-r md:rounded-bl-none'
-									: ''} {showType === type ? 'bg-link text-white' : ''} transition-colors"
+									: ''} {showType === type ? 'bg-action text-white dark:bg-white dark:text-primary' : ''} transition-colors"
 							on:click={() => (showType = type)}>{$_(`maintain.${type.toLowerCase()}`)}</button
 						>
 					{/each}

@@ -22,8 +22,14 @@ export default {
 			colors: {
 				primary: '#144046',
 				body: '#3E6267',
-				link: '#0099AF',
-				hover: '#00B7D2',
+				// Text links: a darker teal on light surfaces, the brand teal on
+				// dark ones, so both reach 4.5:1 on the page background (app.css)
+				link: 'var(--link)',
+				hover: 'var(--link-hover)',
+				// Fills behind white text (buttons, pills, badges): 5.8:1 with
+				// white in both themes, where the brand teal gave 3.4:1
+				action: '#00707F',
+				actionHover: '#005F6D',
 				highlight: '#051173',
 				input: '#BDD2D4',
 				teal: '#E4EBEC',

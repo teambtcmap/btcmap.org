@@ -43,7 +43,7 @@ afterNavigate(() => {
 						href={link.url}
 						target={link.external ? '_blank' : null}
 						rel={link.rel || (link.external ? 'noopener noreferrer' : null)}
-						class="flex w-full items-center justify-center bg-link p-4 text-center text-xl font-semibold text-white transition-colors hover:bg-hover {i ===
+						class="flex w-full items-center justify-center bg-action p-4 text-center text-xl font-semibold text-white transition-colors hover:bg-actionHover {i ===
 						0
 							? 'rounded-t-2xl'
 							: i === links.length - 1

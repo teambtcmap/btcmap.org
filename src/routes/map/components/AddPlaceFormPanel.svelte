@@ -153,7 +153,7 @@ $effect(() => {
 							href={osmEditUrl(coords.lat, coords.long)}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="mt-2 inline-block rounded-full border border-link px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white focus:outline-link"
+							class="mt-2 inline-block rounded-full border border-link px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-action hover:text-white focus:outline-link"
 							onclick={() => trackEvent('add_place_osm_edit_click')}
 						>
 							{$_('addLocation.osmForkCta')}

@@ -8,6 +8,16 @@
 }
 
 @layer base {
+	:root {
+		--link: #00707f;
+		--link-hover: #005f6d;
+	}
+
+	.dark {
+		--link: #0099af;
+		--link-hover: #00b7d2;
+	}
+
 	html {
 		font-family: Manrope, sans-serif;
 		@apply text-base;

@@ -74,7 +74,7 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 				{#if t.count}
 					<span
 						class="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold {tab === t.key
-							? 'bg-link text-white'
+							? 'bg-action text-white'
 							: 'bg-gray-200 text-body dark:bg-white/10 dark:text-white/60'}"
 					>
 						{t.count}

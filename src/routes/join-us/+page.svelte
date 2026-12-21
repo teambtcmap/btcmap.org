@@ -154,7 +154,7 @@ const steps: Step[] = $derived([
 			>
 				<div class="flex items-start gap-4">
 					<span
-						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-link font-semibold text-white"
+						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action font-semibold text-white"
 						aria-hidden="true"
 					>
 						{index + 1}
@@ -176,7 +176,7 @@ const steps: Step[] = $derived([
 										target={link.external ? '_blank' : undefined}
 										rel={link.external ? 'noopener noreferrer' : undefined}
 										class={link.button
-											? 'rounded-full bg-link px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-hover'
+											? 'rounded-full bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-actionHover'
 											: 'font-semibold text-link hover:text-hover'}
 										onclick={track(link.target)}
 									>

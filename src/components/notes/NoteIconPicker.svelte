@@ -60,7 +60,7 @@ const move = (event: KeyboardEvent, index: number) => {
 				onclick={() => (value = icon)}
 				onkeydown={(event) => move(event, index)}
 				class="flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-50 {selected
-					? 'bg-link text-white'
+					? 'bg-action text-white dark:bg-white dark:text-primary'
 					: 'bg-gray-100 text-primary hover:bg-gray-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'}"
 			>
 				<NoteGlyph {icon} class="h-5 w-5" />

@@ -122,7 +122,7 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 				href={PLEB_TIER_CTA}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="inline-block rounded-xl bg-link px-6 py-3 font-semibold text-white transition-colors hover:bg-hover"
+				class="inline-block rounded-xl bg-action px-6 py-3 font-semibold text-white transition-colors hover:bg-actionHover"
 			>
 				{$_("supporters.individual.cta")}
 			</a>
@@ -144,7 +144,7 @@ const plebTier = sponsorshipTiers.find((t) => t.level === "Pleb")!;
 			</p>
 			<a
 				href="mailto:hello@btcmap.org?subject=Sponsorship%20enquiry"
-				class="inline-block rounded-xl bg-link px-6 py-3 font-semibold text-white transition-colors hover:bg-hover"
+				class="inline-block rounded-xl bg-action px-6 py-3 font-semibold text-white transition-colors hover:bg-actionHover"
 			>
 				{$_("supporters.supporters.becomeSponsor")}
 			</a>

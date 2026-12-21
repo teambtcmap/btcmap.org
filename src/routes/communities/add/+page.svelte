@@ -290,7 +290,7 @@ onMount(async () => {
 								loading={searchLoading}
 								disabled={!canSearch}
 								style="{queryBlank
-									? 'opacity-50 hover:bg-link'
+									? 'opacity-50 hover:!bg-action'
 									: ''} w-full md:w-[210px] py-3 rounded-xl"
 							>
 								{$_('forms.searchButton')}

@@ -43,7 +43,7 @@ let {
 }: Props = $props();
 
 const baseStyles =
-	"block bg-link text-center font-semibold text-white hover:bg-hover transition-colors";
+	"block bg-action text-center font-semibold text-white hover:bg-actionHover transition-colors";
 
 const combinedStyles = $derived(`${baseStyles} ${style}`);
 const isBusy = $derived(loading || busy);
