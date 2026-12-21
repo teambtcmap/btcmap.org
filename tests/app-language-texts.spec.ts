@@ -2,7 +2,13 @@ import type { Page, Route } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import type { ApiLeaderboardArea, Area } from '#lib/types.js';
-import { expectToast, fulfillJson, saveLanguage, stubMapData } from './helpers';
+import {
+	expectToast,
+	fulfillJson,
+	saveLanguage,
+	stubMapData,
+	waitForMarkersToLoad
+} from './helpers';
 
 // The last English texts of #1099, with German saved as the app language.
 // Hermetic but for the area page, which loads its area on the server, as in
@@ -73,6 +79,8 @@ test.describe('Texts in the app language', () => {
 			fulfillJson(route, route.request().url().includes('updated_since=2022-01-01') ? COMMUNITIES : [])
 		);
 		await page.goto('/map#17/42.2762511/42.7024218');
+		// The rail waits for the map style; the pins need it too
+		await waitForMarkersToLoad(page, { skipApiWait: true });
 
 		const more = page.getByRole('link', {
 			name: 'Alle Communities auf der Communitykarte ansehen',
