@@ -9,13 +9,15 @@ import Icon from "$components/Icon.svelte";
 
 // Survey date and the "Verify Location" link, like the map drawer
 // (MerchantDetailsContent). The link stays in every state, so a visitor can
-// always verify. The drawer's "still accepts bitcoin?" ask (#1620) sits
+// always verify, except on a deleted place, which keeps only the survey date.
+// The drawer's "still accepts bitcoin?" ask (#1620) sits
 // under the page's comment box instead (#1793).
 type Props = {
 	place: Pick<Place, "id" | "verified_at">;
+	canVerify?: boolean;
 };
 
-let { place }: Props = $props();
+let { place, canVerify = true }: Props = $props();
 
 const verifiedAt = $derived(place.verified_at);
 const upToDate = $derived(isRecentlyVerified(verifiedAt));
@@ -45,13 +47,15 @@ const href = $derived(verifyLocationHref(String(place.id)));
 		<span class="text-sm text-body dark:text-white">{$_('verification.notSurveyed')}</span>
 	{/if}
 
-	<span class="text-body dark:text-white/50">·</span>
-	<a
-		href={href}
-		onclick={() => trackEvent('verify_location_click', { source: 'merchant_page' })}
-		class="text-sm font-semibold text-link transition-colors hover:text-hover"
-		title={$_('verification.helpImprove')}
-	>
-		{$_('verification.verifyLocation')}
-	</a>
+	{#if canVerify}
+		<span class="text-body dark:text-white/50">·</span>
+		<a
+			href={href}
+			onclick={() => trackEvent('verify_location_click', { source: 'merchant_page' })}
+			class="text-sm font-semibold text-link transition-colors hover:text-hover"
+			title={$_('verification.helpImprove')}
+		>
+			{$_('verification.verifyLocation')}
+		</a>
+	{/if}
 </div>

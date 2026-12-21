@@ -208,16 +208,6 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	<meta name="twitter:image" content={ogImage} />
 </svelte:head>
 
-{#if data.placeData.deleted_at}
-	<div class="bg-red-600 py-4 text-center text-white">
-		<p class="text-lg font-semibold">
-			<Icon w="20" h="20" class="mr-2 inline-block text-white" icon="skull" type="material" />
-			{$_('merchant.deletedNotice')}
-		</p>
-		<p class="mt-1 text-sm">{$_('merchant.deletedDetail')}</p>
-	</div>
-{/if}
-
 <!-- One column on the phone, in DOM order, so focus follows what you see
      (map first, #1790). A place the server found photos for leads with them
      instead, and the map shrinks to a strip with the address below the
@@ -245,6 +235,17 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	{/if}
 
 	<div class="lg:col-span-2 lg:row-start-1 lg:mb-2">
+		{#if data.placeData.deleted_at}
+			<!-- In the content column, rounded like the page's other cards -->
+			<div class="mb-6 rounded-2xl bg-red-600 p-4 text-center text-white md:mb-8">
+				<p class="text-lg font-semibold">
+					<Icon w="20" h="20" class="mr-2 inline-block text-white" icon="skull" type="material" />
+					{$_('merchant.deletedNotice')}
+				</p>
+				<p class="mt-1 text-sm">{$_('merchant.deletedDetail')}</p>
+			</div>
+		{/if}
+
 		<MerchantHeader
 			id={data.id}
 			name={displayName}
@@ -320,19 +321,21 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<!-- Last surveyed / verify -->
+		<!-- Last surveyed / verify; a deleted place can't be verified or boosted -->
 		<div>
-			<MerchantVerifyRow place={data.placeData} />
+			<MerchantVerifyRow place={data.placeData} canVerify={!deletedAt} />
 		</div>
 
-		<div>
-			<BoostCard
-				boosted={!!boosted}
-				boostedUntil={boosted}
-				loading={boostLoading}
-				onClick={handleBoost}
-			/>
-		</div>
+		{#if !deletedAt}
+			<div>
+				<BoostCard
+					boosted={!!boosted}
+					boostedUntil={boosted}
+					loading={boostLoading}
+					onClick={handleBoost}
+				/>
+			</div>
+		{/if}
 
 		<!-- Unboxed: the sidebar's facts are set apart by whitespace and the
 		     rules between their rows, not a card around them -->
