@@ -11,9 +11,7 @@ import { missingFieldAsks } from "#lib/missingField.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { Place } from "#lib/types.js";
-import { formatVerifiedAge, formatVerifiedHuman } from "#lib/utils.js";
 import { shouldAskVerify } from "#lib/verifyAsk.js";
-import { verifyLocationHref } from "#lib/verifyLocation.js";
 import { websiteLink } from "#lib/websiteLink.js";
 import AddFieldLink from "$components/AddFieldLink.svelte";
 import BoostCard from "$components/BoostCard.svelte";
@@ -31,6 +29,7 @@ import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
+import PlaceVerifyRow from "$components/PlaceVerifyRow.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 import VerifyAsk from "$components/VerifyAsk.svelte";
@@ -40,7 +39,6 @@ import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 
 type Props = {
 	merchant: Place;
-	isUpToDate: boolean;
 	isBoosted: boolean;
 	boostLoading: boolean;
 	onBoostClick: () => void;
@@ -58,7 +56,6 @@ type Props = {
 };
 let {
 	merchant,
-	isUpToDate,
 	isBoosted,
 	boostLoading,
 	onBoostClick,
@@ -396,54 +393,7 @@ async function fetchComments(placeId: number) {
 		{/if}
 
 		<div class="py-2.5">
-			<div class="flex items-center gap-2">
-				{#if merchant.verified_at}
-					<Icon
-						w="16"
-						h="16"
-						class="shrink-0 {isUpToDate ? 'text-primary dark:text-white' : 'text-amber-700 dark:text-amber-400'}"
-						icon={isUpToDate ? 'verified' : 'error_outline'}
-						type="material"
-					/>
-					<span class="text-sm text-body dark:text-white">
-						<!-- A stale date reads as its age: "22 months ago" -->
-						{$_('verification.verifiedWhen', {
-							values: {
-								date: isUpToDate
-									? formatVerifiedHuman(merchant.verified_at, $locale, {
-										inSentence: true,
-									})
-									: formatVerifiedAge(merchant.verified_at, $locale),
-							},
-						})}
-					</span>
-				{:else if isLoading}
-					<Skeleton class="h-5 w-32 rounded" />
-				{:else}
-					<Icon
-						w="16"
-						h="16"
-						class="shrink-0 text-body dark:text-white/70"
-						icon="error_outline"
-						type="material"
-					/>
-					<span class="text-sm text-body dark:text-white" title={$_('verification.outdatedTooltip')}
-						>---</span
-					>
-				{/if}
-
-				{#if !isLoading && !showVerifyAsk && !merchant.deleted_at}
-					<span class="text-body dark:text-white/50">·</span>
-					<a
-						href={verifyLocationHref(String(merchant.id))}
-						onclick={() => trackEvent('verify_location_click', { source: surface })}
-						class="text-xs text-link transition-colors hover:text-hover"
-						title={$_('verification.helpImprove')}
-					>
-						{$_('verification.verifyLocation')}
-					</a>
-				{/if}
-			</div>
+			<PlaceVerifyRow place={merchant} {details} layout="drawer" source={surface} />
 
 			{#if showVerifyAsk}
 				<div class="mt-2">

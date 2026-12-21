@@ -31,6 +31,7 @@ import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
+import PlaceVerifyRow from "$components/PlaceVerifyRow.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 import ShowTags from "$components/ShowTags.svelte";
 import TaggingIssues from "$components/TaggingIssues.svelte";
@@ -43,7 +44,6 @@ import MerchantHeader from "./components/MerchantHeader.svelte";
 import MerchantMapCard from "./components/MerchantMapCard.svelte";
 import MerchantNearby from "./components/MerchantNearby.svelte";
 import MerchantTabs from "./components/MerchantTabs.svelte";
-import MerchantVerifyRow from "./components/MerchantVerifyRow.svelte";
 import TaggerTools from "./components/TaggerTools.svelte";
 import { browser } from "$app/env";
 import { refreshAll } from "$app/navigation";
@@ -327,7 +327,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 		<!-- Last surveyed / verify; a deleted place can't be verified or boosted -->
 		<div>
-			<MerchantVerifyRow place={data.placeData} canVerify={!deletedAt} />
+			<PlaceVerifyRow place={data.placeData} details={DETAILS_LOADED} layout="page" source="merchant_page" />
 		</div>
 
 		{#if !deletedAt}

@@ -324,7 +324,6 @@ export function openDrawer(id: number) {
 						{:else}
 							<MerchantDetailsContent
 								{merchant}
-								{isUpToDate}
 								{isBoosted}
 								{boostLoading}
 								{showIssues}
