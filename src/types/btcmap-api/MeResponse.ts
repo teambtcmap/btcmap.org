@@ -17,4 +17,12 @@ geofence: Array<number>,
  * Bech32 npub (`npub1...`) of the Nostr identity linked to this user,
  * or `null` when no pubkey is linked.
  */
-npub: string | null, };
+npub: string | null, 
+/**
+ * Numeric OpenStreetMap user id linked to this account, or `null`.
+ */
+osm_id: number | null, 
+/**
+ * OpenStreetMap display name cached at link/login time.
+ */
+osm_username: string | null, };

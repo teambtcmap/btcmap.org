@@ -18,4 +18,8 @@ place_osm_id?: string,
 /**
  * Free-form description of the event.
  */
-description?: string, };
+description?: string, 
+/**
+ * Free-form event category. Defaults to `other` when omitted or blank.
+ */
+type?: string, };
