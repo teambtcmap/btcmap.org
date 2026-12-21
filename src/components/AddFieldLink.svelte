@@ -5,7 +5,7 @@ import { _ } from "#lib/i18n/index.js";
 
 // "Add opening hours" / "Add a phone number" in place of a missing detail
 // (#1793), opening the OSM editor in a new tab. Whether to show it at all is
-// shouldAskMissingField's call (src/lib/missingField.ts).
+// missingFieldAsks's call (src/lib/missingField.ts).
 
 type Props = {
 	field: MissingField;

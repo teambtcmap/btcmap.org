@@ -7,7 +7,7 @@ import { trackEvent } from "#lib/analytics.js";
 import { API_BASE } from "#lib/api-base.js";
 import { displayCommentCount, planCommentsSync } from "#lib/drawerComments.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
-import { shouldAskMissingField } from "#lib/missingField.js";
+import { missingFieldAsks } from "#lib/missingField.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { Place } from "#lib/types.js";
@@ -70,9 +70,8 @@ let {
 
 // #1620: a place not verified in a year asks "still accepts bitcoin?" in
 // place of the small verify link
-const showVerifyAsk = $derived(
-	shouldAskVerify(merchant, { loading: isLoading, failed: detailsFailed }),
-);
+const details = $derived({ loading: isLoading, failed: detailsFailed });
+const showVerifyAsk = $derived(shouldAskVerify(merchant, details));
 
 const displayName = $derived(
 	nameInLanguage(
@@ -98,17 +97,8 @@ const osmEditUrl = $derived(
 		`https://www.openstreetmap.org/node/${merchant.id}`,
 );
 
-// Missing hours or phone read "Add …" once the details are in (#1793).
-// Only with the API's own editor link: the fallbacks above can be the OSM
-// viewer, or a node URL built from BTC Map's id, which is no OSM node.
-const addFieldUrl = $derived(
-	shouldAskMissingField(merchant, merchant.osm_edit_url, {
-		loading: isLoading,
-		failed: detailsFailed,
-	})
-		? merchant.osm_edit_url
-		: undefined,
-);
+// Missing hours or phone read "Add …" once the details are in (#1793)
+const asks = $derived(missingFieldAsks(merchant, details));
 
 const shareLink = createShareConfirm(() => surface);
 
@@ -286,8 +276,8 @@ async function fetchComments(placeId: number) {
 				/>
 			</div>
 		</div>
-	{:else if addFieldUrl}
-		{@render addFieldRow('hours', 'schedule', addFieldUrl)}
+	{:else if asks.hours}
+		{@render addFieldRow('hours', 'schedule', asks.hours)}
 	{/if}
 
 	{#if phone}
@@ -303,8 +293,8 @@ async function fetchComments(placeId: number) {
 				{phone}
 			</a>
 		</div>
-	{:else if addFieldUrl}
-		{@render addFieldRow('phone', 'phone', addFieldUrl)}
+	{:else if asks.phone}
+		{@render addFieldRow('phone', 'phone', asks.phone)}
 	{/if}
 
 	{#if website}
