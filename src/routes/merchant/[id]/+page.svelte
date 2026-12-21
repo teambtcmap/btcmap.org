@@ -13,6 +13,7 @@ import {
 } from "#lib/merchantMeta.js";
 import { missingFieldAsks } from "#lib/missingField.js";
 import { getOpenStatus } from "#lib/openingHoursStatus.js";
+import { newestFirst } from "#lib/placeComments.svelte.js";
 import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
 import { placeCategoryKey, placeFeatures } from "#lib/placeKind.js";
@@ -373,7 +374,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 				{/if}
 				{#if comments && comments.length}
 					<div class="space-y-4">
-						{#each [...comments].reverse() as comment (comment.id)}
+						{#each newestFirst(comments) as comment (comment.id)}
 							<MerchantComment
 								layout="page"
 								commentId={comment.id}
