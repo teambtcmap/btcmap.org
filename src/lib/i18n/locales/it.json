@@ -559,9 +559,9 @@
 		"title": "Commenti",
 		"adding": "Invio commento...",
 		"none": "Ancora nessun commento.",
-		"noneHint": "Sei stato qui? Racconta per primo com'è andato il pagamento.",
+		"noneHint": "Sei stato qui? Condividi la tua esperienza.",
 		"anonymous": "Anonimo",
-		"boxPlaceholder": "Racconta com'è andato il pagamento…",
+		"boxPlaceholder": "Condividi la tua esperienza…",
 		"boxAction": "Commenta"
 	},
 	"errorPage": {

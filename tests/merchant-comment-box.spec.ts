@@ -19,7 +19,7 @@ test.describe('Merchant page — comment box hint', () => {
 	});
 
 	const commentBox = (page: import('@playwright/test').Page) =>
-		page.getByRole('button', { name: 'Share how paying went…' });
+		page.getByRole('button', { name: 'Share your experience…' });
 
 	test('signed out, the hint says comments are anonymous, and the fee', async ({ page }) => {
 		await page.goto(MERCHANT_URL);

@@ -559,9 +559,9 @@
 		"title": "Reacties",
 		"adding": "Bezig...",
 		"none": "Er zijn nog geen reacties.",
-		"noneHint": "Ben je hier geweest? Vertel als eerste hoe het betalen ging.",
+		"noneHint": "Ben je hier geweest? Deel je ervaring.",
 		"anonymous": "Anoniem",
-		"boxPlaceholder": "Vertel hoe het betalen ging…",
+		"boxPlaceholder": "Deel je ervaring…",
 		"boxAction": "Reageren"
 	},
 	"errorPage": {
