@@ -128,6 +128,9 @@ type EventPayloads = {
 	merchant_name_click: undefined;
 	merchant_nearby_click: undefined;
 	merchant_profile_click: undefined;
+	// Share: the place page's (beside Save in the header, or in the action
+	// row) and the drawers' action row
+	merchant_share_click: { source: MerchantShareSource };
 	my_account_click: undefined;
 	my_comments_click: undefined;
 	my_comments_delete_cancel: undefined;
@@ -286,6 +289,9 @@ export type VerifyLocationSource =
 // source of every event fired from there
 export type DrawerSurface = "map_drawer" | "area_drawer";
 
+// Where a place's Share button was pressed
+export type MerchantShareSource = "header" | "actions" | DrawerSurface;
+
 // Where "still accepts bitcoin?" was asked (verify_prompt_* breakdown).
 export type VerifyPromptSource = Extract<
 	VerifyLocationSource,
@@ -306,7 +312,8 @@ export type OpeningHoursSource =
 export type PlacePhotoSource =
 	"merchant_page" | "map_drawer" | "area_drawer" | "my_photos";
 // Which Add photo was pressed: the header's, the empty row, the page grid's
-export type PlacePhotoAddEntry = "header" | "empty" | "grid";
+// "photo": the Add photo on the phone's lead photo (#1793)
+export type PlacePhotoAddEntry = "header" | "empty" | "grid" | "photo";
 // How the viewer opened: a tile, a ?photo= link, the page grid's All photos
 export type PlacePhotoOpenVia = "tile" | "deeplink" | "all";
 

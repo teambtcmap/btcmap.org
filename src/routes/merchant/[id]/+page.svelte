@@ -11,12 +11,17 @@ import {
 	merchantCanonicalUrl,
 	merchantMetaDescription,
 } from "#lib/merchantMeta.js";
+import { shouldAskMissingField } from "#lib/missingField.js";
+import { getOpenStatus } from "#lib/openingHoursStatus.js";
+import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
 import { placeCategoryKey, placeFeatures } from "#lib/placeKind.js";
 import { nameInLanguage } from "#lib/placeName.js";
 import { placesById, resetBoost } from "#lib/store.js";
 import type { MerchantActivityEvent, MerchantPageData } from "#lib/types.js";
 import { isBoosted } from "#lib/utils.js";
+import { shouldAskVerify } from "#lib/verifyAsk.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import Boost from "$components/Boost.svelte";
 import BoostCard from "$components/BoostCard.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
@@ -26,8 +31,10 @@ import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
+import SaveButton from "$components/SaveButton.svelte";
 import ShowTags from "$components/ShowTags.svelte";
 import TaggingIssues from "$components/TaggingIssues.svelte";
+import VerifyAsk from "$components/VerifyAsk.svelte";
 
 import MerchantActionChips from "./components/MerchantActionChips.svelte";
 import MerchantDetailsPanel from "./components/MerchantDetailsPanel.svelte";
@@ -68,6 +75,17 @@ $: hasPaymentPill =
 	data.osmTags?.["payment:onchain"] === "yes" ||
 	data.osmTags?.["payment:lightning"] === "yes" ||
 	data.osmTags?.["payment:lightning_contactless"] === "yes";
+// No hours: the Accepts card says so and links to the editor, like the
+// sidebar's hours row (#1793)
+$: addHoursUrl =
+	!hours &&
+	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
+		? data.osmEditUrl
+		: undefined;
+// Hours the parser can't read show no state, so they don't hold the card open
+$: hasOpenStatus = !!getOpenStatus(hours, { lat: data.lat, lon: data.lon });
+// "Been here recently?" (#1620) under the comment box (#1793)
+$: showVerifyAsk = shouldAskVerify(data.placeData, DETAILS_LOADED);
 $: lat = data.lat;
 $: long = data.lon;
 $: merchantEvents = data.activity;
@@ -84,6 +102,9 @@ $: deletedAt = data.placeData.deleted_at;
 // The phone leads with the photos when the server found some; a removed
 // place keeps the map on top, under its notice
 $: photosLead = data.photoCount > 0 && !deletedAt;
+// The phone's Save rides on the lead photo while there is one to ride on.
+// Unknown on the server: the photos the server counted are assumed to load.
+let photosCarrySave: boolean | undefined;
 
 // Both /merchant/<id> and /merchant/<osm type>:<osm id> name the numeric URL
 $: canonicalUrl = merchantCanonicalUrl(data.placeData.id);
@@ -202,18 +223,24 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
      instead, and the map shrinks to a strip with the address below the
      actions (#1779); decided once per load, so an upload or a failed image
      doesn't move the page. At lg+ (#1793) the header and photos run across
-     the page, then a wide column for what people do and write and a 360 px
-     sidebar for the facts. The wide column's parts are grid items in rows
-     3 to 5; the sidebar is one item spanning rows 3 to 6, whose last row
-     (1fr) takes up its extra height so the wide column's rows stay tight.
+     the page, then a wide column for what people do and write and a 344 px
+     sidebar for the facts, 64 px apart and at most 1088 px wide in all, so
+     the text lines stay short and the columns breathe. The wide column's
+     parts are grid items in rows 3 to 5; the sidebar is one item spanning
+     rows 3 to 6, whose last row (1fr) takes up its extra height so the wide
+     column's rows stay tight.
      Below lg the sidebar dissolves (`contents`) between the actions and the
      tabs. Not sticky: the sidebar is taller than a laptop screen. -->
 <div
-	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-6"
+	class="my-10 flex flex-col gap-4 text-left md:my-16 lg:mx-auto lg:grid lg:max-w-[1088px] lg:grid-cols-[minmax(0,1fr)_344px] lg:grid-rows-[auto_auto_auto_auto_auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6"
 >
 	{#if photosLead}
 		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
-			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
+			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} bind:carriesAction={photosCarrySave}>
+				{#snippet photoAction()}
+					<SaveButton id={Number(data.id)} type="place" variant="photo" class="!mx-0 !w-auto" />
+				{/snippet}
+			</PlacePhotos>
 		</section>
 	{/if}
 
@@ -227,6 +254,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			icon={heroIcon}
 			boosted={!!boosted}
 			deleted={!!deletedAt}
+			saveOnPhoto={photosLead && photosCarrySave !== false}
 		/>
 	</div>
 
@@ -237,7 +265,9 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 	{/if}
 
 	<div class="space-y-4 lg:col-start-1 lg:row-start-3">
-		{#if hasPaymentPill || companionAppUrl}
+		<!-- What it takes and whether it's open now (#1793): the state at the
+		     end of the line, under the pills when they fill it -->
+		{#if hasPaymentPill || companionAppUrl || hasOpenStatus || addHoursUrl}
 			<div class="rounded-2xl border border-gray-300 p-4 dark:border-white/20 dark:bg-white/5">
 				<div class="flex flex-wrap items-center gap-2">
 					{#if hasPaymentPill}
@@ -250,15 +280,20 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 					{#if companionAppUrl}
 						<CompanionAppPill url={companionAppUrl} />
 					{/if}
+					{#if hours}
+						<span class="ml-auto"><OpenStatusPill {hours} {lat} {long} variant="text" /></span>
+					{:else if addHoursUrl}
+						<span class="ml-auto text-sm text-body dark:text-white/80">
+							{$_('merchant.hoursUnknown')} ·
+							<AddFieldLink field="hours" editUrl={addHoursUrl} source="merchant_page" class="font-semibold" />
+						</span>
+					{/if}
 				</div>
 			</div>
 		{/if}
 
-		{#if hours}
-			<div><OpenStatusPill {hours} {lat} {long} /></div>
-		{/if}
-
 		<MerchantActionChips
+			id={data.id}
 			place={{ lat, lon: long, name: placeName }}
 			{phone}
 			osmEditUrl={data.osmEditUrl}
@@ -299,9 +334,9 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<section
-			class="max-lg:mt-2 lg:order-first lg:rounded-2xl lg:border lg:border-gray-300 lg:p-4 lg:dark:border-white/20 lg:dark:bg-white/5"
-		>
+		<!-- Unboxed: the sidebar's facts are set apart by whitespace and the
+		     rules between their rows, not a card around them -->
+		<section class="max-lg:mt-2 lg:order-first">
 			<h3 class="mb-4 text-lg font-semibold text-primary lg:mb-1 dark:text-white">
 				{$_('merchant.details')}
 			</h3>
@@ -324,8 +359,13 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 					source="merchant_page"
 					onSuccess={refreshAll}
 				/>
+				{#if showVerifyAsk}
+					<div class="mb-4">
+						<VerifyAsk placeId={data.placeData.id} source="merchant_page" layout="page" />
+					</div>
+				{/if}
 				{#if comments && comments.length}
-					<div class="space-y-2">
+					<div class="space-y-4">
 						{#each [...comments].reverse() as comment (comment.id)}
 							<MerchantComment
 								layout="page"

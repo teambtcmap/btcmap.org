@@ -76,7 +76,7 @@ let {
 	<!-- With the map on top, the phone shows the address in the header right
 	     below it; the strip further down repeats it with Copy -->
 	{#if address}
-		<div class="items-start gap-2 p-4 lg:flex {strip ? 'flex' : 'hidden'}">
+		<div class="items-end gap-2 p-4 lg:flex {strip ? 'flex' : 'hidden'}">
 			<div class="min-w-0 flex-1">
 				<p class="text-xs font-semibold tracking-wide text-body uppercase dark:text-white/60">
 					{$_('merchant.address')}
@@ -85,10 +85,11 @@ let {
 			</div>
 			<CopyButton
 				value={address}
-				size="16"
 				label={$_('merchant.copyAddress')}
 				copiedLabel={$_('merchant.addressCopied')}
-				class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-body/60 transition-colors hover:bg-gray-100 hover:text-link dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
+				text={$_('merchant.copy')}
+				copiedText={$_('merchant.copied')}
+				class="-mx-2 -my-1 w-fit shrink-0 rounded-md px-2 py-1 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 hover:text-hover dark:hover:bg-white/10"
 			/>
 		</div>
 	{/if}

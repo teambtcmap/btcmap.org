@@ -2,6 +2,7 @@ import rewind from "@mapbox/geojson-rewind";
 import type { Chart } from "chart.js";
 import { geoBounds, geoContains } from "d3-geo";
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
+import { differenceInMonths } from "date-fns/differenceInMonths";
 import { isAfter } from "date-fns/isAfter";
 import { isThisYear } from "date-fns/isThisYear";
 import { isToday } from "date-fns/isToday";
@@ -448,6 +449,8 @@ const dateLocale = (locale: string): string =>
 export const formatVerifiedHuman = (
 	isoDateString?: string,
 	locale?: string | null,
+	// Inside "Verified {date}": "today" stays lowercase
+	{ inSentence = false }: { inSentence?: boolean } = {},
 ): string => {
 	if (!isoDateString) return "";
 
@@ -461,6 +464,7 @@ export const formatVerifiedHuman = (
 		const today = new Intl.RelativeTimeFormat(appLocale, {
 			numeric: "auto",
 		}).format(0, "day");
+		if (inSentence) return today;
 		return today.charAt(0).toLocaleUpperCase(appLocale) + today.slice(1);
 	}
 
@@ -488,6 +492,33 @@ export const formatVerifiedHuman = (
 		month: "long",
 		year: "numeric",
 	}).format(parsedDate);
+};
+
+// How long ago a place was verified, for the map drawer's stale verification
+// (#1793): "22 months ago" says how out of date it is at a glance, where a
+// date makes the reader count. The last 30 days read as formatVerifiedHuman
+// has them; then months, and years from two on.
+export const formatVerifiedAge = (
+	isoDateString?: string,
+	locale?: string | null,
+): string => {
+	if (!isoDateString) return "";
+
+	const parsedDate = parseDateSafely(isoDateString);
+	if (!parsedDate) return isoDateString;
+
+	if (isToday(parsedDate) || isRecentDate(parsedDate)) {
+		return formatVerifiedHuman(isoDateString, locale, { inSentence: true });
+	}
+
+	const relative = new Intl.RelativeTimeFormat(
+		supportedLocale(locale ?? "en"),
+		{ numeric: "always" },
+	);
+	const months = Math.max(1, differenceInMonths(new Date(), parsedDate));
+	return months < 24
+		? relative.format(-months, "month")
+		: relative.format(-Math.floor(months / 12), "year");
 };
 
 // An absolute date for text that outlives the visit, such as meta tags:

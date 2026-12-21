@@ -8,6 +8,11 @@ import { OutClick } from "svelte-outclick";
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
+import type { CommentInput } from "#lib/commentValidation.js";
+import {
+	COMMENT_FIELD_ORDER,
+	validateComment,
+} from "#lib/commentValidation.js";
 import type { CurrentUser } from "#lib/currentUser.js";
 import { fetchCurrentUser } from "#lib/currentUser.js";
 import { trapTab } from "#lib/focusTrap.js";
@@ -123,17 +128,14 @@ $effect(() => {
 
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
 // the field (#1410), not toasted, and typing clears it.
-type CommentValues = { comment: string };
-
 const validation = ruleValidation({
-	order: ["comment"],
-	validate: (value: CommentValues): { comment?: "required" } =>
-		value.comment.trim() ? {} : { comment: "required" },
+	order: COMMENT_FIELD_ORDER,
+	validate: validateComment,
 	controls: { comment: () => commentInput },
 });
 
 const form = createForm(() => ({
-	defaultValues: { comment: "" } as CommentValues,
+	defaultValues: { comment: "" } as CommentInput,
 	...validation.options,
 	onSubmit: ({ value }) => {
 		if (!elementId) return;
