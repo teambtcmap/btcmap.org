@@ -252,9 +252,15 @@ export const validateContinents = (
 		"South America",
 	].includes(continent);
 
-export const shareMerchant = (merchantId: number | string) => {
-	if (typeof navigator === "undefined") return;
-	navigator.clipboard.writeText(`https://btcmap.org/merchant/${merchantId}`);
+// Rejects when the clipboard refuses the link, or there is none
+export const shareMerchant = async (
+	merchantId: number | string,
+): Promise<void> => {
+	if (typeof navigator === "undefined" || !navigator.clipboard)
+		throw new Error("no clipboard");
+	await navigator.clipboard.writeText(
+		`https://btcmap.org/merchant/${merchantId}`,
+	);
 };
 
 export const isBoosted = (place: Place | null | undefined): boolean =>
