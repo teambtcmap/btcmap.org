@@ -1,12 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { tick, untrack } from "svelte";
+import { tick } from "svelte";
 
-import type {
-	PlacePhotoAddEntry,
-	PlacePhotoOpenVia,
-	PlacePhotoSource,
-} from "#lib/analytics.js";
+import type { PlacePhotoAddEntry, PlacePhotoSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
 import type { AuthedClient } from "#lib/authedApi.js";
@@ -17,18 +13,14 @@ import { _ } from "#lib/i18n/index.js";
 import type { PlaceLayout } from "#lib/placeLayout.js";
 import {
 	canReorderPhotos,
-	deepLinkTarget,
-	fetchPlacePhotos,
-	firstUnarrangedIndex,
 	MAX_PHOTOS_PER_PICK,
 	prepareUpload,
-	prependUploaded,
 	splitPick,
 	undoUploads,
 	uploadPlacePhoto,
 	uploadPlacePhotos,
-	withPhotoParam,
 } from "#lib/placePhotos.js";
+import { createPlacePhotos } from "#lib/placePhotosState.svelte.js";
 import { session } from "#lib/session.js";
 import { errToast, successToast, warningToast } from "#lib/utils.js";
 import HydratingAuthPrompt from "$components/auth/HydratingAuthPrompt.svelte";
@@ -80,16 +72,17 @@ let {
 // The viewer's filmstrip
 const tileHeight = $derived(layout === "drawer" ? 88 : 112);
 
-// undefined = loading, [] = none
-let photos = $state<PlaceImage[] | undefined>(
-	untrack(() => initialPhotos ?? undefined),
-);
-let uploading = $state(0);
-let viewerIndex = $state<number | null>(null);
+const gallery = createPlacePhotos({
+	placeId: () => placeId,
+	initialPhotos: () => initialPhotos,
+	source: () => source,
+});
+const photos = $derived(gallery.photos);
+const uploading = $derived(gallery.uploading);
+
 let fileInput = $state<HTMLInputElement>();
 let lead = $state<PlacePhotoLead>();
 let showAuthPrompt = $state(false);
-let reorderOpen = $state(false);
 // Roles decide whether to offer Reorder (admin/root); null while signed out
 let currentUser = $state<CurrentUser | null>(null);
 $effect(() => {
@@ -108,130 +101,42 @@ $effect(() => {
 const showReorder = $derived(
 	canAdd && uploading === 0 && canReorderPhotos(photos, currentUser),
 );
-// Uploads land where the API will list them: after the photos an admin
-// arranged, before the rest
-const uploadSpot = $derived(firstUnarrangedIndex(photos));
 let addButton = $state<HTMLButtonElement>();
 let highlightAdd = $state(false);
 // Briefly marks whichever add control is on screen after sign-in
 const HIGHLIGHT_ADD_CLASS = "animate-pulse bg-link/10 ring-2 ring-link";
 
-// The map drawer reuses this component across merchants, so refetch on
-// every placeId change and drop answers for a place we already left.
-// Through a $derived: a legacy parent's prop getter (placeId={merchant.id})
-// makes every refresh of its merchant object a dependency, and re-running
-// on the same id would close an open viewer (e.g. a ?photo= deep link).
-// A failed load hides the photos: "Be the first to add a photo" would be a
-// false claim about a place whose photos just didn't arrive
-let loadFailed = $state(false);
 // The lead, or the skeleton that holds its place, is on screen: a failed
 // load, or the last photo deleted, gives Save back to the header
 $effect(() => {
-	carriesAction =
-		layout === "page" &&
-		!!photoAction &&
-		!loadFailed &&
-		photos !== undefined &&
-		(photos.length > 0 || uploading > 0);
+	carriesAction = layout === "page" && !!photoAction && gallery.showing;
 });
-const currentPlaceId = $derived(placeId);
-$effect(() => {
-	const id = currentPlaceId;
-	photos = undefined;
-	loadFailed = false;
-	viewerIndex = null;
-	// The dialog is per place: don't reopen it on the next place's photos
-	reorderOpen = false;
-	// Untracked: a refreshed page data (a comment posted) must not reset an
-	// open viewer; a new place brings its own photos with its new id
-	const preloaded = untrack(() => initialPhotos);
-	if (preloaded) {
-		photos = preloaded;
-		// Untracked as the fetch's answer is: opening the viewer reads the
-		// photos this effect just wrote
-		untrack(() => openFromDeepLink(preloaded));
-		return;
-	}
-	fetchPlacePhotos(id)
-		.then((list) => {
-			if (id !== placeId) return;
-			photos = list;
-			openFromDeepLink(list);
-		})
-		.catch((error) => {
-			console.error("place photos: failed to load", error);
-			if (id !== placeId) return;
-			photos = [];
-			loadFailed = true;
-		});
-});
-
-// Mirror the shown photo in ?photo=<id> without a navigation. Plain
-// history.replaceState like the map's own hash writer (src/lib/map/mapHash.ts),
-// so SvelteKit's page store doesn't re-run the drawer's URL logic.
-const syncPhotoParam = (imageId: number | null) => {
-	history.replaceState(
-		history.state,
-		"",
-		withPhotoParam(window.location.href, imageId),
-	);
-};
-
-// How the open viewer was opened: All photos takes the focus back on close
-let openedVia: PlacePhotoOpenVia = "tile";
-
-const openViewer = (index: number, via: PlacePhotoOpenVia = "tile") => {
-	viewerIndex = index;
-	openedVia = via;
-	trackEvent("place_photo_open", { source, index, via });
-	if (photos?.[index]) syncPhotoParam(photos[index].id);
-};
 
 // The lead knows which of its tiles are on screen
 const focusTile = (index: number) => {
 	lead?.focusPhoto(index);
 };
 
-// Close the viewer and drop ?photo= from the URL
-const dismissViewer = () => {
-	viewerIndex = null;
-	syncPhotoParam(null);
-};
-
 // Focus the tile of the photo that was on screen: works for deep-link
 // opens too, and on macOS Safari, where a click doesn't focus the link.
 // Opened from All photos: back to that button, like any dialog's opener.
 const closeViewer = async (index: number) => {
-	// Already reset by a place switch in the reused drawer: the old viewer's
-	// late close must not pull focus to the new place's tiles
-	if (viewerIndex === null) return;
-	dismissViewer();
+	const via = gallery.close();
+	if (via === null) return;
 	await tick();
-	if (openedVia === "all" && lead?.focusAllPhotos()) return;
+	if (via === "all" && lead?.focusAllPhotos()) return;
 	focusTile(index);
 };
 
-// A photo deleted from the viewer: drop it, close the viewer, and focus the
-// tile that took its place (or the new last one)
+// A photo deleted from the viewer: focus the tile that took its place (or
+// the new last one)
 const handlePhotoDeleted = async (imageId: number, index: number) => {
-	// Stale: the drawer switched place while the delete was in flight. The
-	// old viewer's callback must not touch the new place's URL or focus.
-	if (viewerIndex === null || !photos?.some((p) => p.id === imageId)) return;
-	photos = photos.filter((p) => p.id !== imageId);
-	dismissViewer();
+	if (!gallery.deleted(imageId)) return;
 	await tick();
 	// No photos left: the empty-state add button takes the focus
-	if (photos.length) focusTile(Math.min(index, photos.length - 1));
+	const left = gallery.photos?.length ?? 0;
+	if (left) focusTile(Math.min(index, left - 1));
 	else addButton?.focus();
-};
-
-// ?photo=<id> opens the viewer once the photos are in. An id that isn't
-// one of this place's public photos is ignored and dropped from the URL.
-const openFromDeepLink = (list: PlaceImage[]) => {
-	const target = deepLinkTarget(list, window.location.search);
-	if (!target) return;
-	if ("stale" in target) syncPhotoParam(null);
-	else openViewer(target.index, "deeplink");
 };
 
 // Signed-out users sign in right here instead of leaving for /login, so
@@ -270,17 +175,13 @@ const undoUpload = async (
 	client: AuthedClient,
 ) => {
 	trackEvent("place_photo_upload_undo_click", { source, count: stored.length });
-	// The toast sits above the viewer: close it first so its photo list
-	// can't change underneath it
-	if (id === placeId && viewerIndex !== null) dismissViewer();
+	gallery.undoing(id);
 	const { removed, complete } = await undoUploads(
 		id,
 		stored.map((p) => p.id),
 		client,
 	);
-	if (id === placeId) {
-		photos = (photos ?? []).filter((p) => !removed.includes(p.id));
-	}
+	gallery.undone(id, removed);
 	if (complete) {
 		trackEvent("place_photo_upload_undo_success", {
 			source,
@@ -299,28 +200,7 @@ const showUploadSpot = () => lead?.showUploadSpot();
 
 const handleReorderClick = () => {
 	trackEvent("place_photo_reorder_click", { source });
-	reorderOpen = true;
-};
-
-// A finished upload, a reorder save or a 409 reload can land while a photo
-// is open. The viewer keeps its slides and index, so a new list under it
-// would point Delete and Copy link at another photo: close it first
-const replacePhotos = (list: PlaceImage[]) => {
-	if (viewerIndex !== null) dismissViewer();
-	photos = list;
-};
-
-// id: the place the failed save was for; after a switch there's nothing to
-// reload, the new place fetched its own photos
-const handleReorderConflict = (id: number) => {
-	if (id !== placeId) return;
-	fetchPlacePhotos(id)
-		.then((list) => {
-			if (id === placeId) replacePhotos(list);
-		})
-		.catch((error) => {
-			console.error("place photos: failed to reload", error);
-		});
+	gallery.reorderOpen = true;
 };
 
 const handleFiles = async (event: Event) => {
@@ -336,22 +216,16 @@ const handleFiles = async (event: Event) => {
 	// Uploads and their undo go out as the account that picked the files
 	const client = authedClient();
 
-	const id = placeId;
-	uploading += batch.length;
+	const id = gallery.startUpload(batch.length);
 	showUploadSpot();
 	const { stored, failed } = await uploadPlacePhotos(
 		batch,
 		async (file) => uploadPlacePhoto(id, await prepareUpload(file), client),
-		() => {
-			uploading -= 1;
-		},
+		gallery.uploadSettled,
 	);
 
 	if (stored.length) {
-		if (id === placeId) {
-			replacePhotos(prependUploaded(stored, photos));
-			showUploadSpot();
-		}
+		if (gallery.uploaded(id, stored)) showUploadSpot();
 		successToast(
 			$_("placePhotos.uploaded", { values: { count: stored.length } }),
 			{
@@ -376,7 +250,7 @@ const handleFiles = async (event: Event) => {
 };
 </script>
 
-{#if loadFailed}
+{#if gallery.loadFailed}
 	<!-- Nothing: see loadFailed -->
 {:else if photos === undefined && layout === 'page'}
 	<!-- Only when the server couldn't list the photos: the empty row's size -->
@@ -438,11 +312,11 @@ const handleFiles = async (event: Event) => {
 			{layout}
 			{photos}
 			{uploading}
-			{uploadSpot}
+			uploadSpot={gallery.uploadSpot}
 			{canAdd}
 			highlightClass={highlightAdd ? HIGHLIGHT_ADD_CLASS : ''}
 			{source}
-			onOpen={openViewer}
+			onOpen={gallery.open}
 			onAdd={handleAddClick}
 			{photoAction}
 		/>
@@ -491,27 +365,24 @@ const handleFiles = async (event: Event) => {
 
 {#if photos && photos.length >= 2}
 	<PlacePhotoReorder
-		bind:open={reorderOpen}
+		bind:open={gallery.reorderOpen}
 		{placeId}
 		{photos}
 		{source}
-		onSaved={(list, id) => {
-			// A save that lands after a switch to another place is that place's
-			if (id === placeId) replacePhotos(list);
-		}}
-		onConflict={handleReorderConflict}
+		onSaved={gallery.reorderSaved}
+		onConflict={gallery.reorderConflict}
 	/>
 {/if}
 
-{#if photos?.length && viewerIndex !== null}
+{#if photos?.length && gallery.viewerIndex !== null}
 	<PlacePhotoViewer
 		{placeId}
 		{placeName}
 		{photos}
-		startIndex={viewerIndex}
+		startIndex={gallery.viewerIndex}
 		thumbHeight={tileHeight}
 		{source}
-		onIndexChange={(i) => syncPhotoParam(photos?.[i]?.id ?? null)}
+		onIndexChange={gallery.shown}
 		onClose={closeViewer}
 		onDeleted={handlePhotoDeleted}
 	/>
