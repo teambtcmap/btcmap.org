@@ -665,7 +665,9 @@
 		"verifiedTooltipInfo": "Информация за проверени места",
 		"gradeTooltipInfo": "Информация за метриката Оценка",
 		"viewDetails": "Преглед на детайли за {name}",
-		"loadingAreaInfo": "Зареждане на информация за областта"
+		"loadingAreaInfo": "Зареждане на информация за областта",
+		"loadError": "Не може да се зареди класацията, моля опитайте отново или се свържете с BTC Map.",
+		"avatarAlt": "Аватар на {name}"
 	},
 	"verifyCommunityForm": {
 		"heading": "Провери информацията за общността",
@@ -1295,7 +1297,9 @@
 		"avatarAlt": "Икона на общността",
 		"communityIconTitle": "Икона на общността",
 		"communityNameTitle": "Име на общността",
-		"communityPageTitle": "Страница на общността"
+		"communityPageTitle": "Страница на общността",
+		"moreCommunities": "+{count, number} още",
+		"viewAllCommunities": "Вижте всички общности на картата на общностите"
 	},
 	"communitiesDirectory": {
 		"continents": "Континенти",

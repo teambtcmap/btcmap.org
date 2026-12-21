@@ -582,7 +582,9 @@
 		"avatarAlt": "Icône de communauté",
 		"communityIconTitle": "Icône de communauté",
 		"communityNameTitle": "Nom de la communauté",
-		"communityPageTitle": "Page de la communauté"
+		"communityPageTitle": "Page de la communauté",
+		"moreCommunities": "+{count, number} de plus",
+		"viewAllCommunities": "Voir toutes les communautés sur la carte des communautés"
 	},
 	"profileActivity": {
 		"location": "Lieu",
@@ -1059,7 +1061,9 @@
 		"verifiedTooltipInfo": "Informations sur les lieux vérifiés",
 		"gradeTooltipInfo": "Informations sur la note",
 		"viewDetails": "Voir les détails de {name}",
-		"loadingAreaInfo": "Chargement des informations de la zone"
+		"loadingAreaInfo": "Chargement des informations de la zone",
+		"loadError": "Impossible de charger le classement, veuillez réessayer ou contacter BTC Map.",
+		"avatarAlt": "Avatar de {name}"
 	},
 	"issuesTable": {
 		"searchPlaceholder": "Rechercher...",

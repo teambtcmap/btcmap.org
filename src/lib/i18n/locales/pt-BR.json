@@ -571,7 +571,9 @@
 		"avatarAlt": "Ícone da comunidade",
 		"communityIconTitle": "Ícone da comunidade",
 		"communityNameTitle": "Nome da comunidade",
-		"communityPageTitle": "Página da comunidade"
+		"communityPageTitle": "Página da comunidade",
+		"moreCommunities": "+{count, number} mais",
+		"viewAllCommunities": "Ver todas as comunidades no mapa de comunidades"
 	},
 	"communities": {
 		"hero": "Junte-se à comunidade do mapa bitcoin",
@@ -1052,7 +1054,9 @@
 		"verifiedTooltipInfo": "Informações sobre locais verificados",
 		"gradeTooltipInfo": "Informações sobre métrica de nota",
 		"viewDetails": "Ver detalhes de {name}",
-		"loadingAreaInfo": "Carregando informações da área"
+		"loadingAreaInfo": "Carregando informações da área",
+		"loadError": "Não foi possível carregar o ranking, por favor tente novamente ou entre em contato com o BTC Map.",
+		"avatarAlt": "Avatar de {name}"
 	},
 	"gradeDisplay": {
 		"ariaLabel": "{grade} de 5 estrelas",

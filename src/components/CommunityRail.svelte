@@ -6,6 +6,7 @@ import { onMount } from "svelte";
 import { fly } from "svelte/transition";
 
 import { MAP_PANEL_MARGIN } from "#lib/constants.js";
+import { _ } from "#lib/i18n/index.js";
 import { merchantDrawer } from "#lib/merchantDrawerStore.js";
 import { merchantList } from "#lib/merchantListStore.js";
 import { areas } from "#lib/store.js";
@@ -194,8 +195,8 @@ onMount(() => {
 		{#if mobileOverflow > 0}
 			<a
 				href={resolve('/communities/map')}
-				title="+{mobileOverflow} more"
-				aria-label="View all communities on the community map"
+				title={$_('communityMap.moreCommunities', { values: { count: mobileOverflow } })}
+				aria-label={$_('communityMap.viewAllCommunities')}
 				transition:fly={MOBILE_FLY}
 				class="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border border-white bg-white text-xs font-semibold text-primary shadow-md dark:border-dark dark:bg-dark dark:text-white"
 			>

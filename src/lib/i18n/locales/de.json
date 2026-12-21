@@ -582,7 +582,9 @@
 		"avatarAlt": "Communitysymbol",
 		"communityIconTitle": "Communitysymbol",
 		"communityNameTitle": "Communityname",
-		"communityPageTitle": "Communityseite"
+		"communityPageTitle": "Communityseite",
+		"moreCommunities": "+{count, number} weitere",
+		"viewAllCommunities": "Alle Communities auf der Communitykarte ansehen"
 	},
 	"profileActivity": {
 		"location": "Standort",
@@ -1059,7 +1061,9 @@
 		"verifiedTooltipInfo": "Informationen über verifizierte Standorte",
 		"gradeTooltipInfo": "Informationen über Bewertungs-Metrik",
 		"viewDetails": "Zeige {name} Details",
-		"loadingAreaInfo": "Gebietsinformationen laden"
+		"loadingAreaInfo": "Gebietsinformationen laden",
+		"loadError": "Die Rangliste konnte nicht geladen werden, bitte versuche es erneut oder kontaktiere BTC Map.",
+		"avatarAlt": "Avatar von {name}"
 	},
 	"issuesTable": {
 		"searchPlaceholder": "Suchen...",
