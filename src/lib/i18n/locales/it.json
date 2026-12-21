@@ -662,7 +662,7 @@
 		"communityIconTitle": "Icona della community",
 		"communityNameTitle": "Nome della community",
 		"communityPageTitle": "Pagina della community",
-		"moreCommunities": "+{count, number} altre",
+		"moreCommunities": "+{count, plural, one {# altra} other {# altre}}",
 		"viewAllCommunities": "Visualizza tutte le community sulla mappa delle community"
 	},
 	"profileActivity": {
