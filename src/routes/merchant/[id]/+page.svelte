@@ -11,7 +11,7 @@ import {
 	merchantCanonicalUrl,
 	merchantMetaDescription,
 } from "#lib/merchantMeta.js";
-import { shouldAskMissingField } from "#lib/missingField.js";
+import { missingFieldAsks } from "#lib/missingField.js";
 import { getOpenStatus } from "#lib/openingHoursStatus.js";
 import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import { jsonLdScript, placeJsonLd } from "#lib/placeJsonLd.js";
@@ -77,11 +77,7 @@ $: hasPaymentPill =
 	data.osmTags?.["payment:lightning_contactless"] === "yes";
 // No hours: the Accepts card says so and links to the editor, like the
 // sidebar's hours row (#1793)
-$: addHoursUrl =
-	!hours &&
-	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
-		? data.osmEditUrl
-		: undefined;
+$: addHoursUrl = missingFieldAsks(data.placeData, DETAILS_LOADED).hours;
 // Hours the parser can't read show no state, so they don't hold the card open
 $: hasOpenStatus = !!getOpenStatus(hours, { lat: data.lat, lon: data.lon });
 // "Been here recently?" (#1620) under the comment box (#1793)

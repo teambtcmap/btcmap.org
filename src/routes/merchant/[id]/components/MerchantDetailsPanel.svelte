@@ -1,6 +1,6 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
-import { shouldAskMissingField } from "#lib/missingField.js";
+import { missingFieldAsks } from "#lib/missingField.js";
 import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
@@ -66,11 +66,7 @@ const hasLinks = $derived(
 // A missing phone reads "Add …" (#1793); missing hours are asked for in
 // the Accepts card, beside the open state. The page has its details from
 // the server, so there is no loading state to wait for.
-const addUrl = $derived(
-	shouldAskMissingField(data.placeData, data.osmEditUrl, DETAILS_LOADED)
-		? data.osmEditUrl
-		: undefined,
-);
+const addUrl = $derived(missingFieldAsks(data.placeData, DETAILS_LOADED).phone);
 
 const labelClass =
 	"text-xs font-semibold uppercase tracking-wide text-body dark:text-white/60";
