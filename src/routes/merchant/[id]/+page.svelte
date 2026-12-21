@@ -100,8 +100,16 @@ $: placeName = nameInLanguage(
 $: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
 // The phone leads with the photos when the server found some; a removed
-// place keeps the map on top, under its notice
-$: photosLead = (data.photos?.length ?? 0) > 0 && !deletedAt;
+// place keeps the map on top, under its notice. Decided once per place: a
+// refresh of the same page's data (a comment posted) that finds photos
+// added or gone would otherwise move the photos to the other slot and
+// remount them, dropping an open viewer or a running upload
+let photosLeadFor: string | undefined;
+let photosLead = false;
+$: if (data.id !== photosLeadFor) {
+	photosLeadFor = data.id;
+	photosLead = (data.photos?.length ?? 0) > 0 && !data.placeData.deleted_at;
+}
 // The phone's Save rides on the lead photo while there is one to ride on.
 // Unknown on the server: the photos the server counted are assumed to load.
 let photosCarrySave: boolean | undefined;

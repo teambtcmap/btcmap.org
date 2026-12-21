@@ -257,9 +257,15 @@ const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 						href={photoPagePath(placeId, photo.id)}
 						bind:this={tileEls[i]}
 						onclickcapture={(event) => handleTileClick(event, i)}
-						class="group relative block overflow-hidden bg-link/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-link dark:bg-white/10 {slideCorners} {slideSize} {loadedIds.has(photo.id) ? '' : 'animate-pulse'}"
+						class="group relative block overflow-hidden bg-link/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-link dark:bg-white/10 {slideCorners} {slideSize}"
 						aria-haspopup="dialog"
 					>
+						<!-- The pulse sits behind the photo, not on the link: the server
+						     renders the photo, which shows as it arrives, before the
+						     page's script runs -->
+						{#if !loadedIds.has(photo.id)}
+							<span aria-hidden="true" class="absolute inset-0 animate-pulse bg-link/50 dark:bg-white/10"></span>
+						{/if}
 						<!-- The alt names the link: it survives translation tools and
 						     shows if the image fails -->
 						<img
@@ -271,7 +277,7 @@ const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 							referrerpolicy="no-referrer"
 							onload={() => loadedIds.add(photo.id)}
 							onerror={() => loadedIds.add(photo.id)}
-							class="h-full w-full object-cover transition-opacity duration-300 {loadedIds.has(photo.id) ? 'opacity-100' : 'opacity-0'}"
+							class="relative h-full w-full object-cover"
 						/>
 						<!-- Hover/focus caption, like the viewer's credit line. aria-hidden:
 						     the alt already names the link. Not on the tile that carries
