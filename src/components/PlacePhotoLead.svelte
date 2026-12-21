@@ -18,7 +18,7 @@ import {
 	photoAuthorName,
 	photoLeadGrid,
 	photoPagePath,
-	placePhotoUrl,
+	placePhotoSrcset,
 	stripScrollState,
 } from "#lib/placePhotos.js";
 import Icon from "$components/Icon.svelte";
@@ -263,7 +263,8 @@ const slideCorners = $derived(page ? "lg:rounded-xl" : "rounded-xl");
 						<!-- The alt names the link: it survives translation tools and
 						     shows if the image fails -->
 						<img
-							src={placePhotoUrl(placeId, photo.id, { h: i === 0 ? 800 : 600 })}
+							{...placePhotoSrcset(placeId, photo.id)}
+							fetchpriority={i === 0 ? 'high' : undefined}
 							alt={$_('placePhotos.photoAlt', { values: { n: i + 1, total: photos.length } })}
 							loading={i === 0 ? 'eager' : 'lazy'}
 							decoding="async"

@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import { tick } from "svelte";
+import { tick, untrack } from "svelte";
 
 import type {
 	PlacePhotoAddEntry,
@@ -55,9 +55,9 @@ type Props = {
 	canAdd?: boolean;
 	// Where the photo/add analytics events came from
 	source: PlacePhotoSource;
-	// The page knows from the server whether photos are coming: the skeleton
-	// then holds the lead's size instead of the empty row's
-	expectPhotos?: boolean;
+	// The page's photos, loaded with its HTML so the lead photo is in it
+	// (docs/key-routes.md); null or unset: loaded here in the browser
+	initialPhotos?: PlaceImage[] | null;
 	// The page: drawn on the phone's lead photo (Save)
 	photoAction?: Snippet;
 	// Out: whether the photos (or their skeleton) carry photoAction, so the
@@ -72,7 +72,7 @@ let {
 	layout = "page",
 	canAdd = true,
 	source,
-	expectPhotos = false,
+	initialPhotos,
 	photoAction,
 	carriesAction = $bindable(),
 }: Props = $props();
@@ -81,7 +81,9 @@ let {
 const tileHeight = $derived(layout === "drawer" ? 88 : 112);
 
 // undefined = loading, [] = none
-let photos = $state<PlaceImage[] | undefined>(undefined);
+let photos = $state<PlaceImage[] | undefined>(
+	untrack(() => initialPhotos ?? undefined),
+);
 let uploading = $state(0);
 let viewerIndex = $state<number | null>(null);
 let fileInput = $state<HTMLInputElement>();
@@ -129,7 +131,8 @@ $effect(() => {
 		layout === "page" &&
 		!!photoAction &&
 		!loadFailed &&
-		(photos === undefined ? expectPhotos : photos.length > 0 || uploading > 0);
+		photos !== undefined &&
+		(photos.length > 0 || uploading > 0);
 });
 const currentPlaceId = $derived(placeId);
 $effect(() => {
@@ -139,6 +142,16 @@ $effect(() => {
 	viewerIndex = null;
 	// The dialog is per place: don't reopen it on the next place's photos
 	reorderOpen = false;
+	// Untracked: a refreshed page data (a comment posted) must not reset an
+	// open viewer; a new place brings its own photos with its new id
+	const preloaded = untrack(() => initialPhotos);
+	if (preloaded) {
+		photos = preloaded;
+		// Untracked as the fetch's answer is: opening the viewer reads the
+		// photos this effect just wrote
+		untrack(() => openFromDeepLink(preloaded));
+		return;
+	}
 	fetchPlacePhotos(id)
 		.then((list) => {
 			if (id !== placeId) return;
@@ -366,19 +379,9 @@ const handleFiles = async (event: Event) => {
 {#if loadFailed}
 	<!-- Nothing: see loadFailed -->
 {:else if photos === undefined && layout === 'page'}
-	<!-- The size of what's coming: the lead (4:3 across the phone, the grid at
-	     lg+) when the server counted photos, else the empty row -->
+	<!-- Only when the server couldn't list the photos: the empty row's size -->
 	<LoadingStatus />
-	{#if expectPhotos}
-		<div class="relative">
-			<Skeleton class="-mx-4 block aspect-[4/3] max-h-[28rem] lg:mx-0 lg:aspect-auto lg:h-[408px] lg:max-h-none lg:rounded-xl" />
-			{#if photoAction}
-				<div class="absolute top-3 left-3 z-[1] lg:hidden">{@render photoAction()}</div>
-			{/if}
-		</div>
-	{:else}
-		<Skeleton class="block h-16 rounded-2xl" />
-	{/if}
+	<Skeleton class="block h-16 rounded-2xl" />
 {:else if photos === undefined}
 	<LoadingStatus />
 	<Skeleton class="block aspect-video w-full rounded-xl" />

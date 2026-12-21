@@ -45,6 +45,26 @@ const isPlaceImage = (value: unknown): value is PlaceImage => {
 	);
 };
 
+// The well-formed photos of an images answer; anything but a list is none
+export const placeImagesFrom = (data: unknown): PlaceImage[] =>
+	Array.isArray(data) ? data.filter(isPlaceImage) : [];
+
+// A lead or strip slide: at most 448 CSS px tall (the phone's 4:3 lead,
+// capped at 28rem; the desktop grid's first tile is 408), so 450 px covers
+// a plain screen and 900 a dense one. One pair of sizes for every slide
+// keeps the API's resize cache warm across the page, the drawer and the
+// phone's swipe.
+const SLIDE_PHOTO_HEIGHT = 450;
+
+export const placePhotoSrcset = (
+	placeId: number,
+	imageId: number,
+): { src: string; srcset: string } => {
+	const src = placePhotoUrl(placeId, imageId, { h: SLIDE_PHOTO_HEIGHT });
+	const dense = placePhotoUrl(placeId, imageId, { h: SLIDE_PHOTO_HEIGHT * 2 });
+	return { src, srcset: `${src} 1x, ${dense} 2x` };
+};
+
 // Uploader name for the photo credit; null means "Community photo". The
 // name is user-chosen: render it as text only.
 export const photoAuthorName = (photo: PlaceImage): string | null => {
@@ -62,8 +82,7 @@ export const fetchPlacePhotos = async (
 	const res = await api.get<unknown>(
 		`${API_BASE}/v4/places/${placeId}/images?type=user`,
 	);
-	if (!Array.isArray(res.data)) return [];
-	return res.data.filter(isPlaceImage);
+	return placeImagesFrom(res.data);
 };
 
 // Admin and root may delete and reorder any place's photos

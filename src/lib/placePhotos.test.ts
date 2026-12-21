@@ -24,6 +24,8 @@ import {
 	photoLeadGrid,
 	photoPagePath,
 	photoShareUrl,
+	placeImagesFrom,
+	placePhotoSrcset,
 	placePhotoUrl,
 	prependUploaded,
 	reorderErrorKey,
@@ -78,6 +80,26 @@ describe("placePhotoUrl", () => {
 		expect(placePhotoUrl(42, 3, { w: 0, h: -1 })).toBe(
 			`${API_BASE}/v4/places/42/images/3`,
 		);
+	});
+});
+
+describe("placePhotoSrcset", () => {
+	it("offers a screen-sized copy and a sharper one for dense screens", () => {
+		expect(placePhotoSrcset(42, 3)).toEqual({
+			src: `${API_BASE}/v4/places/42/images/3?h=450`,
+			srcset: `${API_BASE}/v4/places/42/images/3?h=450 1x, ${API_BASE}/v4/places/42/images/3?h=900 2x`,
+		});
+	});
+});
+
+describe("placeImagesFrom", () => {
+	it("keeps the well-formed photos of an API answer", () => {
+		expect(placeImagesFrom([photo, { id: 2 }, null])).toEqual([photo]);
+	});
+
+	it("reads anything but a list as no photos", () => {
+		expect(placeImagesFrom(null)).toEqual([]);
+		expect(placeImagesFrom({ error: "x" })).toEqual([]);
 	});
 });
 

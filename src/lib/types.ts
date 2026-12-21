@@ -10,6 +10,7 @@ import type { AreaReport } from "$types/btcmap-api/AreaReport";
 import type { Event as ApiEvent } from "$types/btcmap-api/Event";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
+import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
 
 // nominatim.openstreetmap.org API
 // https://nominatim.org/release-docs/latest/api/Search
@@ -157,9 +158,9 @@ export type MerchantPageData = {
 	// The nearest places, nearest first (#1782)
 	nearby: NearbyListing[];
 	activity: MerchantActivityEvent[];
-	// How many community photos the API lists (0 when the call fails): the
-	// phone leads with them when there are any (#1779)
-	photoCount: number;
+	// The community photos, null when the call failed: the phone leads
+	// with them when there are any (#1779)
+	photos: PlaceImage[] | null;
 	// Additional fields from Element data
 	icon?: string;
 	address?: string;

@@ -9,6 +9,7 @@ import {
 	nearbyPlaces,
 } from "#lib/nearbyPlaces.js";
 import { completePlaceUrl } from "#lib/placeDetails.js";
+import { placeImagesFrom } from "#lib/placePhotos.js";
 import { buildRadiusSearchUrl, filterValidPlaces } from "#lib/radiusSearch.js";
 import {
 	buildOsmTags,
@@ -29,7 +30,6 @@ import { isValidPlaceId } from "#lib/utils.js";
 
 import type { PageServerLoad } from "./$types";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
-import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
 import type { SearchedPlace } from "$types/btcmap-api/SearchedPlace";
 
 async function fetchJson<T>(
@@ -119,12 +119,13 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 				fetch,
 				`${API_BASE}/v4/places/${encodedId}/activity`,
 			).then((data) => data ?? []),
-			// Only counted: whether the phone leads with photos (#1779).
-			// PlacePhotos loads the list itself in the browser
-			fetchJson<PlaceImage[]>(
+			// The page renders the photos with its HTML, so the lead photo
+			// loads with it, not after hydration (docs/key-routes.md). null
+			// when the call failed: PlacePhotos then asks again in the browser
+			fetchJson<unknown>(
 				fetch,
 				`${API_BASE}/v4/places/${placeData.id}/images?type=user`,
-			).then((data) => (Array.isArray(data) ? data : [])),
+			).then((data) => (data === null ? null : placeImagesFrom(data))),
 			placeData.osm_id
 				? fetchJson<{ tags?: { issues?: Issue[] } }>(
 						fetch,
@@ -168,7 +169,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			country: merchantCountry(countryAreas),
 			nearby: nearbyPlaces(placeData, nearbyRows),
 			activity,
-			photoCount: photos.length,
+			photos,
 			// Additional processed fields
 			icon,
 			address,

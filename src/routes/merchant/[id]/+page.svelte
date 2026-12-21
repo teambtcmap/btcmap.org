@@ -101,7 +101,7 @@ $: displayName = placeName || "BTC Map Merchant";
 $: deletedAt = data.placeData.deleted_at;
 // The phone leads with the photos when the server found some; a removed
 // place keeps the map on top, under its notice
-$: photosLead = data.photoCount > 0 && !deletedAt;
+$: photosLead = (data.photos?.length ?? 0) > 0 && !deletedAt;
 // The phone's Save rides on the lead photo while there is one to ride on.
 // Unknown on the server: the photos the server counted are assumed to load.
 let photosCarrySave: boolean | undefined;
@@ -226,7 +226,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 >
 	{#if photosLead}
 		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
-			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} bind:carriesAction={photosCarrySave}>
+			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" initialPhotos={data.photos} bind:carriesAction={photosCarrySave}>
 				{#snippet photoAction()}
 					<SaveButton id={Number(data.id)} type="place" variant="photo" class="!mx-0 !w-auto" />
 				{/snippet}
@@ -261,7 +261,7 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 	{#if !photosLead}
 		<section aria-label={$_('placePhotos.title')} class="lg:col-span-2 lg:row-start-2 lg:mb-2">
-			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" expectPhotos={data.photoCount > 0} />
+			<PlacePhotos placeId={Number(data.id)} placeName={displayName} canAdd={!deletedAt} source="merchant_page" initialPhotos={data.photos} />
 		</section>
 	{/if}
 
