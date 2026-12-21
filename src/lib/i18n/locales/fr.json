@@ -1002,7 +1002,7 @@
 			"maintain": "Contribuer"
 		},
 		"defaultName": "Zone BTC Map",
-		"mapTitle": "Carte de {name}",
+		"mapTitle": "Carte : {name}",
 		"viewOnCommunityMap": "Voir sur la carte des communautés",
 		"verifiedOverYearAgo": "Vérifié il y a plus d'un an",
 		"verified": "Vérifié",

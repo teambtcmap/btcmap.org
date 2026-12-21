@@ -995,7 +995,7 @@
 			"maintain": "Manter"
 		},
 		"defaultName": "Área BTC Map",
-		"mapTitle": "Mapa de {name}",
+		"mapTitle": "Mapa: {name}",
 		"viewOnCommunityMap": "Ver no mapa da comunidade",
 		"verifiedOverYearAgo": "Verificado há mais de um ano",
 		"verified": "Verificado",

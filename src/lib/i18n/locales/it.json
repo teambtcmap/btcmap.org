@@ -1081,7 +1081,7 @@
 			"maintain": "Manutenzione"
 		},
 		"defaultName": "Area BTC Map",
-		"mapTitle": "Mappa di {name}",
+		"mapTitle": "Mappa: {name}",
 		"viewOnCommunityMap": "Visualizza sulla mappa delle community",
 		"verifiedOverYearAgo": "Verificato più di un anno fa",
 		"verified": "Verificato",

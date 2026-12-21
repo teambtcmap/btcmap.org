@@ -1002,7 +1002,7 @@
 			"maintain": "Pflegen"
 		},
 		"defaultName": "BTC Map Gebiet",
-		"mapTitle": "Karte von {name}",
+		"mapTitle": "Karte: {name}",
 		"viewOnCommunityMap": "Auf Communityskarte anzeigen",
 		"verifiedOverYearAgo": "Vor über einem Jahr verifiziert",
 		"verified": "Verifiziert",
