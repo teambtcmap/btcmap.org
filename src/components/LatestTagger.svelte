@@ -1,4 +1,6 @@
 <script lang="ts">
+import { EVENT_ACTION_KEYS } from "#lib/activity.js";
+import { _ } from "#lib/i18n/index.js";
 import type { EventType, User } from "#lib/types.js";
 import LocalTime from "$components/LocalTime.svelte";
 import Tip from "$components/Tip.svelte";
@@ -80,12 +82,12 @@ $: username = profile?.display_name;
 				</a>
 
 				<!-- action -->
-				was
-				<strong>{action}d</strong>
+				{$_('areaActivity.was')}
+				<strong>{$_(EVENT_ACTION_KEYS[action])}</strong>
 
 				<!-- user -->
 				{#if user && username}
-					by <a
+					{$_('areaActivity.by')} <a
 						href={resolve(`tagger/${user.id}`)}
 						class="block break-all text-link transition-colors hover:text-hover lg:inline"
 						>{username}

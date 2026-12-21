@@ -113,6 +113,25 @@ $: if (browser && data.isOrganization && organizationSections.length > 0) {
 	}
 }
 
+// Continent tag values and their names, in the chart's order
+let continentNames: Record<string, string>;
+$: continentNames = {
+	africa: $_("countries.africa"),
+	asia: $_("countries.asia"),
+	europe: $_("countries.europe"),
+	"north-america": $_("countries.northAmerica"),
+	oceania: $_("countries.oceania"),
+	"south-america": $_("countries.southAmerica"),
+};
+
+$: chartTexts = {
+	labels: Object.values(continentNames),
+	dataset: $_("communities.byContinent"),
+	title: $_("communities.chartTotal", {
+		values: { count: communities?.length || 0 },
+	}),
+};
+
 let continentChartCanvas: HTMLCanvasElement;
 let continentChart: Chart<"doughnut", number[], string>;
 
@@ -134,17 +153,10 @@ const populateChart = () => {
 		continentChart = new Chart(continentChartCanvas, {
 			type: "doughnut",
 			data: {
-				labels: [
-					"Africa",
-					"Asia",
-					"Europe",
-					"North America",
-					"Oceania",
-					"South America",
-				],
+				labels: chartTexts.labels,
 				datasets: [
 					{
-						label: "Communities by Continent",
+						label: chartTexts.dataset,
 						data: [
 							africa.length,
 							asia.length,
@@ -177,7 +189,7 @@ const populateChart = () => {
 					},
 					title: {
 						display: true,
-						text: `${communities?.length || 0} Total`,
+						text: chartTexts.title,
 						font: { size: 18 },
 					},
 				},
@@ -206,21 +218,41 @@ const chartSync = (status: boolean) => {
 	}
 };
 
+// The chart keeps the texts it was built with, so set them again when they
+// change, as on a language switch
+const updateChartTexts = (texts: typeof chartTexts) => {
+	continentChart.data.labels = texts.labels;
+	continentChart.data.datasets[0].label = texts.dataset;
+	if (continentChart.options.plugins?.title) {
+		continentChart.options.plugins.title.text = texts.title;
+	}
+	continentChart.update();
+};
+$: if (chartRendered) updateChartTexts(chartTexts);
+
 $: $areas?.length &&
 	communities?.length &&
 	initialRenderComplete &&
 	chartSync($syncStatus);
 
+// The disabled group headings among the options
+const CONTINENTS_GROUP = "--Continents--";
+const ORGANIZATIONS_GROUP = "--Organizations--";
+const GROUP_KEYS: Record<string, string> = {
+	[CONTINENTS_GROUP]: "communities.continents",
+	[ORGANIZATIONS_GROUP]: "communities.organizations",
+};
+
 // Generate sections dynamically
 $: sections = [
-	"--Continents--",
+	CONTINENTS_GROUP,
 	"africa",
 	"asia",
 	"europe",
 	"north-america",
 	"oceania",
 	"south-america",
-	"--Organizations--",
+	ORGANIZATIONS_GROUP,
 	...organizationSections.map((org) => org.id),
 ];
 
@@ -254,16 +286,6 @@ $: communitySections = [
 		communities: org.communities,
 	})),
 ];
-
-// Map continent tag values to display names
-const continentDisplayNames: Record<string, string> = {
-	africa: "Africa",
-	asia: "Asia",
-	europe: "Europe",
-	"north-america": "North America",
-	oceania: "Oceania",
-	"south-america": "South America",
-};
 
 // Handle section changes via dropdown
 const handleSectionChange = (newSection: string) => {
@@ -351,7 +373,7 @@ onDestroy(() => {
 				<h2 class="mb-2 text-3xl font-semibold text-primary md:mb-0 md:text-left dark:text-white">
 					<a href={resolve(`communities/${data.section}`)}>
 						{organizationSections.find((org) => org.id === data.section)?.displayName ||
-							continentDisplayNames[data.section] ||
+							continentNames[data.section] ||
 							data.section}
 					</a>
 				</h2>
@@ -369,9 +391,9 @@ onDestroy(() => {
 					{#each sections as option (option)}
 						<option disabled={option.startsWith('--')} value={option}>
 							{option.startsWith('--')
-								? option
+								? `--${$_(GROUP_KEYS[option])}--`
 								: organizationSections.find((org) => org.id === option)?.displayName ||
-									continentDisplayNames[option] ||
+									continentNames[option] ||
 									option}
 						</option>
 					{/each}

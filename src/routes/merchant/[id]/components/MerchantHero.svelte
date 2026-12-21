@@ -103,7 +103,7 @@ let {
 			<h1 class="text-2xl leading-tight font-semibold break-words text-primary dark:text-white">
 				{name}
 				{#if deleted}
-					<span class="text-base text-red-600 dark:text-red-400">(Deleted)</span>
+					<span class="text-base text-red-600 dark:text-red-400">({$_('merchant.deleted')})</span>
 				{/if}
 			</h1>
 			{#if category}

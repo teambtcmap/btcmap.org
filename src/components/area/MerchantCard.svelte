@@ -123,7 +123,10 @@ onDestroy(() => {
 					type="material"
 					class="shrink-0"
 				/>
-				<p class="text-lg break-all">{displayMerchant.name || 'BTC Map Merchant'}</p>
+				<p class="text-lg break-all">
+					{displayMerchant.name ||
+						$_('merchant.fallbackName', { values: { id: merchant.id } })}
+				</p>
 			</a>
 		</div>
 
@@ -234,7 +237,7 @@ onDestroy(() => {
 		{#if verifiedAt}
 			<div class="flex items-center space-x-1">
 				<p class="text-sm font-semibold text-gray-500 dark:text-gray-400">
-					Last Surveyed: <span class="text-primary dark:text-white"
+					{$_('area.lastSurveyed')}: <span class="text-primary dark:text-white"
 						>{formatVerifiedHuman(verifiedAt, $locale)}</span
 					>
 				</p>
@@ -255,7 +258,7 @@ onDestroy(() => {
 		{#if boosted}
 			<div class="flex items-center space-x-1">
 				<p class="text-sm font-semibold text-gray-500 dark:text-gray-400">
-					Boost Expires: <span class="text-primary dark:text-white"
+					{$_('boost.expires')}: <span class="text-primary dark:text-white"
 						><LocalTime live={3000} relative={true} timestamp={merchant.boosted_until} /></span
 					>
 				</p>

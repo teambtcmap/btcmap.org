@@ -12,49 +12,40 @@ export type CategoryColor =
 	| "";
 
 export type CategoryGroup = {
-	label: string;
 	icons: readonly string[];
 	color: CategoryColor;
 };
 
 export const CATEGORY_GROUPS = {
 	all: {
-		label: "All",
 		icons: [],
 		color: "",
 	},
 	restaurants: {
-		label: "Restaurants",
 		icons: ["restaurant", "local_pizza", "lunch_dining"],
 		color: "orange",
 	},
 	shopping: {
-		label: "Shopping",
 		icons: ["storefront", "local_mall"],
 		color: "emerald",
 	},
 	groceries: {
-		label: "Groceries",
 		icons: ["local_grocery_store"],
 		color: "emerald",
 	},
 	coffee: {
-		label: "Coffee",
 		icons: ["local_cafe"],
 		color: "amber",
 	},
 	atms: {
-		label: "ATMs",
 		icons: ["local_atm"],
 		color: "yellow",
 	},
 	hotels: {
-		label: "Hotels",
 		icons: ["hotel"],
 		color: "blue",
 	},
 	beauty: {
-		label: "Beauty Salons",
 		icons: ["content_cut"],
 		color: "purple",
 	},
