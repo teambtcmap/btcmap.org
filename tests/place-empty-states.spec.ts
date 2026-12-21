@@ -68,7 +68,7 @@ test.describe('Map drawer — empty states and missing info', () => {
 		const drawer = await openDrawer(page, {});
 		await expect(drawer.getByText('No comments yet.')).toBeVisible({ timeout: 10000 });
 		await expect(
-			drawer.getByText('Been here? Be the first to share how paying went.')
+			drawer.getByText('Been here? Share your experience.')
 		).toBeVisible();
 	});
 
@@ -80,6 +80,6 @@ test.describe('Map drawer — empty states and missing info', () => {
 		await expect(drawer.getByRole('link', { name: 'Add opening hours' })).toHaveCount(0);
 		await expect(drawer.getByRole('link', { name: 'Add a phone number' })).toHaveCount(0);
 		await expect(drawer.getByText('Been here?')).toHaveCount(0);
-		await expect(drawer.getByRole('button', { name: 'Share how paying went…' })).toHaveCount(0);
+		await expect(drawer.getByRole('button', { name: 'Share your experience…' })).toHaveCount(0);
 	});
 });

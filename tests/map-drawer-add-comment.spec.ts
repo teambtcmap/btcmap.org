@@ -68,7 +68,7 @@ test.describe('Map drawer — add comment', () => {
 	test('a place without comments shows the empty state and the entry point', async ({ page }) => {
 		const drawer = await openDrawer(page, 0, []);
 		await expect(drawer.getByText('No comments yet.')).toBeVisible({ timeout: 10000 });
-		await expect(drawer.getByRole('button', { name: 'Share how paying went' })).toBeVisible();
+		await expect(drawer.getByRole('button', { name: 'Share your experience' })).toBeVisible();
 	});
 
 	test('the form opens over the drawer; Escape closes only the form', async ({ page }) => {
@@ -82,7 +82,7 @@ test.describe('Map drawer — add comment', () => {
 		]);
 		await expect(drawer.getByText('Great place!')).toBeVisible({ timeout: 10000 });
 
-		const trigger = drawer.getByRole('button', { name: 'Share how paying went' });
+		const trigger = drawer.getByRole('button', { name: 'Share your experience' });
 		await trigger.click();
 
 		const modal = page.getByRole('dialog', { name: 'Add Comment' });
@@ -122,7 +122,7 @@ test.describe('Map drawer — add comment', () => {
 			await fulfillJson(route, { invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' });
 		});
 		const drawer = await openDrawer(page, 0, []);
-		await drawer.getByRole('button', { name: 'Share how paying went' }).click();
+		await drawer.getByRole('button', { name: 'Share your experience' }).click();
 		await page.getByLabel('Your comment').fill('Great coffee, paid over Lightning');
 		await page.getByRole('button', { name: 'Comment', exact: true }).click();
 
@@ -250,7 +250,7 @@ test.describe('Map drawer — add comment', () => {
 			await fulfillJson(route, { invoice_id: 'mock-invoice-id', invoice: 'lnbc1mockinvoice' });
 		});
 		const drawer = await openDrawer(page, 0, []);
-		await drawer.getByRole('button', { name: 'Share how paying went' }).click();
+		await drawer.getByRole('button', { name: 'Share your experience' }).click();
 
 		// The box shows once /v4/users/me confirms the user, and names them as
 		// readers will see them: the display name
@@ -272,7 +272,7 @@ test.describe('Map drawer — add comment', () => {
 			await route.abort();
 		});
 		const drawer = await openDrawer(page, 0, []);
-		await drawer.getByRole('button', { name: 'Share how paying went' }).click();
+		await drawer.getByRole('button', { name: 'Share your experience' }).click();
 		const comment = page.getByLabel('Your comment');
 		await expect(comment).toBeVisible();
 
@@ -315,7 +315,7 @@ test.describe('Map drawer — add comment', () => {
 				'true'
 			);
 
-			await page.getByRole('button', { name: 'Share how paying went' }).tap();
+			await page.getByRole('button', { name: 'Share your experience' }).tap();
 			const modal = page.getByRole('dialog', { name: 'Add Comment' });
 			await expect(modal).toBeVisible();
 			// Touch devices focus the dialog, not the field: no keyboard on open
@@ -341,7 +341,7 @@ test.describe('Map drawer — add comment', () => {
 				'aria-expanded',
 				'true'
 			);
-			await page.getByRole('button', { name: 'Share how paying went' }).tap();
+			await page.getByRole('button', { name: 'Share your experience' }).tap();
 			const comment = page.getByLabel('Your comment');
 			await expect(comment).toBeVisible();
 

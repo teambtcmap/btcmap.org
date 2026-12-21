@@ -476,9 +476,9 @@
 		"title": "Comentários",
 		"adding": "Comentando...",
 		"none": "Ainda sem comentários.",
-		"noneHint": "Já esteve aqui? Seja o primeiro a contar como foi o pagamento.",
+		"noneHint": "Já esteve aqui? Compartilhe sua experiência.",
 		"anonymous": "Anônimo",
-		"boxPlaceholder": "Conte como foi o pagamento…",
+		"boxPlaceholder": "Compartilhe sua experiência…",
 		"boxAction": "Comentar"
 	},
 	"errorPage": {

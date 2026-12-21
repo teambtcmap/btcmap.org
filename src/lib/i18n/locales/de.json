@@ -480,9 +480,9 @@
 		"title": "Kommentare",
 		"adding": "Kommentieren...",
 		"none": "Noch keine Kommentare.",
-		"noneHint": "Schon mal hier gewesen? Erzähl als Erstes, wie das Bezahlen lief.",
+		"noneHint": "Schon mal hier gewesen? Teile deine Erfahrung.",
 		"anonymous": "Anonym",
-		"boxPlaceholder": "Erzähl, wie das Bezahlen lief…",
+		"boxPlaceholder": "Teile deine Erfahrung…",
 		"boxAction": "Kommentieren"
 	},
 	"errorPage": {
