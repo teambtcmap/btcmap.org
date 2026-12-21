@@ -188,6 +188,8 @@
 		"tagsNoteHere": "aqui",
 		"details": "Detalhes",
 		"activityShort": "Atividade",
+		"lastEditBy": "Última edição por {name}",
+		"editCounts": "{edits, plural, one {# edição} other {# edições}} por {people, plural, one {# pessoa} other {# pessoas}}",
 		"taggerTools": "Ferramentas de tagger",
 		"links": "Links",
 		"navigate": "Navegar",

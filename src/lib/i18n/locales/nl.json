@@ -266,6 +266,8 @@
 		"tagsNoteHere": "hier",
 		"details": "Details",
 		"activityShort": "Activiteiten",
+		"lastEditBy": "Laatst bewerkt door {name}",
+		"editCounts": "{edits, plural, one {# bewerking} other {# bewerkingen}} door {people, plural, one {# persoon} other {# personen}}",
 		"taggerTools": "Taggingtools",
 		"links": "Links",
 		"navigate": "Navigeren",

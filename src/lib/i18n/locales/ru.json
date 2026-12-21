@@ -188,6 +188,8 @@
 		"tagsNoteHere": "здесь",
 		"details": "Подробности",
 		"activityShort": "Активность",
+		"lastEditBy": "Последняя правка: {name}",
+		"editCounts": "{edits, plural, one {# правка} few {# правки} many {# правок} other {# правки}} от {people, plural, one {# человека} other {# человек}}",
 		"taggerTools": "Инструменты тегера",
 		"links": "Ссылки",
 		"navigate": "Проложить маршрут",

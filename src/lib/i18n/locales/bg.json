@@ -689,6 +689,8 @@
 		"tagsNoteHere": "тук",
 		"details": "Подробности",
 		"activityShort": "Активност",
+		"lastEditBy": "Последна редакция от {name}",
+		"editCounts": "{edits, plural, one {# редакция} other {# редакции}} от {people, plural, one {# човек} other {# души}}",
 		"taggerTools": "Инструменти за тагери",
 		"links": "Връзки",
 		"activity": "Активност на {name}",

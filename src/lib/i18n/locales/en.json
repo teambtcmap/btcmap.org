@@ -266,6 +266,8 @@
 		"tagsNoteHere": "here",
 		"details": "Details",
 		"activityShort": "Activity",
+		"lastEditBy": "Last edit by {name}",
+		"editCounts": "{edits, plural, one {# edit} other {# edits}} by {people, plural, one {# person} other {# people}}",
 		"taggerTools": "Tagger tools",
 		"links": "Links",
 		"navigate": "Navigate",
