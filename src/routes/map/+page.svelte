@@ -38,8 +38,8 @@ import {
 	BASEMAPS,
 	defaultBasemap,
 	getStoredBasemap,
-	SUPPORT_ATTR,
 	styleForBasemap,
+	supportAttribution,
 } from "#lib/map/basemaps.js";
 import { shouldClusterBoostedAtZoom } from "#lib/map/boostedClustering.js";
 import type { BtcmapMapHandle } from "#lib/map/createMap.js";
@@ -1091,7 +1091,10 @@ onMount(async () => {
 			// Mobile: compact (i) button so it doesn't cover the bottom edge
 			// under the floating search. Desktop has room — show the full credit.
 			attributionControl: {
-				customAttribution: SUPPORT_ATTR,
+				customAttribution: supportAttribution(
+					$_("map.supportLink"),
+					$_("map.supportLinkTitle"),
+				),
 				compact: isMobileLayout,
 			},
 			center: initialCenter,

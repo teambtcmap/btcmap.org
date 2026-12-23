@@ -166,7 +166,7 @@ $: latestTaggers = !!(supertaggers?.length && !elementsLoading);
 			</div>
 		</div>
 		<p class="text-center text-sm text-body lg:text-left dark:text-white">
-			*Data updated every 10 minutes
+			{$_('maintain.dataUpdatedNote')}
 		</p>
 		<div class="mt-10 flex justify-center">
 			<TopButton />

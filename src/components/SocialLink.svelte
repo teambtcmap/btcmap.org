@@ -1,4 +1,5 @@
 <script lang="ts">
+import { _ } from "#lib/i18n/index.js";
 import IconSocials from "#lib/icons/IconSocials.svelte";
 import type { SocialIconName } from "#lib/icons/types.js";
 
@@ -18,7 +19,7 @@ const socialLabels: Record<string, string> = {
 	href={url}
 	target="_blank"
 	rel="noreferrer"
-	aria-label={`Visit us on ${socialLabels[social] || social}`}
+	aria-label={$_('aria.visitUsOn', { values: { network: socialLabels[social] || social } })}
 	class="inline-block rounded-full bg-link p-2 text-white transition-colors hover:bg-hover dark:bg-white/[0.15] dark:hover:bg-link"
 >
 	<IconSocials w="28" h="28" icon={social} />

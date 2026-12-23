@@ -152,7 +152,7 @@ const initializeData = async () => {
 				],
 				datasets: [
 					{
-						label: "Tag Types",
+						label: t("taggerProfile.chartLabel"),
 						data: [created, updated, deleted],
 						backgroundColor: [
 							"rgb(16, 183, 145)",

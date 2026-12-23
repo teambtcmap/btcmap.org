@@ -84,8 +84,8 @@ export const getStoredBasemap = (): BasemapId | null => {
 // the vector and raster basemaps. The data-source credit (OpenStreetMap /
 // OpenFreeMap / Carto) is supplied by each style's own sources, so it is NOT
 // duplicated here.
-export const SUPPORT_ATTR =
-	'<a href="/supporters" title="Support BTC Map with sats">Support BTC Map</a>';
+export const supportAttribution = (label: string, title: string): string =>
+	`<a href="/supporters" title="${title}">${label}</a>`;
 
 const OSM_ATTR =
 	'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
