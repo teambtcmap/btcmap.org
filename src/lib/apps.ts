@@ -8,6 +8,7 @@ export type StoreKey =
 	| "apk"
 	| "apk-beta"
 	| "appimage-beta"
+	| "exe"
 	| "f-droid"
 	| "google-play"
 	| "linux-package"
@@ -100,6 +101,20 @@ export const appConfigs: AppConfig[] = [
 				store: "appimage-beta",
 				platform: "linux",
 				url: "https://cdn.static.btcmap.org/builds/btcmap-beta.AppImage",
+			},
+		],
+	},
+	{
+		id: "btcmap-windows",
+		name: "BTC Map",
+		logo: "/images/logo.svg",
+		tag: "btcmap",
+		sponsor: false,
+		stores: [
+			{
+				store: "exe",
+				platform: "windows",
+				url: "https://cdn.static.btcmap.org/builds/btcmap.exe",
 			},
 		],
 	},

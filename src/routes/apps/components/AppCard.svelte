@@ -20,6 +20,7 @@ const platformIcons: Record<string, AppIconName> = {
 	ios: "ios",
 	linux: "linux",
 	web: "web",
+	windows: "windows",
 };
 
 function handleImgError(e: Event) {
