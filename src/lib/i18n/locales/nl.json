@@ -661,7 +661,9 @@
 		"avatarAlt": "Community-icoon",
 		"communityIconTitle": "Community-icoon",
 		"communityNameTitle": "Communitynaam",
-		"communityPageTitle": "Communitypagina"
+		"communityPageTitle": "Communitypagina",
+		"moreCommunities": "+{count, number} meer",
+		"viewAllCommunities": "Bekijk alle community's op de communitykaart"
 	},
 	"profileActivity": {
 		"location": "Locatie",
@@ -1138,7 +1140,9 @@
 		"verifiedTooltipInfo": "Informatie over geverifieerde locaties",
 		"gradeTooltipInfo": "Informatie over de beoordelingsmetriek",
 		"viewDetails": "Bekijk de details van {name}",
-		"loadingAreaInfo": "Gebiedsinformatie laden"
+		"loadingAreaInfo": "Gebiedsinformatie laden",
+		"loadError": "Kan de ranglijst niet laden, probeer het opnieuw of neem contact op met BTC Map.",
+		"avatarAlt": "Avatar van {name}"
 	},
 	"issuesTable": {
 		"searchPlaceholder": "Zoeken...",

@@ -12,6 +12,11 @@ export const MARKER_LOAD_TIMEOUT = 60000;
 export const fulfillJson = (route: Route, body: unknown, status = 200) =>
 	route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+// A toast with this text. An error toast is gone after 4 s: go to the page
+// with waitUntil: 'commit', as the map pages fire their load event later.
+export const expectToast = (page: Page, text: string) =>
+	expect(page.getByText(text, { exact: true })).toBeVisible({ timeout: 15000 });
+
 // The search proxy returns { places, total, hasMore } — `total` is the server's
 // full match count, which can exceed the rows it returned.
 export const searchBody = (places: unknown[] = [], total = places.length) => ({

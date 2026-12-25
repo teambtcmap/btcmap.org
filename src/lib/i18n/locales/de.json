@@ -582,7 +582,9 @@
 		"avatarAlt": "Communitysymbol",
 		"communityIconTitle": "Communitysymbol",
 		"communityNameTitle": "Communityname",
-		"communityPageTitle": "Communityseite"
+		"communityPageTitle": "Communityseite",
+		"moreCommunities": "+{count, number} weitere",
+		"viewAllCommunities": "Alle Communities auf der Communitykarte ansehen"
 	},
 	"profileActivity": {
 		"location": "Standort",
@@ -960,7 +962,7 @@
 		"supertaggers": "Supertagger",
 		"loadMore": "Mehr laden",
 		"noSupertaggers": "Keine Supertagger anzuzeigen.",
-		"supertaggersError": "Couldn't load top editors. Please try again later.",
+		"supertaggersError": "Die Top-Supertagger konnten nicht geladen werden. Bitte versuche es später erneut.",
 		"activity": "Aktivität",
 		"noActivity": "Keine Aktivität anzuzeigen.",
 		"loadError": "Aktivität konnte nicht geladen werden.",
@@ -1059,7 +1061,9 @@
 		"verifiedTooltipInfo": "Informationen über verifizierte Standorte",
 		"gradeTooltipInfo": "Informationen über Bewertungs-Metrik",
 		"viewDetails": "Zeige {name} Details",
-		"loadingAreaInfo": "Gebietsinformationen laden"
+		"loadingAreaInfo": "Gebietsinformationen laden",
+		"loadError": "Die Rangliste konnte nicht geladen werden, bitte versuche es erneut oder kontaktiere BTC Map.",
+		"avatarAlt": "Avatar von {name}"
 	},
 	"issuesTable": {
 		"searchPlaceholder": "Suchen...",
@@ -1246,7 +1250,7 @@
 		"hero": "Finde Händler auf jeder Plattform",
 		"subheading": "Wir haben dich auf jedem Gerät und Betriebssystem abgedeckt.",
 		"btcmap": "BTC Map Apps",
-		"poweredBy": "Powered by BTC Map",
+		"poweredBy": "Basierend auf BTC Map",
 		"comingSoon": "Demnächst",
 		"sponsor": "Sponsor",
 		"downloadAria": "{name} herunterladen",

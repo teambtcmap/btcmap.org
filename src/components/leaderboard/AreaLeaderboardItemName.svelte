@@ -36,7 +36,7 @@ function handleImageError(event: Event) {
 				<div class="flex items-center gap-3">
 					<img
 						src={avatarSrc}
-						alt="{localizedName} avatar"
+						alt={$_('areaLeaderboard.avatarAlt', { values: { name: localizedName } })}
 						class="h-10 w-10 shrink-0 rounded-full object-cover"
 						onerror={handleImageError}
 						loading="lazy"
@@ -59,7 +59,7 @@ function handleImageError(event: Event) {
 		<div class="flex items-center gap-3">
 			<img
 				src={avatarSrc}
-				alt="{displayName} avatar"
+				alt={$_('areaLeaderboard.avatarAlt', { values: { name: displayName } })}
 				class="h-10 w-10 shrink-0 rounded-full object-cover"
 				onerror={handleImageError}
 				loading="lazy"

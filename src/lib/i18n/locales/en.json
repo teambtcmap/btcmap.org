@@ -661,7 +661,9 @@
 		"avatarAlt": "Community icon",
 		"communityIconTitle": "Community icon",
 		"communityNameTitle": "Community name",
-		"communityPageTitle": "Community page"
+		"communityPageTitle": "Community page",
+		"moreCommunities": "+{count, number} more",
+		"viewAllCommunities": "View all communities on the community map"
 	},
 	"profileActivity": {
 		"location": "Location",
@@ -1138,7 +1140,9 @@
 		"verifiedTooltipInfo": "Information about verified locations",
 		"gradeTooltipInfo": "Information about Grade metric",
 		"viewDetails": "View {name} details",
-		"loadingAreaInfo": "Loading area information"
+		"loadingAreaInfo": "Loading area information",
+		"loadError": "Could not load the leaderboard, please try again or contact BTC Map.",
+		"avatarAlt": "{name} avatar"
 	},
 	"issuesTable": {
 		"searchPlaceholder": "Search...",

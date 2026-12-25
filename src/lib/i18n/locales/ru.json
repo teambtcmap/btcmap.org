@@ -582,7 +582,9 @@
 		"avatarAlt": "Иконка сообщества",
 		"communityIconTitle": "Иконка сообщества",
 		"communityNameTitle": "Название сообщества",
-		"communityPageTitle": "Страница сообщества"
+		"communityPageTitle": "Страница сообщества",
+		"moreCommunities": "+{count, number} ещё",
+		"viewAllCommunities": "Все сообщества на карте сообществ"
 	},
 	"profileActivity": {
 		"location": "Местоположение",
@@ -960,7 +962,7 @@
 		"supertaggers": "Редакторы",
 		"loadMore": "Загрузить ещё",
 		"noSupertaggers": "Нет редакторов для отображения.",
-		"supertaggersError": "Couldn't load top editors. Please try again later.",
+		"supertaggersError": "Не удалось загрузить лучших редакторов. Пожалуйста, попробуйте позже.",
 		"activity": "Активность",
 		"noActivity": "Нет активности для отображения.",
 		"loadError": "Не удалось загрузить активность.",
@@ -1059,7 +1061,9 @@
 		"verifiedTooltipInfo": "Информация о подтверждённых местоположениях",
 		"gradeTooltipInfo": "Информация о метрике оценки",
 		"viewDetails": "Посмотреть детали {name}",
-		"loadingAreaInfo": "Загрузка информации о районе"
+		"loadingAreaInfo": "Загрузка информации о районе",
+		"loadError": "Не удалось загрузить рейтинг, пожалуйста, попробуйте снова или свяжитесь с BTC Map.",
+		"avatarAlt": "Аватар: {name}"
 	},
 	"issuesTable": {
 		"searchPlaceholder": "Поиск...",
@@ -1246,7 +1250,7 @@
 		"hero": "С вами на любой платформе",
 		"subheading": "Наши приложения и проекты сторонних разработчиков на основе наших данных",
 		"btcmap": "BTC Map Apps",
-		"poweredBy": "Powered by BTC Map",
+		"poweredBy": "Работают на BTC Map",
 		"comingSoon": "Скоро",
 		"sponsor": "Спонсор",
 		"downloadAria": "Скачать {name}",
