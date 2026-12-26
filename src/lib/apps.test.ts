@@ -104,3 +104,17 @@ describe("BTC Map for Android", () => {
 		expect(android?.downloadNote).toBe("notOnGooglePlay");
 	});
 });
+
+describe("BTC Map for Windows", () => {
+	const windows = appConfigs.find((a) => a.id === "btcmap-windows");
+
+	it("downloads the exe from the CDN", () => {
+		expect(windows?.stores).toEqual([
+			{
+				store: "exe",
+				platform: "windows",
+				url: "https://cdn.static.btcmap.org/builds/btcmap.exe",
+			},
+		]);
+	});
+});
