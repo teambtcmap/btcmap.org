@@ -95,11 +95,9 @@ jobs:
           fi
 
           echo "drift=true" >> "$GITHUB_OUTPUT"
-          git diff --cached --name-status -- src/types/btcmap-api \
-            > "$RUNNER_TEMP/drift/files.txt"
+          git diff --cached --name-status -- src/types/btcmap-api
           git diff --cached --no-renames --full-index -- src/types/btcmap-api \
             > "$RUNNER_TEMP/drift/diff.patch"
-          cat "$RUNNER_TEMP/drift/files.txt"
 
       - name: Upload drift details
         if: steps.drift.outputs.drift == 'true'
@@ -156,14 +154,22 @@ jobs:
         run: |
           set -euo pipefail
 
-          TITLE="chore(types): refresh btcmap-api bindings"
+          TITLE="chore(types): refresh btcmap-api bindings #1825"
           DIR=src/types/btcmap-api
 
-          # The patch comes from the job that runs third-party code, so take
-          # nothing from it but binding files.
-          git apply --index --include="$DIR/*.ts" "$RUNNER_TEMP/drift/diff.patch"
-          if git diff --cached --quiet; then
-            echo "::error title=Empty refresh::The patch holds no binding files"
+          # Patch and SHA come from the job that runs third-party code: accept
+          # plain binding files and nothing else. A test file in here would run
+          # in the PR's CI before anyone has looked at it. Checked on the staged
+          # result, because `git apply --include` misses what a rename deletes.
+          if ! [[ "$UPSTREAM_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Bad upstream SHA::Not a commit SHA"
+            exit 1
+          fi
+          git apply --index "$RUNNER_TEMP/drift/diff.patch"
+          STAGED=$(git diff --cached --no-renames --raw)
+          ALLOWED="^:[0-7]{6} (100644 [0-9a-f]+ [0-9a-f]+ [AM]|000000 [0-9a-f]+ [0-9a-f]+ D)"$'\t'"$DIR/[A-Za-z0-9_]+\.ts$"
+          if [ -z "$STAGED" ] || grep -qvE "$ALLOWED" <<< "$STAGED"; then
+            echo "::error title=Unexpected patch::Only .ts files directly in $DIR may change"
             exit 1
           fi
 
@@ -192,18 +198,23 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "$BOT_EMAIL"
+          FILES=$(git diff --cached --no-renames --name-status)
           git commit --quiet -m "$TITLE" \
             -m "From teambtcmap/btcmap-api@$UPSTREAM_SHA"
           # The branch outlives a merged PR, hence the force
           git push --force origin "HEAD:refs/heads/$BRANCH"
 
           {
+            echo "**Does this PR address a related issue?**"
+            echo
+            echo "No issue of its own: the weekly refresh set up in #1825."
+            echo
             echo "**A description of the changes proposed in the pull request**"
             echo
             echo "Refreshes \`$DIR/\` with \`pnpm types:api\`, from btcmap-api master at teambtcmap/btcmap-api@$UPSTREAM_SHA ([what changed the bindings](https://github.com/teambtcmap/btcmap-api/commits/$UPSTREAM_SHA/bindings/ts))."
             echo
             echo '```'
-            cat "$RUNNER_TEMP/drift/files.txt"
+            echo "$FILES"
             echo '```'
             echo
             if [ "$HAS_APP" != 'true' ]; then
