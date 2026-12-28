@@ -4,8 +4,8 @@ name: Types API Drift Check
 # committed bindings/ts directory, and it only ever runs when someone happens
 # to need a new type. Nothing else reports that the committed bindings have
 # fallen behind, so upstream changes accumulate and then land, unrelated, in
-# whichever feature branch refreshes next (#1391). This surfaces them on a
-# schedule instead.
+# whichever feature branch refreshes next (#1391). This opens a PR with the
+# refreshed files on a schedule instead, so CI shows whether they break anything.
 #
 # Deliberately NOT a check on pull_request: unlike the icon bundle, these files
 # are not deterministic from committed inputs — they come from upstream's HEAD,
@@ -13,7 +13,7 @@ name: Types API Drift Check
 
 on:
   schedule:
-    # Mondays 07:00 UTC, so a drift issue is waiting at the start of the week
+    # Mondays 07:00 UTC, so a refresh PR is waiting at the start of the week
     # rather than mid-flight through someone's branch.
     - cron: '0 7 * * 1'
   workflow_dispatch:
@@ -24,8 +24,8 @@ concurrency:
 
 jobs:
   # Split in two on purpose (do not merge them back together). GITHUB_TOKEN's
-  # permissions are minted per job, so this one's token physically cannot touch
-  # issues — which matters because this is the job that runs other people's
+  # permissions are minted per job, so this one's token physically cannot push
+  # or open PRs — which matters because this is the job that runs other people's
   # code: `pnpm install` executes lifecycle scripts for the whole dependency
   # tree, and `types:api` runs `npx degit`, which downloads and executes a
   # package to fetch from btcmap-api. Scoping an env var would not achieve this;
@@ -37,6 +37,7 @@ jobs:
       contents: read
     outputs:
       drift: ${{ steps.drift.outputs.drift }}
+      upstream: ${{ steps.upstream.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,6 +49,13 @@ jobs:
         with:
           needs-env: 'false'
           needs-sync: 'false'
+
+      - name: Note the btcmap-api commit
+        id: upstream
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-remote https://github.com/teambtcmap/btcmap-api HEAD | cut -f1)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
       - name: Refresh bindings from btcmap-api
         # npx prompts before installing degit on a cold runner and there is no
@@ -71,7 +79,7 @@ jobs:
 
           # Capture the exact status: git diff --exit-code returns 1 for a real
           # diff (drift) but other codes (e.g. 128) for a git failure — only the
-          # former should file an issue.
+          # former should open a PR.
           status=0
           git diff --cached --exit-code --quiet -- src/types/btcmap-api || status=$?
 
@@ -89,7 +97,7 @@ jobs:
           echo "drift=true" >> "$GITHUB_OUTPUT"
           git diff --cached --name-status -- src/types/btcmap-api \
             > "$RUNNER_TEMP/drift/files.txt"
-          git diff --cached -- src/types/btcmap-api \
+          git diff --cached --no-renames --full-index -- src/types/btcmap-api \
             > "$RUNNER_TEMP/drift/diff.patch"
           cat "$RUNNER_TEMP/drift/files.txt"
 
@@ -101,97 +109,123 @@ jobs:
           path: ${{ runner.temp }}/drift/
           retention-days: 7
 
-  # Only this job can write issues, and it checks nothing out and installs
-  # nothing — the artifact from `refresh` is all it consumes.
-  report:
+  # Only this job can push and open PRs. It installs nothing and runs nothing
+  # from the repo: the patch from `refresh` is all it consumes.
+  publish:
     needs: refresh
     if: needs.refresh.outputs.drift == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      issues: write
+      contents: write
+      pull-requests: write
     env:
+      BRANCH: chore/btcmap-api-bindings
       LABEL: types-drift
+      BOT_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      UPSTREAM_SHA: ${{ needs.refresh.outputs.upstream }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@v8
         with:
           name: types-api-drift
           path: ${{ runner.temp }}/drift
 
-      # One open issue at a time: this runs weekly, so without a dedupe it would
-      # refile the same drift every Monday until someone acts on it.
-      - name: Look for an existing drift issue
-        id: existing
+      # GitHub starts no CI for what GITHUB_TOKEN pushes or opens, so the PR
+      # comes from a GitHub App (contents + pull requests: write, installed on
+      # this repo only). Without the App the PR is still opened, and its body
+      # says how to start CI by hand.
+      - name: Get the App token
+        id: app
+        if: vars.BINDINGS_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BINDINGS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BINDINGS_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update the PR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          HAS_APP: ${{ steps.app.outputs.token != '' }}
         run: |
           set -euo pipefail
 
-          # Created up front so the lookup below doesn't fail on a repo that has
-          # never seen this label.
-          gh label create "$LABEL" \
-            --color ededed \
-            --description "Generated btcmap-api bindings are behind upstream" \
-            2>/dev/null || true
+          TITLE="chore(types): refresh btcmap-api bindings"
+          DIR=src/types/btcmap-api
 
-          NUMBER=$(gh issue list --label "$LABEL" --state open --limit 1 \
-            --json number --jq '.[0].number // empty')
-          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
-
-          if [ -n "$NUMBER" ]; then
-            echo "Drift is already tracked in #$NUMBER — not filing a duplicate."
+          # The patch comes from the job that runs third-party code, so take
+          # nothing from it but binding files.
+          git apply --index --include="$DIR/*.ts" "$RUNNER_TEMP/drift/diff.patch"
+          if git diff --cached --quiet; then
+            echo "::error title=Empty refresh::The patch holds no binding files"
+            exit 1
           fi
 
-      - name: File a drift issue
-        if: steps.existing.outputs.number == ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
+          gh auth setup-git
 
-          FILES="$RUNNER_TEMP/drift/files.txt"
-          DIFF="$RUNNER_TEMP/drift/diff.patch"
+          NUMBER=$(gh pr list --head "$BRANCH" --base main --state open \
+            --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
 
-          # Issue bodies cap at 65536 characters; stay well under it.
-          MAX_DIFF=40000
+          if [ -n "$NUMBER" ]; then
+            # A refresh can need fixes in app code or tests, made on this
+            # branch. Never push over those.
+            OTHERS=$(gh pr view "$NUMBER" --json commits \
+              --jq "[.commits[] | select(any(.authors[]; .email != \"$BOT_EMAIL\"))] | length")
+            if [ "$OTHERS" -ne 0 ]; then
+              echo "::warning title=PR left alone::#$NUMBER has commits by someone else. Merge it, then run this workflow again."
+              exit 0
+            fi
+
+            git fetch --quiet --depth=1 origin "$BRANCH"
+            if git diff --cached --quiet FETCH_HEAD -- "$DIR"; then
+              echo "#$NUMBER already has these bindings."
+              exit 0
+            fi
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "$BOT_EMAIL"
+          git commit --quiet -m "$TITLE" \
+            -m "From teambtcmap/btcmap-api@$UPSTREAM_SHA"
+          # The branch outlives a merged PR, hence the force
+          git push --force origin "HEAD:refs/heads/$BRANCH"
 
           {
-            echo "\`pnpm types:api\` produces a different \`src/types/btcmap-api/\` than the one committed here, so btcmap-api has published response-type changes this repo has not picked up."
+            echo "**A description of the changes proposed in the pull request**"
             echo
-            echo "Refresh them in their own PR:"
-            echo
-            echo '```bash'
-            echo 'pnpm types:api'
-            echo '```'
-            echo
-            echo "Doing it separately keeps the diff reviewable, instead of it riding along in whichever feature branch next needs a new type (#1391)."
-            echo
-            echo "### Changed files"
+            echo "Refreshes \`$DIR/\` with \`pnpm types:api\`, from btcmap-api master at teambtcmap/btcmap-api@$UPSTREAM_SHA ([what changed the bindings](https://github.com/teambtcmap/btcmap-api/commits/$UPSTREAM_SHA/bindings/ts))."
             echo
             echo '```'
-            cat "$FILES"
+            cat "$RUNNER_TEMP/drift/files.txt"
             echo '```'
             echo
-            echo "### Diff"
-            echo
-            echo '```diff'
-            head -c "$MAX_DIFF" "$DIFF"
-            if [ "$(wc -c < "$DIFF")" -gt "$MAX_DIFF" ]; then
+            if [ "$HAS_APP" != 'true' ]; then
+              echo "**CI has not started:** GitHub skips it for PRs opened with the default workflow token. Close and reopen this PR to start it."
               echo
-              echo "... truncated — run the command above to see the rest."
             fi
-            echo '```'
+            echo "**Before merging**"
             echo
-            echo "### Before adopting the refreshed types"
+            echo "- [ ] CI is green. If a new required field breaks types here, push the fix to this branch; the workflow then leaves the PR alone."
+            echo "- [ ] New or changed fields on request types (\`*Args\`) allow \`null\` only where the API accepts it. Neither repo tests this; the handler in btcmap-api and \`docs/rest/v4/\` say."
             echo
-            echo "A clean refresh does not mean the new types are correct. ts-rs can describe a nullable field as optional (\`?:\`), which type-checks fine but lies about the wire format — see teambtcmap/btcmap-api#113, where \`ends_at?: string\` is documented and served as \`null\`. Check new or changed optional fields against \`docs/rest/v4/\` before app code starts trusting them."
+            echo "**Screenshots**"
             echo
-            echo "_Filed by \`.github/workflows/types-api-drift.yml\`._"
-          } > "$RUNNER_TEMP/issue-body.md"
+            echo "N/A, no UI change: generated types only."
+            echo
+            echo "_Opened by \`.github/workflows/types-api-drift.yml\`._"
+          } > "$RUNNER_TEMP/pr-body.md"
 
-          gh issue create \
-            --title "btcmap-api bindings are behind upstream" \
-            --label "$LABEL" \
-            --body-file "$RUNNER_TEMP/issue-body.md"
+          if [ -n "$NUMBER" ]; then
+            gh api --silent -X PATCH "repos/$GH_REPO/pulls/$NUMBER" \
+              -F "body=@$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" \
+              --label "$LABEL" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi

@@ -114,7 +114,9 @@ import type { Place, AreaTags } from '#lib/types.js';
 - Refresh with `pnpm types:api` — it fetches the committed `bindings/ts/`
   directory from btcmap-api's master on GitHub (no Rust toolchain or checkout
   needed; btcmap-api CI guarantees that directory matches its code). Commit
-  the resulting diff — it documents the API change
+  the resulting diff — it documents the API change. The weekly
+  `types-api-drift.yml` workflow does this in a PR of its own; fixes that PR
+  needs go onto its branch
 - To develop against an unmerged btcmap-api branch:
   `npx degit "teambtcmap/btcmap-api/bindings/ts#<branch>" src/types/btcmap-api`
 - Import these types (via the `$types` alias) when typing raw v4 API responses,
