@@ -70,7 +70,7 @@ class Resource implements Disposable { ... }
 
 ### TypeScript: Use the real type, don't widen
 
-- **Type a value by where it goes**, not by what happens to compile. A prop or argument that ends up in an API payload takes that field's type from the generated binding or the owning module (`PostPlaceCommentArgs["place_id"]`, `MerchantPageData["id"]`, `CommentSource`), not a hand-written `string | number`
+- **Type a value by where it goes**, not by what happens to compile. A prop or argument that ends up in an API payload takes that field's type from its API type or the owning module (`PostPlaceCommentArgs["place_id"]`, `MerchantPageData["id"]`, `CommentSource`), not a hand-written `string | number`
 - **Never widen a type to silence an error at a call site.** The error is saying the caller holds the wrong shape: convert there (`String(place.id)`), and keep the receiving type narrow. Widening hides the mismatch until runtime (#1489: a numeric `place_id` the API rejects)
 - The same goes for `any`, `unknown` casts and bare `string` where a union or an indexed-access type already exists
 
@@ -106,23 +106,20 @@ import type { Place, AreaTags } from '#lib/types.js';
 
 - SvelteKit 3 removed `$lib`. `src/lib` is reached through the `#lib` subpath import declared in `package.json` `imports`, with an explicit extension: `#lib/utils.js` for `utils.ts` (TypeScript maps `.js` to `.ts`), `#lib/x.svelte` for components. A bare `#lib/utils` doesn't resolve
 
-### Generated API types (`$types/btcmap-api`)
+### API types (`$types/btcmap-api`)
 
-- `src/types/btcmap-api/` is generated from btcmap-api's Rust response structs
-  (ts-rs) — never hand-edit it; it is excluded from biome and must stay
-  byte-identical to the generator's output
-- Refresh with `pnpm types:api` — it fetches the committed `bindings/ts/`
-  directory from btcmap-api's master on GitHub (no Rust toolchain or checkout
-  needed; btcmap-api CI guarantees that directory matches its code). Commit
-  the resulting diff — it documents the API change
-- To develop against an unmerged btcmap-api branch:
-  `npx degit "teambtcmap/btcmap-api/bindings/ts#<branch>" src/types/btcmap-api`
+- `src/types/btcmap-api/` holds the request and response types of the v4 API,
+  one per file and only those the site uses. They are ours to write and edit
+- Write or change one from the endpoint's page in btcmap-api's `docs/rest/v4/`
+  and check it against the Rust struct in `src/rest/v4/`: the docs can be wrong
+  about an empty field. With `skip_serializing_if` the API leaves it out
+  (`field?: T`), without it the API sends `null` (`field: T | null`)
 - Import these types (via the `$types` alias) when typing raw v4 API responses,
   e.g. `import type { SearchResponse } from "$types/btcmap-api/SearchResponse"`
 - **Two `Place` types exist during the migration:** `Place` from `#lib/types.js`
-  stays the app-facing type used by stores and components; the generated
-  `$types/btcmap-api/Place` is the API contract shape for the `fields`-driven
-  endpoints (all fields optional). Don't autocomplete the wrong one — if a
+  is the app-facing type used by stores and components; `$types/btcmap-api/Place`
+  is the API contract shape for the `fields`-driven endpoints (all fields
+  optional). Don't autocomplete the wrong one — if a
   store or component needs `Place`, it's the `#lib/types.js` one
 
 ### Tests
@@ -313,7 +310,7 @@ Use [https://nostrhub.io/nips](https://nostrhub.io/nips) as the definitive NIP s
 ## Project Structure Notes
 
 - `src/lib/sync/places.ts` always runs first and populates the `$places` store with `Place[]` data
-- Use `Place` type for v4 API data; the remaining v2 surfaces (area/event/user crawls via `createSyncFactory`, per-place issues on the merchant page from `/v2/elements`) use their own types (`Area`, `Event`, `User`, `Issue`) — there is no `Element` type anymore. Area report history is no longer synced/crawled: it comes from `GET /v4/areas/{id}/reports`, typed as the generated `AreaReport` (`$types/btcmap-api/AreaReport`)
+- Use `Place` type for v4 API data; the remaining v2 surfaces (area/event/user crawls via `createSyncFactory`, per-place issues on the merchant page from `/v2/elements`) use their own types (`Area`, `Event`, `User`, `Issue`) — there is no `Element` type anymore. Area report history is no longer synced/crawled: it comes from `GET /v4/areas/{id}/reports`, typed as `AreaReport` (`$types/btcmap-api/AreaReport`)
 - Prefer editing existing files over creating new ones
 - Only create documentation files when explicitly requested
 - **Key routes (`docs/key-routes.md`)** — the routes shared links land on, cold; the doc lists them and the rules for changing one: keep its content server-rendered, add no API round trip, don't gate first content on the global places sync. The `Cold Start` workflow measures them on every PR that touches `src/`, `static/`, dependencies or the Vite config, against its base, and posts what changed as a PR comment; a slower key route the PR means to ship needs a reason in the body

@@ -546,6 +546,6 @@ export interface ProgressUpdate {
 }
 
 // Response item of GET /v4/areas/{id_or_alias}/events: btcmap-api's `Item`
-// in src/rest/v4/events.rs, generated as `Event`. `ends_at` is omitted, not
+// in src/rest/v4/events.rs, typed here as `Event`. `ends_at` is omitted, not
 // null, when an event has no end time.
 export type AreaEvent = ApiEvent;

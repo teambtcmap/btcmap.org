@@ -20,9 +20,9 @@ export type CurrentUser = {
 	publicName: string | null;
 };
 
-// Every role of the generated Role type, as a value to filter with: a role
-// the API adds fails the typecheck here until it's listed. A role from a
-// newer API than these bindings is dropped rather than trusted.
+// Every role of the Role type, as a value to filter with: a role
+// added to it fails the typecheck here until it's listed. A role the API
+// sends that isn't listed is dropped rather than trusted.
 const KNOWN_ROLES: Record<Role, true> = {
 	user: true,
 	admin: true,

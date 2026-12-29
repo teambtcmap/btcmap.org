@@ -27,7 +27,6 @@
 		"prepare": "husky",
 		"preview": "vite preview",
 		"test": "vitest",
-		"types:api": "rm -rf src/types/btcmap-api && npx degit teambtcmap/btcmap-api/bindings/ts src/types/btcmap-api",
 		"typecheck": "tsc --project ./tsconfig.json --noEmit --pretty && tsc --project ./src/service-worker/tsconfig.json --noEmit --pretty"
 	},
 	"lint-staged": {
