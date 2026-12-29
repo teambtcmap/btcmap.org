@@ -780,7 +780,7 @@ onDestroy(() => {
 				{#if isSearching}
 					<div class="flex items-center justify-center py-8">
 						<LoadingStatus label={$_('search.searching')} />
-						<LoadingSpinner color="text-link dark:text-white" size="h-6 w-6" />
+						<LoadingSpinner color="text-brand dark:text-white" size="h-6 w-6" />
 					</div>
 				{:else if searchResults.length === 0}
 					<!-- Empty state: no results yet -->
@@ -856,7 +856,7 @@ onDestroy(() => {
 					<div
 						class="rounded-full bg-link/10 p-3 transition-colors group-hover:bg-link/20 dark:bg-white/10 dark:group-hover:bg-white/20"
 					>
-						<Icon w="32" h="32" icon="zoom_in" type="material" class="text-link dark:text-white" />
+						<Icon w="32" h="32" icon="zoom_in" type="material" class="text-brand dark:text-white" />
 					</div>
 					<div>
 						<p class="text-sm font-medium text-primary group-hover:text-link dark:text-white">
@@ -870,7 +870,7 @@ onDestroy(() => {
 			{:else if nearbyStatus === 'loading'}
 				<div class="flex items-center justify-center py-8">
 					<LoadingStatus />
-					<LoadingSpinner color="text-link dark:text-white" size="h-6 w-6" />
+					<LoadingSpinner color="text-brand dark:text-white" size="h-6 w-6" />
 				</div>
 			{:else if nearbyStatus === 'error'}
 				<div class="px-3 py-8 text-center text-sm text-body dark:text-white/70">

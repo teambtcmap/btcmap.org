@@ -526,7 +526,7 @@ $effect(() => {
 			{:else}
 				<div class="flex items-center space-x-1">
 					{#each Array(5) as _star, index (index)}
-						<Icon type="fa" icon="star" w="16" h="16" class="animate-pulse text-link/50" />
+						<Icon type="fa" icon="star" w="16" h="16" class="animate-pulse text-brand/50" />
 					{/each}
 				</div>
 			{/if}

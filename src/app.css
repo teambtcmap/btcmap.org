@@ -7,15 +7,23 @@
 	font-display: swap;
 }
 
+/* Tailwind resolves text-* colors from --text-color-* before --color-*, so
+   only link text takes the darker teal: 4.8:1 on bg-teal in light mode, the
+   brand teal (5.4:1 on bg-dark) in dark mode */
+@theme {
+	--text-color-link: var(--link-text);
+	--text-color-hover: var(--link-text-hover);
+}
+
 @layer base {
 	:root {
-		--link: #00707f;
-		--link-hover: #005f6d;
+		--link-text: #00707f;
+		--link-text-hover: #005f6d;
 	}
 
 	.dark {
-		--link: #0099af;
-		--link-hover: #00b7d2;
+		--link-text: #0099af;
+		--link-text-hover: #00b7d2;
 	}
 
 	html {

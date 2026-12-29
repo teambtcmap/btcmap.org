@@ -561,7 +561,7 @@ const handleFiles = async (event: Event) => {
 		onclick={() => handleAddClick('empty')}
 		class="flex w-full items-center gap-3 rounded-2xl border border-dashed border-gray-300 px-3.5 py-3 text-left transition-colors hover:border-link hover:bg-link/5 dark:border-white/20 {highlightAdd ? HIGHLIGHT_ADD_CLASS : ''}"
 	>
-		<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-link dark:bg-white/10">
+		<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand dark:bg-white/10">
 			<Icon w="20" h="20" icon="add_a_photo" type="material" />
 		</span>
 		<span class="min-w-0">

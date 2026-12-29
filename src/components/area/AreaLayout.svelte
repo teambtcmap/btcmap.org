@@ -233,7 +233,7 @@ setContext(AREA_SECTION_CONTEXT, {
 			<div
 				class="absolute top-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-[#cce3e6] sm:hidden"
 			>
-				<Icon type="fa" icon="chevron-right" w="16" h="16" class="text-link" />
+				<Icon type="fa" icon="chevron-right" w="16" h="16" class="text-brand" />
 			</div>
 		{/if}
 	</div>

@@ -22,10 +22,13 @@ export default {
 			colors: {
 				primary: '#144046',
 				body: '#3E6267',
-				// Text links: a darker teal on light surfaces, the brand teal on
-				// dark ones, so both reach 4.5:1 on the page background (app.css)
-				link: 'var(--link)',
-				hover: 'var(--link-hover)',
+				// Brand teal for fills, borders, tints and icons. As text color
+				// (text-link, hover:text-hover) app.css swaps in a darker light-mode
+				// shade, since #0099AF is 2.8:1 on the page background
+				link: '#0099AF',
+				hover: '#00B7D2',
+				// The same brand teal for icons, pins and spinners drawn in text color
+				brand: '#0099AF',
 				// Fills behind white text (buttons, pills, badges): 5.8:1 with
 				// white in both themes, where the brand teal gave 3.4:1
 				action: '#00707F',
