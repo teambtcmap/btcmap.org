@@ -1,7 +1,8 @@
 import { PASSWORD_MIN_LENGTH } from "#lib/passwordPolicy.js";
 
-// Rules for the account page's forms (#1541). The API checks nothing on
-// these calls, so these are the only guard; the rules follow Android's
+// Rules for the account page's forms (#1541). Besides a new username's
+// characters, which the API checks itself (#1799), the API checks nothing
+// on these calls, so these are the only guard; the rules follow Android's
 // AuthValidation so both apps accept the same input.
 
 export type UsernameInput = { username: string };

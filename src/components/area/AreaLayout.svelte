@@ -23,15 +23,15 @@ import { AREA_SECTIONS } from "#lib/areaSectionLoad.js";
 import api from "#lib/axios.js";
 import { places, placesError } from "#lib/store.js";
 import { placesPublished } from "#lib/sync/placeCache.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import type { AreaPageProps, Place, Tagger } from "#lib/types.js";
-import { errToast } from "#lib/utils.js";
 import AreaHeader from "$components/area/AreaHeader.svelte";
 import Icon from "$components/Icon.svelte";
 
 import type { AreaReport } from "$types/btcmap-api/AreaReport";
 
 // alert for element errors
-$: $placesError && errToast($placesError);
+$: $placesError && syncErrorToast($placesError);
 
 // One source of truth: the section id IS the route slug IS the i18n key
 // suffix — AREA_SECTIONS/AreaSection in #lib/areaSectionLoad carry this,

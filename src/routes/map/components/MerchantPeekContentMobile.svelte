@@ -1,5 +1,6 @@
 <script lang="ts">
-import { _ } from "#lib/i18n/index.js";
+import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
+import { nameInLanguage } from "#lib/placeName.js";
 import type { Place } from "#lib/types.js";
 import BoostBadge from "$components/BoostBadge.svelte";
 import Icon from "$components/Icon.svelte";
@@ -12,7 +13,13 @@ export let isUpToDate: boolean;
 export let isBoosted: boolean;
 export let isLoading: boolean = false;
 
-$: hasName = merchant.name !== undefined;
+// In the app language, as in the expanded drawer and the tab title
+$: displayName = nameInLanguage(
+	merchant.name,
+	merchant.localized_name,
+	getDisplayLang($locale),
+);
+$: hasName = displayName !== undefined;
 $: hasAcceptedPayment =
 	merchant["osm:payment:lightning"] === "yes" ||
 	merchant["osm:payment:onchain"] === "yes" ||
@@ -30,7 +37,7 @@ $: hasVerification = merchant.verified_at !== undefined;
 		<div class="min-w-0 flex-1">
 			{#if hasName}
 				<h3 class="truncate text-lg leading-tight font-bold text-primary dark:text-white">
-					{merchant.name}
+					{displayName}
 				</h3>
 			{:else if isLoading}
 				<Skeleton class="h-6 w-3/4 rounded" />

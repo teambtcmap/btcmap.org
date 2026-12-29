@@ -8,3 +8,10 @@ export const nameInLanguage = (
 	localized: Place["localized_name"],
 	lang: string,
 ): Place["name"] => localized?.[lang] || name;
+
+// The map's tab title: the name of the place its drawer shows, in the app
+// language as on the place page, else the site's own (#1807)
+export const mapTabTitle = (place: Place | null, lang: string): string => {
+	const name = nameInLanguage(place?.name, place?.localized_name, lang);
+	return name ? `${name} - BTC Map` : "BTC Map";
+};

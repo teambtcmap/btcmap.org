@@ -27,9 +27,9 @@ import {
 import { batchSync } from "#lib/sync/batchSync.js";
 import { eventsSync } from "#lib/sync/events.js";
 import { usersSync } from "#lib/sync/users.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import type { ActivityEvent, EarnedBadge } from "#lib/types.js";
 import {
-	errToast,
 	formatElementID,
 	lightningAddress,
 	withoutLightningTipLinks,
@@ -47,15 +47,15 @@ let { data }: PageProps = $props();
 
 // alert for user errors
 $effect(() => {
-	if ($userError) errToast($userError);
+	if ($userError) syncErrorToast($userError);
 });
 // alert for event errors
 $effect(() => {
-	if ($eventError) errToast($eventError);
+	if ($eventError) syncErrorToast($eventError);
 });
 // alert for element errors
 $effect(() => {
-	if ($placesError) errToast($placesError);
+	if ($placesError) syncErrorToast($placesError);
 });
 
 let dataInitialized = $state(false);

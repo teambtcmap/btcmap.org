@@ -10,4 +10,4 @@ display_name: string | null, roles: Array<Role>, created_at: string,
  * Area ids the user is restricted to when acting as an event manager.
  * Empty means unrestricted (same meaning as on `GET /users/me`).
  */
-geofence: Array<number>, npub?: string, };
+geofence: Array<number>, npub?: string, osm_id?: number, osm_username?: string, };

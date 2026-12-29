@@ -82,6 +82,7 @@ import {
 	placeMatchesIssueCodes,
 	serializeIssuesParam,
 } from "#lib/placeIssues.js";
+import { mapTabTitle } from "#lib/placeName.js";
 import { savedPlaceIds } from "#lib/session.js";
 import {
 	paymentTagsLoaded,
@@ -93,6 +94,7 @@ import {
 	verifiedDatesLoaded,
 } from "#lib/store.js";
 import { ensurePaymentMethods, ensureVerifiedDates } from "#lib/sync/places.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import { theme } from "#lib/theme.js";
 import type { Place } from "#lib/types.js";
 import { userLocation } from "#lib/userLocationStore.js";
@@ -468,7 +470,7 @@ $: {
 
 // Surface places-sync failures (network outage, parse error) so the user
 // doesn't stare at an empty map wondering what happened.
-$: if ($placesError) errToast($placesError);
+$: if ($placesError) syncErrorToast($placesError);
 
 // Expand a MapLibre LngLatBounds by `bufferPercent` on each edge, mirroring
 // /map's `getBufferedBounds(0.25)` for the local-markers nearby filter.
@@ -886,6 +888,9 @@ $: if (map && styleLoaded) {
 	void pinIssueCodes;
 	syncSelectionPulse($merchantDrawer.merchantId);
 }
+
+// The tab names the place the drawer shows, in the app language (#1807)
+$: tabTitle = mapTabTitle($merchantDrawer.merchant, getDisplayLang($locale));
 
 // Populate the nearby list/count once on first load. The initial camera is
 // set programmatically (no moveend fires), so without this the peek pill and
@@ -1456,7 +1461,7 @@ onDestroy(() => {
 </script>
 
 <svelte:head>
-	<title>BTC Map</title>
+	<title>{tabTitle}</title>
 	<meta property="og:image" content={data.merchantOgImage ?? "https://btcmap.org/images/og/map.png"} />
 	<meta name="twitter:title" content="BTC Map" />
 	<meta name="twitter:image" content={data.merchantOgImage ?? "https://btcmap.org/images/og/map.png"} />

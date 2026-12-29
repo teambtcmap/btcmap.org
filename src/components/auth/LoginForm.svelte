@@ -58,6 +58,8 @@ async function handleSubmit(event: SubmitEvent) {
 		label={$_("login.username")}
 		bind:value={username}
 		autocomplete="username"
+		autocapitalize="none"
+		spellcheck="false"
 		maxlength={USERNAME_MAX_LENGTH}
 	/>
 

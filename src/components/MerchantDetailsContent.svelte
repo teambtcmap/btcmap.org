@@ -465,7 +465,7 @@ async function fetchComments(placeId: number) {
 					>
 				{/if}
 
-				{#if !isLoading && !showVerifyAsk}
+				{#if !isLoading && !showVerifyAsk && !merchant.deleted_at}
 					<span class="text-body dark:text-white/50">·</span>
 					<a
 						href={verifyLocationHref(String(merchant.id))}
@@ -490,17 +490,20 @@ async function fetchComments(placeId: number) {
 			{/if}
 		</div>
 
-		{#if showIssues}
+		{#if showIssues && !merchant.deleted_at}
 			<MerchantIssuesRow {merchant} {osmEditUrl} {isLoading} />
 		{/if}
 	</div>
 
-	<BoostCard
-		boosted={isBoosted}
-		boostedUntil={merchant.boosted_until}
-		loading={boostLoading}
-		onClick={onBoostClick}
-	/>
+	<!-- A deleted place can't be verified or boosted -->
+	{#if !merchant.deleted_at}
+		<BoostCard
+			boosted={isBoosted}
+			boostedUntil={merchant.boosted_until}
+			loading={boostLoading}
+			onClick={onBoostClick}
+		/>
+	{/if}
 
 	<!-- Comments Section: always shown with its entry point, except on a deleted
 	     place without comments -->

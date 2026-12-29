@@ -25,4 +25,9 @@ place_osm_id?: string | null,
 /**
  * Free-form description of the event. `null` clears it.
  */
-description?: string | null, };
+description?: string | null, 
+/**
+ * Free-form event category. Omit to keep the current value; a blank
+ * value falls back to `other`.
+ */
+type?: string, };

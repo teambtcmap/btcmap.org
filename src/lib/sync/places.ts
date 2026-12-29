@@ -386,9 +386,7 @@ export const elementsSync = async () => {
 
 						placesLoadingProgress.set(PROGRESS_RANGES.PARSE_END);
 					} catch (error) {
-						placesError.set(
-							"Could not load places from static CDN, please try again or contact BTC Map.",
-						);
+						placesError.set("errors.loadError");
 						placesLoadingStatus.set(null);
 						placesLoadingProgress.set(0);
 						console.error(error);
@@ -485,10 +483,9 @@ export const elementsSync = async () => {
 				} catch (error) {
 					// If API fails, continue with existing data (either cached or CDN)
 					// Don't return early - let execution continue to Step 3 to finalize and complete progress
-					const errorMsg = cachedPlaces
-						? "Could not update places from API, using cached data."
-						: "Could not fetch recent updates. Showing baseline data from CDN.";
-					placesError.set(errorMsg);
+					placesError.set(
+						cachedPlaces ? "errors.updateError" : "errors.recentUpdates",
+					);
 					console.error(error);
 				}
 
@@ -547,9 +544,7 @@ export const elementsSync = async () => {
 						// loading states. The map component handles hiding the
 						// indicator when elementsLoaded = true.
 					} else {
-						placesError.set(
-							"Could not store places locally, please try again or contact BTC Map.",
-						);
+						placesError.set("errors.storePlaces");
 						placesLoadingStatus.set(null);
 						placesLoadingProgress.set(0);
 					}
@@ -565,9 +560,7 @@ export const elementsSync = async () => {
 				}
 			})
 			.catch(async (err) => {
-				placesError.set(
-					"Could not load places locally, please try again or contact BTC Map.",
-				);
+				placesError.set("errors.loadPlacesLocally");
 				console.error(err);
 
 				// Fallback: try to load from static CDN
@@ -601,9 +594,7 @@ export const elementsSync = async () => {
 						});
 					}
 				} catch (error) {
-					placesError.set(
-						"Could not load places from static CDN, please try again or contact BTC Map.",
-					);
+					placesError.set("errors.loadError");
 					console.error(error);
 				}
 			});

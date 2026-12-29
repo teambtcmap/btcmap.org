@@ -4,6 +4,7 @@ import { createForm } from "@tanstack/svelte-form";
 import type { SignupSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
+import { focusInvalid } from "#lib/formValidation.js";
 import { _ } from "#lib/i18n/index.js";
 import {
 	PASSWORD_MAX_LENGTH,
@@ -11,7 +12,12 @@ import {
 } from "#lib/passwordPolicy.js";
 import { fieldError, inputProps, ruleValidation } from "#lib/ruleValidation.js";
 import type { Session } from "#lib/session.js";
-import { isUsernameTaken, SignupTokenError, session } from "#lib/session.js";
+import {
+	isUsernameInvalid,
+	isUsernameTaken,
+	SignupTokenError,
+	session,
+} from "#lib/session.js";
 import { USERNAME_MAX_LENGTH } from "#lib/usernamePolicy.js";
 import { errToast } from "#lib/utils.js";
 import TextField from "$components/form/TextField.svelte";
@@ -30,8 +36,9 @@ let { onSuccess, source }: Props = $props();
 let usernameInput = $state<HTMLInputElement>();
 let passwordInput = $state<HTMLInputElement>();
 let loading = $state(false);
-// Set when the API refused the last name as taken (409); cleared on edit
-let usernameTaken = $state(false);
+// The API's refusal of the last name: taken (409), or for its characters
+// (400, #1799); cleared on edit
+let usernameRefusal = $state<"taken" | "invalid">();
 
 // Signup on TanStack Form (#1406). A too-short password on submit (#1411):
 // the rule's own line under the label turns into the error, like
@@ -52,7 +59,7 @@ const form = createForm(() => ({
 	onSubmit: async ({ value }) => {
 		loading = true;
 		// Only this submit's answer counts
-		usernameTaken = false;
+		usernameRefusal = undefined;
 		const username = value.username.trim();
 		let current: Session;
 		try {
@@ -62,16 +69,18 @@ const form = createForm(() => ({
 				// The account exists; it is the login part that failed
 				trackEvent("signup_create_account_success", { source });
 				errToast($_("signup.error"));
-			} else if (isUsernameTaken(err)) {
+			} else if (isUsernameTaken(err) || isUsernameInvalid(err)) {
+				const refusal = isUsernameTaken(err) ? "taken" : "invalid";
 				trackEvent("signup_create_account_failure", {
 					source,
-					status: "taken",
+					status: refusal,
 				});
 				// Only for the name still in the field: an edit while the
 				// request ran already answered it
 				if (form.state.values.username.trim() === username) {
-					usernameTaken = true;
-					usernameInput?.focus();
+					usernameRefusal = refusal;
+					// Once the error is on screen, for screen readers
+					focusInvalid(usernameInput);
 				}
 			} else {
 				trackFailure("signup_create_account_failure", { source }, err);
@@ -120,11 +129,37 @@ function handleSubmit(event: SubmitEvent) {
 				id="signup-username"
 				label={$_("signup.username")}
 				autocomplete="username"
+				autocapitalize="none"
+				spellcheck="false"
 				maxlength={USERNAME_MAX_LENGTH}
-				error={usernameTaken ? $_("signup.usernameTaken") : undefined}
-				{...inputProps(field, { onEdit: () => (usernameTaken = false) })}
+				error={usernameRefusal === "taken"
+					? $_("signup.usernameTaken")
+					: undefined}
+				aria-describedby="signup-username-rule"
+				aria-invalid={usernameRefusal === "invalid" ? "true" : undefined}
+				{...inputProps(field, {
+					onEdit: () => {
+						usernameRefusal = undefined;
+					},
+				})}
 				bind:element={usernameInput}
-			/>
+			>
+				<!-- The API's rule for new names (#1799), told up front like the
+				     password's; the API checks it, and its refusal turns this
+				     line into the error. -->
+				{#snippet hint()}
+					<p
+						id="signup-username-rule"
+						class="-mt-1 mb-2 text-sm {usernameRefusal === 'invalid'
+							? 'font-semibold text-error'
+							: 'text-body dark:text-white/50'}"
+					>
+						{usernameRefusal === "invalid"
+							? $_("signup.usernameInvalid")
+							: $_("signup.usernameHint")}
+					</p>
+				{/snippet}
+			</TextField>
 		{/snippet}
 	</form.Field>
 

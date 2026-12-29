@@ -11,6 +11,7 @@
 	"files": {
 		"includes": [
 			"src/**",
+			"scripts/cold-start/**",
 			"!.svelte-kit",
 			"!build",
 			"!static",

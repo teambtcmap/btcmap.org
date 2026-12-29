@@ -7,6 +7,15 @@ import { isAxiosError } from "axios";
 export const errorStatus = (error: unknown): number | undefined =>
 	isAxiosError(error) ? error.response?.status : undefined;
 
+// The message of a btcmap-api error answer ({ code, message }); some calls
+// only tell their refusals apart by it. undefined without one.
+export const errorMessage = (error: unknown): string | undefined => {
+	if (!isAxiosError(error)) return undefined;
+	const message = (error.response?.data as { message?: unknown } | undefined)
+		?.message;
+	return typeof message === "string" ? message : undefined;
+};
+
 // A 2xx answer without the data the call needs: the server's fault, not
 // the client's, for failureStatus
 export class BadResponseError extends Error {

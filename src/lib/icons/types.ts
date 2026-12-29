@@ -22,6 +22,7 @@ export type AppIconName =
 	| "apk-beta"
 	| "appimage-beta"
 	| "app-store"
+	| "exe"
 	| "f-droid"
 	| "google-play"
 	| "ios"
@@ -30,6 +31,7 @@ export type AppIconName =
 	| "obtainium"
 	| "play"
 	| "web"
+	| "windows"
 	| "zapstore";
 
 export type MobileNavIconName =

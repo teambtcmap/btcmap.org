@@ -105,6 +105,12 @@ export async function ensureBoostData(
 ): Promise<void> {
 	if (!merchant) return;
 
+	// A deleted place can't be boosted: an old ?view=boost link lands on details
+	if (merchant.deleted_at) {
+		updateMerchantHash(merchant.id, "details");
+		return;
+	}
+
 	if (currentBoost === undefined) {
 		openBoostFlow(merchant, source);
 	}

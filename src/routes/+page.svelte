@@ -28,12 +28,14 @@ const platformIcons: Record<string, AppIconName> = {
 	ios: "ios",
 	linux: "linux",
 	web: "web",
+	windows: "windows",
 };
 
 const platformLabels: Record<string, string> = {
 	android: "Android",
 	ios: "iOS",
 	linux: "Linux",
+	windows: "Windows",
 	web: "Web",
 };
 

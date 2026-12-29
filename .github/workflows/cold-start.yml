@@ -1,0 +1,127 @@
+name: Cold Start
+
+# Loads the key routes (docs/key-routes.md) cold on an emulated phone, for the
+# PR and for its base, and posts what changed as one comment on the PR that
+# each push updates. It reports and doesn't fail: reviewers decide.
+
+on:
+  pull_request:
+    branches: ['**']
+    paths:
+      - 'src/**'
+      - 'static/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
+      - 'scripts/cold-start/**'
+      - '.github/workflows/cold-start.yml'
+
+concurrency:
+  group: cold-start-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  cold-start:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        with:
+          needs-env: 'true'
+          needs-sync: 'false'
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-chromium-${{ runner.os }}-
+
+      - name: Install Playwright Browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm playwright install --with-deps chromium
+
+      - name: Install Playwright Dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm playwright install-deps
+
+      # The base is built from its own tree but measured with this PR's
+      # scripts, so both sides run the same routes and the same measurement.
+      # A base that won't build or serve isn't this PR's fault: the comment
+      # then shows the PR's numbers alone.
+      - name: Build base
+        id: build-base
+        continue-on-error: true
+        run: |
+          git worktree add --detach ../base ${{ github.event.pull_request.base.sha }}
+          cp .env ../base/.env
+          cd ../base
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Build PR
+        id: build-head
+        run: pnpm run build
+
+      - name: Measure base
+        if: steps.build-base.outcome == 'success'
+        continue-on-error: true
+        run: scripts/cold-start/serve-and-measure.sh ../base 4174 "$PWD/cold-start-base.json"
+
+      - name: Measure PR
+        if: steps.build-head.outcome == 'success'
+        run: scripts/cold-start/serve-and-measure.sh . 4173 "$PWD/cold-start-head.json"
+
+      # Runs after a failed build or measurement too, so the comment never
+      # goes stale: it then says what couldn't be measured
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: |
+          node scripts/cold-start/compare.mjs cold-start-base.json cold-start-head.json \
+            --docs-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.pull_request.head.sha }}/docs/key-routes.md" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            > cold-start-report.md
+          cat cold-start-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # A PR from a fork gets a read-only token; its report stays in the run
+      # summary
+      - name: Comment on the PR
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          # Every page, so a long thread still finds the report to update
+          existing=""
+          for page in $(seq 1 30); do
+            batch=$(gh api "$COMMENTS?per_page=100&page=$page")
+            existing=$(jq -r '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- cold-start-report -->")))][0].id // empty' <<< "$batch")
+            if [ -n "$existing" ] || [ "$(jq length <<< "$batch")" -lt 100 ]; then break; fi
+          done
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" -F body=@cold-start-report.md > /dev/null
+          else
+            gh api -X POST "$COMMENTS" -F body=@cold-start-report.md > /dev/null
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: cold-start
+          path: |
+            cold-start-*.json
+            cold-start-*.log
+            cold-start-report.md
+          retention-days: 30

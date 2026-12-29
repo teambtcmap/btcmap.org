@@ -4,8 +4,9 @@ import { _ } from "svelte-i18n";
 
 import { areaError, areas } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import { theme } from "#lib/theme.js";
-import { errToast, validateContinents } from "#lib/utils.js";
+import { validateContinents } from "#lib/utils.js";
 import FormSelect from "$components/form/FormSelect.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
 import PrimaryButton from "$components/PrimaryButton.svelte";
@@ -22,7 +23,7 @@ onMount(() => {
 });
 
 // alert for area errors
-$: $areaError && errToast($areaError);
+$: $areaError && syncErrorToast($areaError);
 
 $: countries = $areas?.length
 	? $areas

@@ -6,9 +6,9 @@ import { _ } from "svelte-i18n";
 import { getOrganizationDisplayName } from "#lib/organizationDisplayNames.js";
 import { areaError, areas, syncStatus } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
+import { syncErrorToast } from "#lib/syncErrorToast.js";
 import { theme } from "#lib/theme.js";
 import type { Community } from "#lib/types.js";
-import { errToast } from "#lib/utils.js";
 import FormSelect from "$components/form/FormSelect.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
@@ -24,7 +24,7 @@ import { resolve } from "$app/paths";
 export let data: PageData;
 
 // alert for area errors
-$: $areaError && errToast($areaError);
+$: $areaError && syncErrorToast($areaError);
 
 let chartRendered = false;
 let initialRenderComplete = false;
