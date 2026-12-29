@@ -45,6 +45,8 @@ test.describe('Deleted Merchant Page', () => {
 		).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Verify Location' })).toHaveCount(0);
 		await expect(page.locator('#boost-button')).toHaveCount(0);
+		// Nor the header's Boost pill
+		await expect(page.getByRole('button', { name: 'Boost', exact: true })).toHaveCount(0);
 	});
 
 	test('renders map for deleted merchant', async ({ page }) => {

@@ -261,6 +261,8 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			boosted={!!boosted}
 			deleted={!!deletedAt}
 			saveOnPhoto={photosLead && photosCarrySave !== false}
+			onBoost={handleBoost}
+			{boostLoading}
 		/>
 	</div>
 
@@ -312,6 +314,20 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 
 	<!-- sidebar -->
 	<div class="flex min-w-0 flex-col gap-6 max-lg:contents lg:col-start-2 lg:row-span-4 lg:row-start-3">
+		<!-- Boost in reach without a scroll (#1812 review): first in the
+		     sidebar at lg, beside the Accepts card, and right under the actions
+		     on the phone. A deleted place can't be boosted. -->
+		{#if !deletedAt}
+			<div class="lg:order-first">
+				<BoostCard
+					boosted={!!boosted}
+					boostedUntil={boosted}
+					loading={boostLoading}
+					onClick={handleBoost}
+				/>
+			</div>
+		{/if}
+
 		<!-- The one part the phone shows out of DOM order: without photos the
 		     map leads the page. Details lead the sidebar's facts at lg. -->
 		<div class="lg:order-first {photosLead ? '' : 'max-lg:order-first'}">
@@ -326,21 +342,10 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<!-- Last surveyed / verify; a deleted place can't be verified or boosted -->
+		<!-- Last surveyed / verify; a deleted place can't be verified -->
 		<div>
 			<PlaceVerifyRow place={data.placeData} details={DETAILS_LOADED} layout="page" source="merchant_page" />
 		</div>
-
-		{#if !deletedAt}
-			<div>
-				<BoostCard
-					boosted={!!boosted}
-					boostedUntil={boosted}
-					loading={boostLoading}
-					onClick={handleBoost}
-				/>
-			</div>
-		{/if}
 
 		<!-- Unboxed: the sidebar's facts are set apart by whitespace and the
 		     rules between their rows, not a card around them -->
