@@ -11,6 +11,7 @@ import { shouldAskVerify } from "#lib/verifyAsk.js";
 import { websiteLink } from "#lib/websiteLink.js";
 import AddFieldLink from "$components/AddFieldLink.svelte";
 import BoostCard from "$components/BoostCard.svelte";
+import BoostPill from "$components/BoostPill.svelte";
 import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
@@ -161,6 +162,13 @@ const placeComments = createPlaceComments(
 					<OpenStatusPill hours={merchant.opening_hours} lat={merchant.lat} long={merchant.lon} />
 				</div>
 			{/if}
+
+			<!-- Boost under the name, in reach without a scroll (#1812 review),
+			     for a place that isn't boosted yet; the Boost card further down
+			     keeps the pitch and the extend -->
+			{#if !merchant.deleted_at && !isBoosted}
+				<BoostPill loading={boostLoading} onClick={onBoostClick} class="mt-2" />
+			{/if}
 		</div>
 	</div>
 
@@ -277,24 +285,6 @@ const placeComments = createPlaceComments(
 			<span class="text-[11px]">{$_('merchant.comments')}</span>
 		</a>
 
-		<!-- Boost in the action row, in reach without a scroll (#1812 review),
-		     for a place that isn't boosted yet; the Boost card further down
-		     keeps the pitch and the extend -->
-		{#if !merchant.deleted_at && !isBoosted}
-			<button
-				type="button"
-				onclick={onBoostClick}
-				disabled={boostLoading}
-				class="flex flex-col items-center gap-1 text-primary disabled:opacity-50 dark:text-white"
-			>
-				<span
-					class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500 text-white transition-colors hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-500"
-				>
-					<Icon w="18" h="18" icon="rocket_launch" type="material" />
-				</span>
-				<span class="text-[11px]">{$_('boost.boostAction')}</span>
-			</button>
-		{/if}
 	</div>
 
 	<div class="pt-3">
