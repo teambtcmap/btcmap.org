@@ -3,6 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import Spiderfy from "@nazka/map-gl-js-spiderfy";
 import type {
+	AttributionControl,
 	FilterSpecification,
 	LngLatBounds,
 	MapGeoJSONFeature,
@@ -38,8 +39,8 @@ import {
 	BASEMAPS,
 	defaultBasemap,
 	getStoredBasemap,
-	SUPPORT_ATTR,
 	styleForBasemap,
+	supportAttribution,
 } from "#lib/map/basemaps.js";
 import { shouldClusterBoostedAtZoom } from "#lib/map/boostedClustering.js";
 import type { BtcmapMapHandle } from "#lib/map/createMap.js";
@@ -1085,15 +1086,8 @@ onMount(async () => {
 		theme: get(theme),
 		style,
 		mapOptions: {
-			// Show the "Support BTC Map" supporter link on every basemap (legacy
-			// /map guaranteed it regardless of basemap). Data-source credit
-			// (OSM / OpenFreeMap / Carto) comes from each style's own sources.
-			// Mobile: compact (i) button so it doesn't cover the bottom edge
-			// under the floating search. Desktop has room — show the full credit.
-			attributionControl: {
-				customAttribution: SUPPORT_ATTR,
-				compact: isMobileLayout,
-			},
+			// showAttribution adds it, and replaces it on a language switch
+			attributionControl: false,
 			center: initialCenter,
 			zoom: initialZoom,
 			bearing: hashCoords?.bearing ?? 0,
@@ -1399,15 +1393,6 @@ onMount(async () => {
 	// L.control.scale). Metric units only.
 	map.addControl(new maplibre.ScaleControl({ unit: "metric" }), "bottom-left");
 
-	// Mobile only: the compact AttributionControl renders expanded on first
-	// load (maplibregl-compact-show). Collapse it to the (i) button so it
-	// doesn't cover the bottom edge; the user can still tap (i) to expand.
-	if (isMobileLayout) {
-		mapContainer
-			.querySelector(".maplibregl-ctrl-attrib")
-			?.classList.remove("maplibregl-compact-show");
-	}
-
 	// Built-in MapLibre controls (geolocate) expose their actions through
 	// native button clicks, not through event APIs we can subscribe to
 	// from JS. Wire the analytics events legacy /map had by attaching a
@@ -1426,6 +1411,42 @@ $: if (map && styleLoaded && $theme && $theme !== lastAppliedLabelTheme) {
 	lastAppliedLabelTheme = $theme;
 	applyLabelPalette(map, $theme);
 }
+
+let attributionControl: AttributionControl | undefined;
+
+// Show the "Support BTC Map" supporter link on every basemap (legacy
+// /map guaranteed it regardless of basemap). Data-source credit
+// (OSM / OpenFreeMap / Carto) comes from each style's own sources.
+// The control keeps the text it was built with, so a language switch
+// replaces it.
+const showAttribution = (
+	{ map, maplibre }: BtcmapMapHandle,
+	customAttribution: string,
+) => {
+	if (attributionControl) map.removeControl(attributionControl);
+	// Mobile: compact (i) button so it doesn't cover the bottom edge
+	// under the floating search. Desktop has room — show the full credit.
+	attributionControl = new maplibre.AttributionControl({
+		customAttribution,
+		compact: isMobileLayout,
+	});
+	map.addControl(attributionControl);
+
+	// Mobile only: the compact control renders expanded at first
+	// (maplibregl-compact-show). Collapse it to the (i) button so it
+	// doesn't cover the bottom edge; the user can still tap (i) to expand.
+	if (isMobileLayout) {
+		mapContainer
+			.querySelector(".maplibregl-ctrl-attrib")
+			?.classList.remove("maplibregl-compact-show");
+	}
+};
+
+$: supportLinkHtml = supportAttribution(
+	$_("map.supportLink", { locale: $locale ?? undefined }),
+	$_("map.supportLinkTitle", { locale: $locale ?? undefined }),
+);
+$: if (mapHandle) showAttribution(mapHandle, supportLinkHtml);
 
 onDestroy(() => {
 	destroyed = true;

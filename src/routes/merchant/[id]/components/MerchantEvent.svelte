@@ -1,4 +1,6 @@
 <script lang="ts">
+import { EVENT_ACTION_KEYS } from "#lib/activity.js";
+import { _ } from "#lib/i18n/index.js";
 import type { EventType, User } from "#lib/types.js";
 import { isValidLightningTip, stripLightningScheme } from "#lib/utils.js";
 import LocalTime from "$components/LocalTime.svelte";
@@ -28,11 +30,11 @@ $: tipDestination =
 		<div class="space-y-2 lg:space-y-0">
 			<span class="text-primary lg:mr-5 dark:text-white">
 				<!-- action -->
-				<strong>{action.charAt(0).toUpperCase() + action.slice(1, action.length)}d</strong>
+				<strong class="inline-block first-letter:uppercase">{$_(EVENT_ACTION_KEYS[action])}</strong>
 
 				<!-- user -->
 				{#if user_id && user_name}
-					by <a
+					{$_('areaActivity.by')} <a
 						href={resolve(`tagger/${user_id}`)}
 						class="block break-all text-link transition-colors hover:text-hover lg:inline"
 						>{user_name}

@@ -509,7 +509,7 @@ $effect(() => {
 	<h3
 		class="rounded-t-3xl border border-b-0 border-gray-300 p-5 text-center text-lg font-semibold text-primary md:text-left dark:border-white/95 dark:bg-white/10 dark:text-white"
 	>
-		{name || 'BTC Map Area'} Map
+		{$_('area.mapTitle', { values: { name: name || $_('area.defaultName') } })}
 		<div class="flex items-center space-x-1 text-link">
 			{#if dataInitialized && mapLoaded && grade !== undefined}
 				<div class="flex items-center space-x-1">

@@ -3,6 +3,11 @@ import Chart from "chart.js/auto";
 import { onDestroy, onMount } from "svelte";
 import { _ } from "svelte-i18n";
 
+import {
+	CONTINENT_SECTIONS,
+	CONTINENTS,
+	isContinentSection,
+} from "#lib/continents.js";
 import { getOrganizationDisplayName } from "#lib/organizationDisplayNames.js";
 import { areaError, areas, syncStatus } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
@@ -15,274 +20,180 @@ import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
 import PrimaryButton from "$components/PrimaryButton.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 import CommunitySection from "./components/CommunitySection.svelte";
-import { browser } from "$app/env";
 import { goto } from "$app/navigation";
 import { resolve } from "$app/paths";
 
-export let data: PageData;
+let { data }: PageProps = $props();
 
 // alert for area errors
-$: $areaError && syncErrorToast($areaError);
+$effect(() => {
+	if ($areaError) syncErrorToast($areaError);
+});
 
-let chartRendered = false;
-let initialRenderComplete = false;
+let initialRenderComplete = $state(false);
 
-$: communities = $areas?.length
-	? ($areas
-			.filter(
-				(area): area is Community =>
-					area.tags?.type === "community" &&
-					!!area.tags.geo_json &&
-					!!area.tags.name &&
-					!!area.tags["icon:square"] &&
-					!!area.tags.continent,
-			)
-			.sort((a, b) => {
-				const nameA = a.tags.name.toUpperCase(); // ignore upper and lowercase
-				const nameB = b.tags.name.toUpperCase(); // ignore upper and lowercase
-				if (nameA < nameB) {
-					return -1;
-				}
-				if (nameA > nameB) {
-					return 1;
-				}
-				// names must be equal
-				return 0;
-			}) as Community[])
-	: undefined;
-
-const hasOrganization = (community: Community, orgName: string) => {
-	if (!community.tags.organization) return false;
-	const orgs = community.tags.organization
-		.split(",")
-		.map((o: string) => o.trim());
-	return orgs.includes(orgName);
-};
-
-$: africa = communities?.filter(
-	(community) => community.tags.continent === "africa",
-);
-$: asia = communities?.filter(
-	(community) => community.tags.continent === "asia",
-);
-$: europe = communities?.filter(
-	(community) => community.tags.continent === "europe",
-);
-$: northAmerica = communities?.filter(
-	(community) => community.tags.continent === "north-america",
-);
-$: oceania = communities?.filter(
-	(community) => community.tags.continent === "oceania",
-);
-$: southAmerica = communities?.filter(
-	(community) => community.tags.continent === "south-america",
+const communities = $derived(
+	$areas?.length
+		? $areas
+				.filter(
+					(area): area is Community =>
+						area.tags?.type === "community" &&
+						!!area.tags.geo_json &&
+						!!area.tags.name &&
+						!!area.tags["icon:square"] &&
+						!!area.tags.continent,
+				)
+				.sort((a, b) => {
+					const nameA = a.tags.name.toUpperCase(); // ignore upper and lowercase
+					const nameB = b.tags.name.toUpperCase(); // ignore upper and lowercase
+					if (nameA < nameB) {
+						return -1;
+					}
+					if (nameA > nameB) {
+						return 1;
+					}
+					// names must be equal
+					return 0;
+				})
+		: undefined,
 );
 
-// Get unique organizations from community data
-$: uniqueOrganizations = communities
-	? Array.from(
-			new Set(
-				communities
-					.filter((community) => community.tags.organization)
-					.flatMap((community) =>
-						community.tags.organization!.split(",").map((org) => org.trim()),
-					),
-			),
-		).sort()
-	: [];
+const organizationsOf = (community: Community): string[] =>
+	community.tags.organization
+		?.split(",")
+		.map((org) => org.trim())
+		// Some areas have an empty tag
+		.filter(Boolean) ?? [];
 
-// Generate organization sections dynamically
-$: organizationSections = uniqueOrganizations.map((orgId) => ({
-	id: orgId,
-	displayName: getOrganizationDisplayName(orgId),
-	communities:
-		communities?.filter((community) => hasOrganization(community, orgId)) || [],
-}));
+const continentSections = $derived(
+	CONTINENT_SECTIONS.map((section) => ({
+		section,
+		communities: communities?.filter(
+			(community) => community.tags.continent === section,
+		),
+	})),
+);
 
-// Validate organization sections and redirect if invalid. In the browser
-// only: goto() throws on the server, which can hold $areas too (the
-// verify-location route syncs them into the module store there)
-$: if (browser && data.isOrganization && organizationSections.length > 0) {
-	const isValidOrganization = organizationSections.some(
-		(org) => org.id === data.section,
-	);
-	if (!isValidOrganization) {
+// One section per organization found in the community data
+const organizationSections = $derived(
+	[...new Set(communities?.flatMap(organizationsOf))].sort().map((section) => ({
+		section,
+		communities: communities?.filter((community) =>
+			organizationsOf(community).includes(section),
+		),
+	})),
+);
+
+// Redirect from an unknown organization. An effect, so in the browser only:
+// goto() throws on the server
+$effect(() => {
+	if (
+		data.isOrganization &&
+		organizationSections.length > 0 &&
+		!organizationSections.some(({ section }) => section === data.section)
+	) {
 		goto("/communities/africa", { replace: true });
 	}
-}
+});
+
+const sectionName = (section: string): string => {
+	if (isContinentSection(section)) return $_(CONTINENTS[section].i18nKey);
+	return organizationSections.some((org) => org.section === section)
+		? getOrganizationDisplayName(section)
+		: section;
+};
 
 let continentChartCanvas: HTMLCanvasElement;
-let continentChart: Chart<"doughnut", number[], string>;
+let continentChart: Chart<"doughnut", number[], string> | undefined;
 
-const populateChart = () => {
-	if (
-		africa?.length &&
-		asia?.length &&
-		europe?.length &&
-		northAmerica?.length &&
-		oceania?.length &&
-		southAmerica?.length
-	) {
-		// Use Chart.getChart to find and destroy existing chart instance
-		const existingChart = Chart.getChart(continentChartCanvas);
-		if (existingChart) {
-			existingChart.destroy();
-		}
+const chartCounts = $derived(
+	continentSections.map((item) => item.communities?.length ?? 0),
+);
+const chartTexts = $derived({
+	labels: CONTINENT_SECTIONS.map((section) => $_(CONTINENTS[section].i18nKey)),
+	dataset: $_("communities.byContinent"),
+	title: $_("communities.chartTotal", {
+		values: { count: communities?.length ?? 0 },
+	}),
+});
 
-		continentChart = new Chart(continentChartCanvas, {
-			type: "doughnut",
-			data: {
-				labels: [
-					"Africa",
-					"Asia",
-					"Europe",
-					"North America",
-					"Oceania",
-					"South America",
-				],
-				datasets: [
-					{
-						label: "Communities by Continent",
-						data: [
-							africa.length,
-							asia.length,
-							europe.length,
-							northAmerica.length,
-							oceania.length,
-							southAmerica.length,
-						],
-						backgroundColor: [
-							"rgba(247, 147, 26, 1)",
-							"rgba(11, 144, 114, 1)",
-							"rgba(247, 147, 26, 0.7)",
-							"rgba(11, 144, 114, 0.7)",
-							"rgba(247, 147, 26, 0.35)",
-							"rgba(11, 144, 114, 0.35)",
-						],
-						hoverOffset: 4,
-					},
-				],
-			},
-			options: {
-				maintainAspectRatio: false,
-				plugins: {
-					legend: {
-						labels: {
-							font: {
-								weight: 600,
-							},
+const createChart = (counts: number[], texts: typeof chartTexts) =>
+	new Chart(continentChartCanvas, {
+		type: "doughnut",
+		data: {
+			labels: texts.labels,
+			datasets: [
+				{
+					label: texts.dataset,
+					data: counts,
+					backgroundColor: [
+						"rgba(247, 147, 26, 1)",
+						"rgba(11, 144, 114, 1)",
+						"rgba(247, 147, 26, 0.7)",
+						"rgba(11, 144, 114, 0.7)",
+						"rgba(247, 147, 26, 0.35)",
+						"rgba(11, 144, 114, 0.35)",
+					],
+					hoverOffset: 4,
+				},
+			],
+		},
+		options: {
+			maintainAspectRatio: false,
+			plugins: {
+				legend: {
+					labels: {
+						font: {
+							weight: 600,
 						},
 					},
-					title: {
-						display: true,
-						text: `${communities?.length || 0} Total`,
-						font: { size: 18 },
-					},
+				},
+				title: {
+					display: true,
+					text: texts.title,
+					font: { size: 18 },
 				},
 			},
-		});
+		},
+	});
 
-		chartRendered = true;
-	}
-};
+// The chart keeps the data and texts it was built with, so set them again
+// when they change, as on a sync or a language switch. It is built once every
+// continent has a community and no sync is running.
+$effect(() => {
+	const counts = chartCounts;
+	const texts = chartTexts;
+	const syncing = $syncStatus;
 
-const chartSync = (status: boolean) => {
-	if (!status) {
-		if (chartRendered) {
-			continentChart.data.datasets[0].data = [
-				africa?.length || 0,
-				asia?.length || 0,
-				europe?.length || 0,
-				northAmerica?.length || 0,
-				oceania?.length || 0,
-				southAmerica?.length || 0,
-			];
-			continentChart.update();
-		} else {
-			populateChart();
+	if (!continentChart) {
+		if (!syncing && counts.every((count) => count > 0)) {
+			continentChart = createChart(counts, texts);
 		}
+		return;
 	}
-};
 
-$: $areas?.length &&
-	communities?.length &&
-	initialRenderComplete &&
-	chartSync($syncStatus);
+	continentChart.data.labels = texts.labels;
+	continentChart.data.datasets[0].label = texts.dataset;
+	if (continentChart.options.plugins?.title) {
+		continentChart.options.plugins.title.text = texts.title;
+	}
+	if (!syncing) continentChart.data.datasets[0].data = counts;
+	continentChart.update();
+});
 
-// Generate sections dynamically
-$: sections = [
-	"--Continents--",
-	"africa",
-	"asia",
-	"europe",
-	"north-america",
-	"oceania",
-	"south-america",
-	"--Organizations--",
-	...organizationSections.map((org) => org.id),
-];
-
-$: communitySections = [
-	{
-		section: "africa",
-		communities: africa,
-	},
-	{
-		section: "asia",
-		communities: asia,
-	},
-	{
-		section: "europe",
-		communities: europe,
-	},
-	{
-		section: "north-america",
-		communities: northAmerica,
-	},
-	{
-		section: "oceania",
-		communities: oceania,
-	},
-	{
-		section: "south-america",
-		communities: southAmerica,
-	},
-	...organizationSections.map((org) => ({
-		section: org.id,
-		communities: org.communities,
-	})),
-];
-
-// Map continent tag values to display names
-const continentDisplayNames: Record<string, string> = {
-	africa: "Africa",
-	asia: "Asia",
-	europe: "Europe",
-	"north-america": "North America",
-	oceania: "Oceania",
-	"south-america": "South America",
-};
-
-// Handle section changes via dropdown
-const handleSectionChange = (newSection: string) => {
-	goto(`/communities/${newSection}`, { replace: false });
+const handleSectionChange = (event: Event) => {
+	const { value } = event.currentTarget as HTMLSelectElement;
+	if (value) goto(`/communities/${value}`, { replace: false });
 };
 
 onMount(() => {
 	areasSync();
-
-	if (browser) {
-		initialRenderComplete = true;
-	}
+	initialRenderComplete = true;
 });
 
-onDestroy(() => {
-	if (continentChart) {
-		continentChart.destroy();
-	}
-});
+onDestroy(() => continentChart?.destroy());
 </script>
 
 <svelte:head>
@@ -350,36 +261,25 @@ onDestroy(() => {
 			{#if data.section}
 				<h2 class="mb-2 text-3xl font-semibold text-primary md:mb-0 md:text-left dark:text-white">
 					<a href={resolve(`communities/${data.section}`)}>
-						{organizationSections.find((org) => org.id === data.section)?.displayName ||
-							continentDisplayNames[data.section] ||
-							data.section}
+						{sectionName(data.section)}
 					</a>
 				</h2>
 
-				<FormSelect
-					bind:value={data.section}
-					onchange={(e) => {
-						const newSection = e.currentTarget.value;
-						if (newSection) {
-							handleSectionChange(newSection);
-						}
-					}}
-					style="md:w-auto"
-				>
-					{#each sections as option (option)}
-						<option disabled={option.startsWith('--')} value={option}>
-							{option.startsWith('--')
-								? option
-								: organizationSections.find((org) => org.id === option)?.displayName ||
-									continentDisplayNames[option] ||
-									option}
-						</option>
+				<FormSelect value={data.section} onchange={handleSectionChange} style="md:w-auto">
+					<!-- The disabled options are group headings -->
+					<option disabled value="--continents--">--{$_('communities.continents')}--</option>
+					{#each continentSections as { section } (section)}
+						<option value={section}>{sectionName(section)}</option>
+					{/each}
+					<option disabled value="--organizations--">--{$_('communities.organizations')}--</option>
+					{#each organizationSections as { section } (section)}
+						<option value={section}>{sectionName(section)}</option>
 					{/each}
 				</FormSelect>
 			{/if}
 		</div>
 
-		{#each communitySections as item (item.section)}
+		{#each [...continentSections, ...organizationSections] as item (item.section)}
 			{#if data.section === item.section}
 				<CommunitySection communities={item.communities} />
 			{/if}
