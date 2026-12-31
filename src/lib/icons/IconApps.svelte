@@ -11,6 +11,7 @@ import linuxPackage from "./apps/linux-package.svg?raw";
 import obtainium from "./apps/obtainium.svg?raw";
 import play from "./apps/play.svg?raw";
 import web from "./apps/web.svg?raw";
+import windows from "./apps/windows.svg?raw";
 import zapstore from "./apps/zapstore.svg?raw";
 import type { AppIconName } from "./types";
 
@@ -20,6 +21,7 @@ const icons: Record<AppIconName, string> = {
 	"apk-beta": apk,
 	"appimage-beta": apk,
 	"app-store": appStore,
+	exe: apk,
 	"f-droid": fdroid,
 	"google-play": googlePlay,
 	ios,
@@ -28,6 +30,7 @@ const icons: Record<AppIconName, string> = {
 	obtainium,
 	play,
 	web,
+	windows,
 	zapstore,
 };
 

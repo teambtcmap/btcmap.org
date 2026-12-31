@@ -13,7 +13,7 @@ export let osmViewUrl: string | undefined = undefined;
 let open = false;
 
 const chip =
-	"inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link";
+	"inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:border-linkText hover:text-link dark:border-white/20 dark:text-white dark:hover:border-linkText dark:hover:text-link";
 </script>
 
 <div class="border-t border-gray-300 pt-3 dark:border-white/20">

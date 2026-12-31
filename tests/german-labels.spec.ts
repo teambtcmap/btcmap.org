@@ -169,7 +169,7 @@ test.describe('Labels in German', () => {
 		await page.goto('/merchant/7361');
 
 		await expect(page.getByRole('heading', { level: 1 })).toContainText(
-			`(${de.merchant.deleted})`,
+			`(${de.merchant.deletedLabel})`,
 			{ timeout: 15000 }
 		);
 	});
