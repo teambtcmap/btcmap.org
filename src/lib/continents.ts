@@ -10,6 +10,9 @@ export const CONTINENTS = {
 	"south-america": { i18nKey: "countries.southAmerica", osm: "South America" },
 } as const;
 
-type ContinentSection = keyof typeof CONTINENTS;
+export type ContinentSection = keyof typeof CONTINENTS;
 
 export const CONTINENT_SECTIONS = Object.keys(CONTINENTS) as ContinentSection[];
+
+export const isContinentSection = (value: string): value is ContinentSection =>
+	Object.hasOwn(CONTINENTS, value);
