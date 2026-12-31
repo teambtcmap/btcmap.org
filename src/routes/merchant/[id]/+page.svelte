@@ -94,7 +94,13 @@ $: placeName = nameInLanguage(
 	data.localizedName,
 	getDisplayLang($locale),
 );
-$: displayName = placeName || "BTC Map Merchant";
+// $locale is passed so a language switch rebuilds the fallback
+$: displayName =
+	placeName ||
+	$_("merchant.fallbackName", {
+		values: { id: data.placeData.id },
+		locale: $locale ?? undefined,
+	});
 $: deletedAt = data.placeData.deleted_at;
 // The phone leads with the photos when the server found some; a removed
 // place keeps the map on top, under its notice. Decided once per place: a

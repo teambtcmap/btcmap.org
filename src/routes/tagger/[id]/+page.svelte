@@ -306,7 +306,7 @@ onDestroy(() => {
 
 		<div class="space-y-1">
 			<h1 class="text-4xl !leading-tight font-semibold text-primary dark:text-white">
-				{username || 'BTC Map Supertagger'}
+				{username || $_('taggerProfile.defaultName')}
 			</h1>
 			<p class="flex items-center justify-center space-x-1 text-sm text-primary dark:text-white">
 				<Icon type="fa" icon="map-pin" w="16" h="16" />

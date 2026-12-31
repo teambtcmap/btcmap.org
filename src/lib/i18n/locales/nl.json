@@ -1090,7 +1090,7 @@
 			"maintain": "Controleren"
 		},
 		"defaultName": "Gebied op de BTC Map kaart",
-		"mapTitle": "Kaart van {name}",
+		"mapTitle": "Kaart: {name}",
 		"viewOnCommunityMap": "Bekijk op de communitykaart",
 		"verifiedOverYearAgo": "Langer dan een jaar geleden geverifieerd",
 		"verified": "Geverifieerd",

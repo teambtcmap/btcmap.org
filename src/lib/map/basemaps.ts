@@ -16,6 +16,8 @@
 
 import type { StyleSpecification } from "maplibre-gl";
 
+import { escapeHtml } from "#lib/utils.js";
+
 // Single source of truth for the basemap catalog. Order here drives the picker
 // order. `style` is the vector style URL MapLibre fetches; the raster OSM
 // basemap has no URL (style: null) — its style is built inline by
@@ -85,7 +87,7 @@ export const getStoredBasemap = (): BasemapId | null => {
 // OpenFreeMap / Carto) is supplied by each style's own sources, so it is NOT
 // duplicated here.
 export const supportAttribution = (label: string, title: string): string =>
-	`<a href="/supporters" title="${title}">${label}</a>`;
+	`<a href="/supporters" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
 
 const OSM_ATTR =
 	'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';

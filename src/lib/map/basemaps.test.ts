@@ -113,4 +113,10 @@ describe("supportAttribution", () => {
 			'<a href="/supporters" title="Steun BTC Map met sats">Steun BTC Map</a>',
 		);
 	});
+
+	it("escapes the texts", () => {
+		expect(supportAttribution("Tips & <b>sats</b>", 'Say "thanks"')).toBe(
+			'<a href="/supporters" title="Say &quot;thanks&quot;">Tips &amp; &lt;b&gt;sats&lt;/b&gt;</a>',
+		);
+	});
 });

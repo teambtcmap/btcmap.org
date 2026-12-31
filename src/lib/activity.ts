@@ -4,6 +4,8 @@
 // - src/components/area/AreaFeed.svelte (per-area feed)
 // - src/components/activity/ActivityCard.svelte (single-item renderer)
 // - src/components/activity/ActivityTypeFilter.svelte (chip row)
+// - src/components/LatestTagger.svelte (OSM event on /activity)
+// - src/routes/merchant/[id]/components/MerchantEvent.svelte (OSM event of a place)
 
 import type { EventType } from "#lib/types.js";
 
