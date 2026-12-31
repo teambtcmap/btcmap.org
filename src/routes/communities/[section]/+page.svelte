@@ -61,7 +61,11 @@ const communities = $derived(
 );
 
 const organizationsOf = (community: Community): string[] =>
-	community.tags.organization?.split(",").map((org) => org.trim()) ?? [];
+	community.tags.organization
+		?.split(",")
+		.map((org) => org.trim())
+		// Some areas have an empty tag
+		.filter(Boolean) ?? [];
 
 const continentSections = $derived(
 	CONTINENT_SECTIONS.map((section) => ({

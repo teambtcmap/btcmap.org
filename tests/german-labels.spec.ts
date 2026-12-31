@@ -46,7 +46,10 @@ const COMMUNITIES: Area[] = CONTINENTS.map((continent) => ({
 				]
 			]
 		},
-		'icon:square': ''
+		// The page skips communities without an icon
+		'icon:square': 'https://static.btcmap.org/images/areas/stub.png',
+		// As some areas have it: must not become an entry in the picker
+		organization: ''
 	},
 	created_at: DAY,
 	updated_at: DAY,
@@ -95,6 +98,7 @@ test.describe('Labels in German', () => {
 
 	test('the continents on the communities page', async ({ page }) => {
 		await stubSync(page, 'areas', COMMUNITIES);
+		await page.route('https://static.btcmap.org/images/areas/*', (route) => route.abort());
 		await page.goto('/communities/north-america');
 
 		await expect(
@@ -110,6 +114,8 @@ test.describe('Labels in German', () => {
 			de.countries.southAmerica,
 			`--${de.communities.organizations}--`
 		]);
+		// Chart.js sets the display style on the canvas it draws on
+		await expect(page.locator('canvas')).toHaveAttribute('style', /display: block/);
 	});
 
 	test('an entry on the activity page', async ({ page }) => {
