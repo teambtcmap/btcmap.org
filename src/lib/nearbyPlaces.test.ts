@@ -37,6 +37,15 @@ describe("nearbyPlaces", () => {
 		expect(place.distanceKm).toBeCloseTo(0.4, 2);
 	});
 
+	it("carries the place's first photo, when it has one", () => {
+		const [withPhoto, withoutPhoto] = nearbyPlaces(ORIGIN, [
+			row(101, 0.4, { photo_id: 77 }),
+			row(102, 0.9),
+		]);
+		expect(withPhoto.photoId).toBe(77);
+		expect(withoutPhoto.photoId).toBeUndefined();
+	});
+
 	it("leaves out the place itself", () => {
 		expect(
 			nearbyPlaces(ORIGIN, [row(5078, 0), row(101, 1)]).map(
