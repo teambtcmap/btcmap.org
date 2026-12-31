@@ -4,7 +4,6 @@ import { format } from "date-fns/format";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { onDestroy, onMount, untrack } from "svelte";
-import { get } from "svelte/store";
 
 import { API_BASE } from "#lib/api-base.js";
 import {
@@ -141,18 +140,13 @@ const initializeData = async () => {
 			existingChart.destroy();
 		}
 
-		const t = get(_);
 		tagTypeChart = new Chart(tagTypeChartCanvas, {
 			type: "pie",
 			data: {
-				labels: [
-					t("taggerProfile.chartCreated"),
-					t("taggerProfile.chartUpdated"),
-					t("taggerProfile.chartDeleted"),
-				],
+				labels: chartTexts.labels,
 				datasets: [
 					{
-						label: t("taggerProfile.chartLabel"),
+						label: chartTexts.dataset,
 						data: [created, updated, deleted],
 						backgroundColor: [
 							"rgb(16, 183, 145)",
@@ -194,6 +188,25 @@ $effect(() => {
 	) {
 		untrack(() => initializeData());
 	}
+});
+
+const chartTexts = $derived({
+	labels: [
+		$_("taggerProfile.chartCreated"),
+		$_("taggerProfile.chartUpdated"),
+		$_("taggerProfile.chartDeleted"),
+	],
+	dataset: $_("taggerProfile.chartLabel"),
+});
+
+// The chart keeps the texts it was built with, so set them again on a
+// language switch
+$effect(() => {
+	const { labels, dataset } = chartTexts;
+	if (!dataInitialized) return;
+	tagTypeChart.data.labels = labels;
+	tagTypeChart.data.datasets[0].label = dataset;
+	tagTypeChart.update();
 });
 
 let userCreated: string | undefined;
