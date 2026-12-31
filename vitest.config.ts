@@ -10,6 +10,9 @@ export default defineConfig({
 		exclude: ['**/node_modules/**', '**/tests/**']
 	},
 	resolve: {
+		// Svelte's browser build: the default (server) one makes `untrack` a
+		// plain call, so a rune module's untracked reads re-run its effects
+		conditions: ['browser'],
 		alias: {
 			$components: path.resolve('./src/components'),
 			$app: path.resolve('./node_modules/@sveltejs/kit/src/runtime/app')

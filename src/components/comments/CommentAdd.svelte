@@ -8,6 +8,11 @@ import { OutClick } from "svelte-outclick";
 import type { CommentSource } from "#lib/analytics.js";
 import { trackEvent, trackFailure } from "#lib/analytics.js";
 import { errorStatus } from "#lib/apiError.js";
+import type { CommentInput } from "#lib/commentValidation.js";
+import {
+	COMMENT_FIELD_ORDER,
+	validateComment,
+} from "#lib/commentValidation.js";
 import type { CurrentUser } from "#lib/currentUser.js";
 import { fetchCurrentUser } from "#lib/currentUser.js";
 import { trapTab } from "#lib/focusTrap.js";
@@ -23,6 +28,7 @@ import { session } from "#lib/session.js";
 import { updateSinglePlace } from "#lib/sync/places.js";
 import { errToast } from "#lib/utils.js";
 import CloseButton from "$components/CloseButton.svelte";
+import CommentFeeNote from "$components/comments/CommentFeeNote.svelte";
 import TextArea from "$components/form/TextArea.svelte";
 import Icon from "$components/Icon.svelte";
 import InvoicePaymentStage from "$components/InvoicePaymentStage.svelte";
@@ -122,17 +128,14 @@ $effect(() => {
 
 // The comment on TanStack Form (#1406): an empty or blank one is marked on
 // the field (#1410), not toasted, and typing clears it.
-type CommentValues = { comment: string };
-
 const validation = ruleValidation({
-	order: ["comment"],
-	validate: (value: CommentValues): { comment?: "required" } =>
-		value.comment.trim() ? {} : { comment: "required" },
+	order: COMMENT_FIELD_ORDER,
+	validate: validateComment,
 	controls: { comment: () => commentInput },
 });
 
 const form = createForm(() => ({
-	defaultValues: { comment: "" } as CommentValues,
+	defaultValues: { comment: "" } as CommentInput,
 	...validation.options,
 	onSubmit: ({ value }) => {
 		if (!elementId) return;
@@ -250,10 +253,7 @@ const handlePaymentSuccess = async () => {
 					<legend>
 						<p class="mb-2 text-xl font-bold text-primary dark:text-white">{$_("commentAdd.title")}</p>
 
-						<p class="text-sm text-body dark:text-white">
-							{#if !$session}{$_("commentAdd.signedOutNote")}{/if}
-							{$_("commentAdd.feeNote")}
-						</p>
+						<CommentFeeNote class="text-sm text-body dark:text-white" />
 						<!-- One line reserved, so the form doesn't shift when the quote lands -->
 						<p class="min-h-5 text-sm text-body dark:text-white">
 							{#if fee !== null}
@@ -271,6 +271,7 @@ const handlePaymentSuccess = async () => {
 								name="comment"
 								label={$_("commentAdd.yourComment")}
 								required
+								maxRows={6}
 								error={fieldError(field) && $_("commentAdd.pleaseEnterComment")}
 								{...inputProps(field)}
 								bind:element={commentInput}

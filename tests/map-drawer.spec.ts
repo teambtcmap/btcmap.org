@@ -52,8 +52,8 @@ test.describe('Map Drawer', () => {
 		const timeout = process.env.CI ? 30000 : 10000;
 		await expect(page.getByText('Verify Location')).toBeVisible({ timeout });
 		await expect(page.locator('#boost-button')).toBeVisible();
-		// Desktop heading (the mobile tab bar's "Comments" button is lg:hidden).
-		await expect(page.getByRole('heading', { name: /Comments/ })).toBeVisible();
+		// Comments / Activity are tabs at every size, Comments open (#1793)
+		await expect(page.getByRole('tab', { name: /Comments/ })).toHaveAttribute('aria-selected', 'true');
 	});
 
 	test('drawer shows Comments button with count', async ({ page }) => {
