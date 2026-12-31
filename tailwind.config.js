@@ -29,10 +29,10 @@ export default {
 				hover: '#00B7D2',
 				// The same brand teal for icons, pins and spinners drawn in text color
 				brand: '#0099AF',
-				// Fills behind white text (buttons, pills, badges): 5.8:1 with
-				// white in both themes, where the brand teal gave 3.4:1
-				action: '#00707F',
-				actionHover: '#005F6D',
+				// Fills behind white text (buttons, pills, badges): the brand's dark
+				// teal from /media, 7.3:1 with white where #0099AF gave 3.4:1
+				action: '#155E75',
+				actionHover: '#164E63',
 				highlight: '#051173',
 				input: '#BDD2D4',
 				teal: '#E4EBEC',
