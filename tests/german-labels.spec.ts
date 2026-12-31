@@ -139,6 +139,17 @@ test.describe('Labels in German', () => {
 		await expect(link).toHaveAttribute('title', de.map.supportLinkTitle);
 	});
 
+	// ?language= applies once the page is mounted, so the map is built in the
+	// saved language first
+	test('the supporter link on a map opened with ?language=de', async ({ page }) => {
+		await saveLanguage(page, 'en');
+		await page.goto('/map?language=de', { waitUntil: 'commit' });
+
+		await expect(page.getByRole('link', { name: de.map.supportLink, exact: true })).toBeVisible({
+			timeout: MARKER_LOAD_TIMEOUT
+		});
+	});
+
 	test('the map without WebGL2', async ({ page }) => {
 		await page.addInitScript(() => {
 			const getContext = HTMLCanvasElement.prototype.getContext;
