@@ -79,7 +79,7 @@ const handleOpenChange = (value: boolean) => {
 				type="button"
 				onclick={openModal}
 				disabled={open}
-				class="w-fit shrink-0 rounded-xl bg-link px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-hover disabled:opacity-60"
+				class="w-fit shrink-0 rounded-xl bg-action px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-actionHover disabled:opacity-60"
 			>
 				{open ? $_('comments.adding') : $_('comments.boxAction')}
 			</button>
@@ -96,7 +96,7 @@ const handleOpenChange = (value: boolean) => {
 		<span class="min-w-0 flex-1 text-sm text-body dark:text-white/70"
 			>{$_('comments.boxPlaceholder')}</span
 		>
-		<span class="shrink-0 rounded-xl bg-link px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white">
+		<span class="shrink-0 rounded-xl bg-action px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white">
 			{open ? $_('comments.adding') : $_('comments.boxAction')}
 		</span>
 	</button>

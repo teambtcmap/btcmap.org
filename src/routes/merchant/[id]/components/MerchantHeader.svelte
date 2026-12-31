@@ -86,7 +86,7 @@ const shareLink = createShareConfirm(() => "header");
 		<button
 			type="button"
 			onclick={() => shareLink.share(id)}
-			class="flex w-fit items-center justify-center gap-1 rounded-lg border border-link px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 max-lg:hidden dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+			class="flex w-fit items-center justify-center gap-1 rounded-lg border border-linkText px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-link transition-colors hover:bg-link/10 max-lg:hidden dark:border-white/40 dark:text-white dark:hover:bg-white/10"
 		>
 			<Icon w="16" h="16" icon={shareLink.confirmed ? 'check_circle' : 'share'} type="material" class="shrink-0" />
 			{$_('merchant.share')}

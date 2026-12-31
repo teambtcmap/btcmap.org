@@ -282,7 +282,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 						editIcon = null;
 						view = "edit";
 					}}
-					class="rounded-lg bg-link px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+					class="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
 				>
 					{$_("notes.edit")}
 				</button>

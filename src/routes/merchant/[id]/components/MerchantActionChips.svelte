@@ -23,7 +23,7 @@ let { id, place, phone, osmEditUrl }: Props = $props();
 const shareLink = createShareConfirm(() => "actions");
 
 const chip =
-	"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-link/60 px-2 py-2.5 text-xs font-semibold text-link transition-colors hover:bg-link/10 lg:w-fit lg:flex-row lg:gap-2 lg:px-4 lg:text-sm lg:whitespace-nowrap dark:border-white/40 dark:text-white dark:hover:bg-white/10";
+	"flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-linkText/60 px-2 py-2.5 text-xs font-semibold text-link transition-colors hover:bg-link/10 lg:w-fit lg:flex-row lg:gap-2 lg:px-4 lg:text-sm lg:whitespace-nowrap dark:border-white/40 dark:text-white dark:hover:bg-white/10";
 </script>
 
 <!-- auto-fit: a place without a phone or an edit link still fills the row -->

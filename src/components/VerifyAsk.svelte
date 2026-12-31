@@ -46,7 +46,7 @@ const answerVerify = (answer: VerifyAnswer) => {
 	<a
 		href={verifyLocationHref(String(placeId), answer)}
 		onclick={() => answerVerify(answer)}
-		class="rounded-full border border-link px-4 py-1.5 whitespace-nowrap text-center text-sm font-semibold {layout === 'drawer' ? 'flex-1' : 'w-fit min-w-24'} text-link transition-colors hover:bg-link hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
+		class="rounded-full border border-linkText px-4 py-1.5 whitespace-nowrap text-center text-sm font-semibold {layout === 'drawer' ? 'flex-1' : 'w-fit min-w-24'} text-link transition-colors hover:bg-action hover:text-white dark:border-white/40 dark:text-white dark:hover:bg-white/10"
 	>
 		{label}
 	</a>

@@ -116,8 +116,8 @@ async function toggle() {
 		class="{variant === 'photo'
 			? 'rounded-full bg-white/95 text-primary shadow-md hover:bg-white dark:bg-dark/90 dark:text-white dark:hover:bg-dark'
 			: saved
-				? 'rounded-lg border border-link text-link hover:bg-link/10 dark:border-link dark:text-link'
-				: 'rounded-lg bg-link text-white hover:bg-hover'} mx-auto flex w-28 items-center justify-center px-3 py-1.5 text-center text-sm font-semibold transition-colors {pending ? 'opacity-50' : ''} {className ??
+				? 'rounded-lg border border-linkText text-link hover:bg-link/10 dark:border-linkText dark:text-link'
+				: 'rounded-lg bg-action text-white hover:bg-actionHover'} mx-auto flex w-28 items-center justify-center px-3 py-1.5 text-center text-sm font-semibold transition-colors {pending ? 'opacity-50' : ''} {className ??
 			''}"
 		onclick={toggle}
 		aria-pressed={saved}

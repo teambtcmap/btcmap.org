@@ -81,7 +81,7 @@ $effect.pre(() => {
 					onLoginClick();
 					view = "login";
 				}}
-				class="w-full rounded-lg border border-link px-4 py-2 font-semibold text-link transition-colors hover:bg-link/10"
+				class="w-full rounded-lg border border-linkText px-4 py-2 font-semibold text-link transition-colors hover:bg-link/10"
 			>
 				{$_("authPrompt.login")}
 			</button>

@@ -317,7 +317,7 @@ onMount(async () => {
 				<button
 					type="button"
 					onclick={() => (pillDismissed = true)}
-					class="mx-auto mb-3 block rounded-full bg-link px-4 py-1 text-sm font-medium text-white transition-colors hover:bg-hover"
+					class="mx-auto mb-3 block rounded-full bg-action px-4 py-1 text-sm font-medium text-white transition-colors hover:bg-actionHover"
 				>
 					{$_("userActivity.newSinceLastVisit", { values: { count: newCount } })}
 				</button>

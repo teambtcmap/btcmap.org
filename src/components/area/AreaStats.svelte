@@ -375,7 +375,7 @@ onMount(async () => {
 						class="absolute top-0 left-0 flex h-[400px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
 					>
 						<LoadingStatus />
-						<Icon type="fa" icon="chart-area" w="96" h="96" class="animate-pulse text-link/50" />
+						<Icon type="fa" icon="chart-area" w="96" h="96" class="animate-pulse text-brand/50" />
 					</div>
 				{/if}
 				<canvas bind:this={totalChartCanvas} width="100%" height="400"></canvas>
@@ -392,7 +392,7 @@ onMount(async () => {
 						class="absolute top-0 left-0 flex h-[400px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
 					>
 						<LoadingStatus />
-						<Icon type="fa" icon="chart-area" w="96" h="96" class="animate-pulse text-link/50" />
+						<Icon type="fa" icon="chart-area" w="96" h="96" class="animate-pulse text-brand/50" />
 					</div>
 				{/if}
 				<canvas bind:this={upToDateChartCanvas} width="100%" height="400"></canvas>

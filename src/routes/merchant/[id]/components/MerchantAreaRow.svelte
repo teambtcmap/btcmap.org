@@ -21,7 +21,7 @@ const imageClasses = {
 <a
 	{href}
 	{onclick}
-	class="flex items-center gap-3 rounded-xl border border-gray-300 px-2.5 py-2 text-sm font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link"
+	class="flex items-center gap-3 rounded-xl border border-gray-300 px-2.5 py-2 text-sm font-semibold text-primary transition-colors hover:border-linkText hover:text-link dark:border-white/20 dark:text-white dark:hover:border-linkText dark:hover:text-link"
 >
 	<img
 		src={image}

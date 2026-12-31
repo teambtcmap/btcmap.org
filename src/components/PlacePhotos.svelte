@@ -328,7 +328,7 @@ const handleFiles = async (event: Event) => {
 		onclick={() => handleAddClick('empty')}
 		class="flex w-full items-center gap-3 rounded-2xl border border-dashed border-gray-300 px-3.5 py-3 text-left transition-colors hover:border-link hover:bg-link/5 dark:border-white/20 {highlightAdd ? HIGHLIGHT_ADD_CLASS : ''}"
 	>
-		<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-link dark:bg-white/10">
+		<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand dark:bg-white/10">
 			<Icon w="20" h="20" icon="add_a_photo" type="material" />
 		</span>
 		<span class="min-w-0">
@@ -339,7 +339,7 @@ const handleFiles = async (event: Event) => {
 		     button inside it (the whole row is the button) -->
 		{#if layout === 'page'}
 			<span
-				class="ml-auto flex w-fit shrink-0 items-center gap-1.5 rounded-xl bg-link px-4 py-2 text-sm font-semibold whitespace-nowrap text-white max-sm:hidden"
+				class="ml-auto flex w-fit shrink-0 items-center gap-1.5 rounded-xl bg-action px-4 py-2 text-sm font-semibold whitespace-nowrap text-white max-sm:hidden"
 			>
 				<Icon w="18" h="18" icon="add" type="material" class="shrink-0" />
 				{$_('placePhotos.add')}

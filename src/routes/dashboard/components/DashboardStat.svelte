@@ -15,7 +15,7 @@ export let loading: boolean;
 	<h3 class="text-center text-xl text-primary md:h-[56px] md:text-left dark:text-white">
 		{title}
 		{#if loading}
-			<LoadingSpinner color="text-link" style="inline" />
+			<LoadingSpinner color="text-brand" style="inline" />
 		{/if}
 	</h3>
 	<div class="flex justify-center md:justify-start">

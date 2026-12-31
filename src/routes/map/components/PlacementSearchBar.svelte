@@ -59,7 +59,7 @@ const jump = (result: GeocodeResult) => {
 		<button
 			type="submit"
 			disabled={searching}
-			class="h-9 shrink-0 rounded-full bg-link px-4 text-sm font-semibold text-white transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
+			class="h-9 shrink-0 rounded-full bg-action px-4 text-sm font-semibold text-white transition-colors hover:bg-actionHover disabled:cursor-not-allowed disabled:opacity-60"
 		>
 			{searching ? '…' : $_('map.placement.searchAction')}
 		</button>

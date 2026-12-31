@@ -109,7 +109,7 @@ const assetSections = [
 			<a
 				href="/assets/btcmap-media-assets.zip"
 				download
-				class="mx-auto block w-36 rounded-lg bg-link py-3 font-semibold text-white transition-colors hover:bg-hover"
+				class="mx-auto block w-36 rounded-lg bg-action py-3 font-semibold text-white transition-colors hover:bg-actionHover"
 			>
 				{$_("media.downloadAll")}
 			</a>
