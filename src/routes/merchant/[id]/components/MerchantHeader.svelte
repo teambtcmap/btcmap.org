@@ -3,6 +3,7 @@ import { _ } from "#lib/i18n/index.js";
 import type { PlaceFeature } from "#lib/placeKind.js";
 import { createShareConfirm } from "#lib/shareConfirm.svelte.js";
 import type { MerchantPageData } from "#lib/types.js";
+import BoostPill from "$components/BoostPill.svelte";
 import Icon from "$components/Icon.svelte";
 import SaveButton from "$components/SaveButton.svelte";
 
@@ -13,6 +14,9 @@ import MerchantFeatures from "./MerchantFeatures.svelte";
 // At lg+ the category and address share a line. The phone has Share in the
 // action row, and Save on the lead photo when photos lead, so the name keeps
 // its width. The name and address wrap instead of being cut off (#1777).
+// A place that isn't boosted gets a Boost pill (#1812 review): beside Save
+// and Share at lg+, under the address and features on the phone, so a long
+// name keeps the row's width there too.
 type Props = {
 	id: MerchantPageData["id"];
 	name: string;
@@ -26,6 +30,9 @@ type Props = {
 	deleted?: boolean;
 	// Phone only: the lead photo carries Save
 	saveOnPhoto?: boolean;
+	// Opens the boost flow
+	onBoost: () => void;
+	boostLoading?: boolean;
 };
 
 let {
@@ -38,9 +45,12 @@ let {
 	boosted = false,
 	deleted = false,
 	saveOnPhoto = false,
+	onBoost,
+	boostLoading = false,
 }: Props = $props();
 
 const shareLink = createShareConfirm(() => "header");
+const showBoost = $derived(!deleted && !boosted);
 </script>
 
 <header class="flex items-start gap-3 lg:gap-4">
@@ -78,10 +88,16 @@ const shareLink = createShareConfirm(() => "header");
 				<MerchantFeatures {features} />
 			</div>
 		{/if}
+		{#if showBoost}
+			<BoostPill loading={boostLoading} onClick={onBoost} class="mt-3 lg:hidden" />
+		{/if}
 	</div>
 	<div class="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:items-start">
 		{#if !deleted}
 			<SaveButton id={Number(id)} type="place" class="!mx-0 !w-auto {saveOnPhoto ? 'max-lg:hidden' : ''}" />
+		{/if}
+		{#if showBoost}
+			<BoostPill loading={boostLoading} onClick={onBoost} class="max-lg:hidden" />
 		{/if}
 		<button
 			type="button"

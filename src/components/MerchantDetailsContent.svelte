@@ -11,6 +11,7 @@ import { shouldAskVerify } from "#lib/verifyAsk.js";
 import { websiteLink } from "#lib/websiteLink.js";
 import AddFieldLink from "$components/AddFieldLink.svelte";
 import BoostCard from "$components/BoostCard.svelte";
+import BoostPill from "$components/BoostPill.svelte";
 import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import CompanionAppPill from "$components/CompanionAppPill.svelte";
 import CopyButton from "$components/CopyButton.svelte";
@@ -161,6 +162,13 @@ const placeComments = createPlaceComments(
 					<OpenStatusPill hours={merchant.opening_hours} lat={merchant.lat} long={merchant.lon} />
 				</div>
 			{/if}
+
+			<!-- Boost under the name, in reach without a scroll (#1812 review),
+			     for a place that isn't boosted yet; the Boost card further down
+			     keeps the pitch and the extend -->
+			{#if !merchant.deleted_at && !isBoosted}
+				<BoostPill loading={boostLoading} onClick={onBoostClick} class="mt-2" />
+			{/if}
 		</div>
 	</div>
 
@@ -276,6 +284,7 @@ const placeComments = createPlaceComments(
 			</span>
 			<span class="text-[11px]">{$_('merchant.comments')}</span>
 		</a>
+
 	</div>
 
 	<div class="pt-3">
