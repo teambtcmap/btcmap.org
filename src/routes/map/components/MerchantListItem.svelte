@@ -9,8 +9,8 @@ import {
 } from "#lib/utils.js";
 import { isUpToDate as checkUpToDate } from "#lib/verification.js";
 import BoostBadge from "$components/BoostBadge.svelte";
-import CategoryIconTile from "$components/CategoryIconTile.svelte";
 import Icon from "$components/Icon.svelte";
+import PlaceAvatar from "$components/PlaceAvatar.svelte";
 import Skeleton from "$components/Skeleton.svelte";
 
 export let merchant: Place;
@@ -71,7 +71,11 @@ function handleClick() {
 		aria-describedby={distanceDisplay ? `distance-${merchant.id}` : undefined}
 	>
 		<div class="flex items-start gap-3">
-			<CategoryIconTile icon={merchant.icon} />
+			<PlaceAvatar
+				placeId={merchant.id}
+				icon={merchant.icon}
+				photoId={enrichedData?.photo_id}
+			/>
 
 			<div class="min-w-0 flex-1">
 				<!-- Name: show skeleton while loading, resolved name once enriched, or "unknown" -->
