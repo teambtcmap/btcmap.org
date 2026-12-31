@@ -218,10 +218,10 @@ setContext(AREA_SECTION_CONTEXT, {
 		{#each AREA_SECTIONS as section (section)}
 			<button
 				on:click={() => handleSectionChange(section)}
-				class="border-b-4 pb-3 text-center text-lg text-link transition-colors hover:border-link {activeSection ===
+				class="border-b-4 pb-3 text-center text-lg text-link transition-colors hover:border-linkText {activeSection ===
 				section
-					? 'border-link font-bold'
-					: 'border-link/25'}"
+					? 'border-linkText font-bold'
+					: 'border-linkText/25'}"
 			>
 				{$_(`area.sections.${section}`)}{section === 'events'
 					? ` (${futureEventCount})`

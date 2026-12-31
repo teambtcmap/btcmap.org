@@ -112,7 +112,7 @@ async function toggle() {
 	<button
 		type="button"
 		class="{saved
-			? 'border border-link text-link hover:bg-link/10 dark:border-link dark:text-link'
+			? 'border border-linkText text-link hover:bg-link/10 dark:border-linkText dark:text-link'
 			: 'bg-action text-white hover:bg-actionHover'} mx-auto flex w-28 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-semibold transition-colors {pending ? 'opacity-50' : ''} {className ??
 			''}"
 		onclick={toggle}

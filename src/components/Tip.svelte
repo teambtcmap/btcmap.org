@@ -55,7 +55,7 @@ const link = $derived(
 {:else}
 	<a
 		{...link}
-		class="block w-fit min-w-20 whitespace-nowrap rounded-lg border border-link px-3 py-2 text-center text-sm font-semibold text-link hover:border-white hover:bg-action hover:text-white md:py-1 {className} transition-colors"
+		class="block w-fit min-w-20 whitespace-nowrap rounded-lg border border-linkText px-3 py-2 text-center text-sm font-semibold text-link hover:border-white hover:bg-action hover:text-white md:py-1 {className} transition-colors"
 	>
 		<!--  lightning icon -->
 		<svg

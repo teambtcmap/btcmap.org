@@ -29,6 +29,9 @@ export default {
 				hover: '#00B7D2',
 				// The same brand teal for icons, pins and spinners drawn in text color
 				brand: '#0099AF',
+				// Borders of buttons with a teal label: they follow the link text
+				// color (app.css), so label and outline match in both themes
+				linkText: 'var(--link-text)',
 				// Fills behind white text (buttons, pills, badges): the brand's dark
 				// teal from /media, 7.3:1 with white where #0099AF gave 3.4:1
 				action: '#155E75',

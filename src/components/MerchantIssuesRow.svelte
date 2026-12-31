@@ -81,7 +81,7 @@ const codes = $derived(derivePlaceIssues(merchant));
 					href={osmEditUrl}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link"
+					class="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-primary transition-colors hover:border-linkText hover:text-link dark:border-white/20 dark:text-white dark:hover:border-linkText dark:hover:text-link"
 				>
 					<Icon w="16" h="16" icon="open_in_new" type="material" />
 					{$_('issuesMode.row.editOsm')}

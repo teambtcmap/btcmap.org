@@ -69,7 +69,7 @@ const hasLinks = $derived(
 const labelClass =
 	"text-xs font-semibold uppercase tracking-wide text-body dark:text-white/60";
 const chip =
-	"inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link";
+	"inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:border-linkText hover:text-link dark:border-white/20 dark:text-white dark:hover:border-linkText dark:hover:text-link";
 
 const withProtocol = (value: string, base: string): string =>
 	value.startsWith("http") ? value : `${base}${value}`;

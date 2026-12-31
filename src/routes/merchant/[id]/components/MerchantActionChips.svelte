@@ -33,7 +33,7 @@ const share = () => {
 onDestroy(() => clearTimeout(shareTimeout));
 
 const chip =
-	"flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-link/60 px-2 py-2.5 text-link transition-colors hover:bg-link/10 dark:border-white/40 dark:text-white dark:hover:bg-white/10";
+	"flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-linkText/60 px-2 py-2.5 text-link transition-colors hover:bg-link/10 dark:border-white/40 dark:text-white dark:hover:bg-white/10";
 </script>
 
 <div class="flex gap-2">
