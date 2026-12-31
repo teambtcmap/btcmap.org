@@ -9,6 +9,7 @@ import {
 	nearbyPlaces,
 } from "#lib/nearbyPlaces.js";
 import { completePlaceUrl } from "#lib/placeDetails.js";
+import { placeImagesFrom } from "#lib/placePhotos.js";
 import { buildRadiusSearchUrl, filterValidPlaces } from "#lib/radiusSearch.js";
 import {
 	buildOsmTags,
@@ -81,43 +82,57 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 		const encodedId = encodeURIComponent(id);
 
 		// Fetch comments, community and country areas, nearby places, activity,
-		// and v2 element in parallel — failures return empty arrays / null
-		const [comments, areas, countryAreas, nearbyRows, activity, elementV2] =
-			await Promise.all([
-				fetchJson<MerchantComment[]>(
-					fetch,
-					`${API_BASE}/v4/places/${encodedId}/comments`,
-				).then((data) => data ?? []),
-				fetchJson<MerchantArea[]>(
-					fetch,
-					`${API_BASE}/v4/places/${encodedId}/areas?type=community`,
-				).then((data) => data ?? []),
-				// The country the place sits in: its ISO code orders the structured
-				// data's street address (few places carry an addr:country tag of
-				// their own), and Details links to its country page
-				fetchJson<PlaceArea[]>(
-					fetch,
-					`${API_BASE}/v4/places/${encodedId}/areas?type=country`,
-				).then((data) => data ?? []),
-				fetchJson<SearchedPlace[]>(
-					fetch,
-					buildRadiusSearchUrl(
-						{ lat, lon },
-						NEARBY_RADIUS_KM,
-						buildFieldsParam(NEARBY_FIELDS),
-					),
-				).then((data) => (Array.isArray(data) ? filterValidPlaces(data) : [])),
-				fetchJson<MerchantActivityEvent[]>(
-					fetch,
-					`${API_BASE}/v4/places/${encodedId}/activity`,
-				).then((data) => data ?? []),
-				placeData.osm_id
-					? fetchJson<{ tags?: { issues?: Issue[] } }>(
-							fetch,
-							`${API_BASE}/v2/elements/${encodeURIComponent(placeData.osm_id)}`,
-						)
-					: Promise.resolve(null),
-			]);
+		// photos and v2 element in parallel — failures return empty arrays / null
+		const [
+			comments,
+			areas,
+			countryAreas,
+			nearbyRows,
+			activity,
+			photos,
+			elementV2,
+		] = await Promise.all([
+			fetchJson<MerchantComment[]>(
+				fetch,
+				`${API_BASE}/v4/places/${encodedId}/comments`,
+			).then((data) => data ?? []),
+			fetchJson<MerchantArea[]>(
+				fetch,
+				`${API_BASE}/v4/places/${encodedId}/areas?type=community`,
+			).then((data) => data ?? []),
+			// The country the place sits in: its ISO code orders the structured
+			// data's street address (few places carry an addr:country tag of
+			// their own), and Details links to its country page
+			fetchJson<PlaceArea[]>(
+				fetch,
+				`${API_BASE}/v4/places/${encodedId}/areas?type=country`,
+			).then((data) => data ?? []),
+			fetchJson<SearchedPlace[]>(
+				fetch,
+				buildRadiusSearchUrl(
+					{ lat, lon },
+					NEARBY_RADIUS_KM,
+					buildFieldsParam(NEARBY_FIELDS),
+				),
+			).then((data) => (Array.isArray(data) ? filterValidPlaces(data) : [])),
+			fetchJson<MerchantActivityEvent[]>(
+				fetch,
+				`${API_BASE}/v4/places/${encodedId}/activity`,
+			).then((data) => data ?? []),
+			// The page renders the photos with its HTML, so the lead photo
+			// loads with it, not after hydration (docs/key-routes.md). null
+			// when the call failed: PlacePhotos then asks again in the browser
+			fetchJson<unknown>(
+				fetch,
+				`${API_BASE}/v4/places/${placeData.id}/images?type=user`,
+			).then((data) => (data === null ? null : placeImagesFrom(data))),
+			placeData.osm_id
+				? fetchJson<{ tags?: { issues?: Issue[] } }>(
+						fetch,
+						`${API_BASE}/v2/elements/${encodeURIComponent(placeData.osm_id)}`,
+					)
+				: Promise.resolve(null),
+		]);
 
 		// Process all merchant data server-side
 		const icon = placeData.icon || "question_mark";
@@ -154,6 +169,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			country: merchantCountry(countryAreas),
 			nearby: nearbyPlaces(placeData, nearbyRows),
 			activity,
+			photos,
 			// Additional processed fields
 			icon,
 			address,
@@ -175,7 +191,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			// Place data for BoostButton and other components
 			placeData,
 			osmViewUrl: placeData.osm_url ?? "",
-			osmEditUrl: placeData.osm_edit_url ?? "",
+			osmEditUrl: placeData.osm_edit_url,
 		};
 	} catch (err) {
 		console.error(err);

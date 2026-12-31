@@ -1,14 +1,17 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
+import { missingFieldAsks } from "#lib/missingField.js";
+import { DETAILS_LOADED } from "#lib/placeDetailsState.js";
 import type { MerchantPageData } from "#lib/types.js";
 import { areaIconSrc } from "#lib/utils.js";
 import { websiteLink } from "#lib/websiteLink.js";
+import AddFieldLink from "$components/AddFieldLink.svelte";
 import HostLabel from "$components/HostLabel.svelte";
 import Icon from "$components/Icon.svelte";
 import OpeningHoursWeek from "$components/OpeningHoursWeek.svelte";
 
+import MerchantAreaRow from "./MerchantAreaRow.svelte";
 import MerchantCountryLink from "./MerchantCountryLink.svelte";
-import TaggerTools from "./TaggerTools.svelte";
 import { resolve } from "$app/paths";
 
 type Props = {
@@ -51,44 +54,73 @@ const payHref = $derived(
 				: undefined,
 );
 
-// The chip names the site, like the map drawer: a generic "Website" says
+// The link names the site, like the map drawer: a generic "Website" says
 // nothing about where the link goes
 const website = $derived(websiteLink(data.website));
 
+// The website sits under Contact with the phone (#1793); Links are the rest
 const hasLinks = $derived(
-	!!(
-		website ||
-		data.instagram ||
-		data.facebook ||
-		data.twitter ||
-		data.email ||
-		payHref
-	),
+	!!(data.instagram || data.facebook || data.twitter || data.email || payHref),
 );
+
+// A missing phone reads "Add …" (#1793); missing hours are asked for in
+// the Accepts card, beside the open state. The page has its details from
+// the server, so there is no loading state to wait for.
+const addUrl = $derived(missingFieldAsks(data.placeData, DETAILS_LOADED).phone);
 
 const labelClass =
 	"text-xs font-semibold uppercase tracking-wide text-body dark:text-white/60";
-const chip =
-	"inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:border-link hover:text-link dark:border-white/20 dark:text-white dark:hover:border-link dark:hover:text-link";
+// Links read as links: an icon and the name, in the link colour
+const linkClass =
+	"inline-flex items-center gap-1.5 text-sm font-semibold text-link transition-colors hover:text-hover";
 
 const withProtocol = (value: string, base: string): string =>
 	value.startsWith("http") ? value : `${base}${value}`;
 </script>
 
 <div class="space-y-6 text-left">
-	<!-- contact + hours -->
-	<dl class="divide-y divide-gray-300 dark:divide-white/10">
-		{#if data.phone}
+	<!-- contact + hours. In the lg+ sidebar each label sits above its value;
+	     the selectors reach every row so new rows follow without their own
+	     classes. divide-y draws each row's bottom border, so the row before a
+	     hidden last address row drops its own. -->
+	<dl
+		class="divide-y divide-gray-300 dark:divide-white/10 lg:[&>div]:flex-col lg:[&>div]:gap-1 lg:[&_dd]:text-left lg:[&_dd_details]:text-left lg:[&_dd_ul]:ml-0 lg:[&>div:has(+.address-row:last-child)]:border-b-0"
+	>
+		<!-- Phone and website, each with its icon. Without a phone the row
+		     asks for one (#1793), above a website if there is one. -->
+		{#if data.phone || addUrl || website}
 			<div class="flex items-start justify-between gap-4 py-3">
 				<dt class={labelClass}>{$_('info.contact')}</dt>
-				<dd class="text-right text-sm text-primary dark:text-white">
-					<a href={`tel:${data.phone}`} class="text-link hover:text-hover">{data.phone}</a>
+				<dd class="flex min-w-0 flex-col items-end gap-1 text-right text-sm lg:items-start">
+					{#if data.phone}
+						<a href={`tel:${data.phone}`} class="inline-flex items-center gap-2 text-link hover:text-hover">
+							<Icon w="16" h="16" icon="phone" type="material" class="shrink-0 text-body dark:text-white/60" />
+							{data.phone}
+						</a>
+					{:else if addUrl}
+						<span class="inline-flex items-center gap-2">
+							<Icon w="16" h="16" icon="phone" type="material" class="shrink-0 text-body dark:text-white/60" />
+							<AddFieldLink field="phone" editUrl={addUrl} source="merchant_page" />
+						</span>
+					{/if}
+					{#if website}
+						<a
+							href={website.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex max-w-full min-w-0 items-center gap-2 text-link hover:text-hover"
+						>
+							<Icon w="16" h="16" icon="language" type="material" class="shrink-0 text-body dark:text-white/60" />
+							<HostLabel host={website.host} />
+						</a>
+					{/if}
 				</dd>
 			</div>
 		{/if}
 
+		<!-- At lg+ the map card above shows the address with Copy -->
 		{#if data.address}
-			<div class="flex items-start justify-between gap-4 py-3">
+			<div class="address-row flex items-start justify-between gap-4 py-3 lg:hidden">
 				<dt class={labelClass}>{$_('merchant.address')}</dt>
 				<dd class="text-right text-sm text-primary dark:text-white">{data.address}</dd>
 			</div>
@@ -104,6 +136,7 @@ const withProtocol = (value: string, base: string): string =>
 						lon={data.lon}
 						source="merchant_page"
 						align="end"
+						openAtLg
 					/>
 				</dd>
 			</div>
@@ -114,39 +147,33 @@ const withProtocol = (value: string, base: string): string =>
 	{#if hasLinks}
 		<div class="space-y-3">
 			<h4 class={labelClass}>{$_('merchant.links')}</h4>
-			<div class="flex flex-wrap gap-2">
-				{#if website}
-					<a href={website.href} target="_blank" rel="noopener noreferrer" class="{chip} max-w-full">
-						<Icon w="16" h="16" icon="language" type="material" class="shrink-0" />
-						<HostLabel host={website.host} />
-					</a>
-				{/if}
+			<div class="flex flex-wrap gap-x-4 gap-y-2">
 				{#if data.instagram}
-					<a href={withProtocol(data.instagram, 'https://instagram.com/')} target="_blank" rel="noopener noreferrer" class={chip}>
+					<a href={withProtocol(data.instagram, 'https://instagram.com/')} target="_blank" rel="noopener noreferrer" class={linkClass}>
 						<Icon w="16" h="16" icon="instagram" type="fa" />
 						{$_('merchant.socialInstagram')}
 					</a>
 				{/if}
 				{#if data.facebook}
-					<a href={withProtocol(data.facebook, 'https://facebook.com/')} target="_blank" rel="noopener noreferrer" class={chip}>
+					<a href={withProtocol(data.facebook, 'https://facebook.com/')} target="_blank" rel="noopener noreferrer" class={linkClass}>
 						<Icon w="16" h="16" icon="facebook" type="fa" />
 						{$_('merchant.socialFacebook')}
 					</a>
 				{/if}
 				{#if data.twitter}
-					<a href={withProtocol(data.twitter, 'https://twitter.com/')} target="_blank" rel="noopener noreferrer" class={chip}>
+					<a href={withProtocol(data.twitter, 'https://twitter.com/')} target="_blank" rel="noopener noreferrer" class={linkClass}>
 						<Icon w="16" h="16" icon="x-twitter" type="fa" />
 						{$_('merchant.socialX')}
 					</a>
 				{/if}
 				{#if data.email}
-					<a href={`mailto:${data.email}`} class={chip}>
+					<a href={`mailto:${data.email}`} class={linkClass}>
 						<Icon w="16" h="16" icon="email" type="material" />
 						{$_('merchant.email')}
 					</a>
 				{/if}
 				{#if payHref}
-					<a href={payHref} target="_blank" rel="noopener noreferrer" class={chip}>
+					<a href={payHref} target="_blank" rel="noopener noreferrer" class={linkClass}>
 						<Icon w="16" h="16" icon="bolt" type="material" />
 						{$_('merchant.pay')}
 					</a>
@@ -167,33 +194,16 @@ const withProtocol = (value: string, base: string): string =>
 	{#if data.areas && data.areas.length}
 		<div class="space-y-3">
 			<h4 class={labelClass}>{$_('nav.communities')}</h4>
-			<div class="flex flex-wrap gap-4">
+			<div class="flex flex-col gap-2">
 				{#each data.areas as community (community.id)}
-					<a
+					<MerchantAreaRow
 						href={resolve(`community/${encodeURIComponent(community.id)}`)}
-						class="flex w-20 flex-col items-center gap-1 transition-transform hover:scale-105"
-					>
-						<img
-							src={areaIconSrc(community.id, community.tags['icon:square'])}
-							alt={$_('aria.logoAlt')}
-							loading="lazy"
-							class="h-16 w-16 rounded-full object-cover"
-							onerror={(event) => {
-								const target = event.target;
-								if (target instanceof HTMLImageElement) {
-									target.src = '/images/bitcoin.svg';
-								}
-							}}
-						/>
-						<span class="text-center text-xs font-semibold text-body dark:text-white/80">
-							{community.tags.name}
-						</span>
-					</a>
+						name={community.tags.name}
+						image={areaIconSrc(community.id, community.tags['icon:square'])}
+						shape="logo"
+					/>
 				{/each}
 			</div>
 		</div>
 	{/if}
-
-	<!-- tagger tools -->
-	<TaggerTools osmTags={data.osmTags} issues={data.issues} osmViewUrl={data.osmViewUrl} />
 </div>

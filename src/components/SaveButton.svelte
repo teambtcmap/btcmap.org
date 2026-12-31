@@ -23,7 +23,9 @@ type Props = {
 	type?: SavedItemType;
 	// "pill" — default labeled pill button.
 	// "icon-stack" — vertical icon-circle + label, matches the merchant drawer action row (Navigate / Edit / Share / Comments).
-	variant?: "pill" | "icon-stack";
+	// "photo" — the pill on a photo: white over the picture, like the photo's
+	// other buttons (the place page's lead photo on the phone).
+	variant?: "pill" | "icon-stack" | "photo";
 	// Optional className passthrough for layout-specific styling.
 	class?: string;
 };
@@ -111,9 +113,11 @@ async function toggle() {
 {:else}
 	<button
 		type="button"
-		class="{saved
-			? 'border border-link text-link hover:bg-link/10 dark:border-link dark:text-link'
-			: 'bg-link text-white hover:bg-hover'} mx-auto flex w-28 items-center justify-center rounded-lg px-3 py-1.5 text-center text-sm font-semibold transition-colors {pending ? 'opacity-50' : ''} {className ??
+		class="{variant === 'photo'
+			? 'rounded-full bg-white/95 text-primary shadow-md hover:bg-white dark:bg-dark/90 dark:text-white dark:hover:bg-dark'
+			: saved
+				? 'rounded-lg border border-link text-link hover:bg-link/10 dark:border-link dark:text-link'
+				: 'rounded-lg bg-link text-white hover:bg-hover'} mx-auto flex w-28 items-center justify-center px-3 py-1.5 text-center text-sm font-semibold transition-colors {pending ? 'opacity-50' : ''} {className ??
 			''}"
 		onclick={toggle}
 		aria-pressed={saved}
