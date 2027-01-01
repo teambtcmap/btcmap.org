@@ -97,7 +97,6 @@ export const PLACE_FIELD_SETS = {
 		"localized_name",
 		"address",
 		"verified_at",
-		"photo_id",
 		"osm:payment:onchain",
 		"osm:payment:lightning",
 		"osm:payment:lightning_contactless",

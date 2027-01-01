@@ -468,8 +468,6 @@ export type Place = {
 	opening_hours?: string;
 	created_at?: string;
 	verified_at?: string;
-	// First community photo, from /v4/places/search only
-	photo_id?: number;
 	osm_id?: string;
 	osm_url?: string;
 	osm_edit_url?: string;

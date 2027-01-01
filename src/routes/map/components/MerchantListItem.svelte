@@ -71,11 +71,7 @@ function handleClick() {
 		aria-describedby={distanceDisplay ? `distance-${merchant.id}` : undefined}
 	>
 		<div class="flex items-start gap-3">
-			<PlaceAvatar
-				placeId={merchant.id}
-				icon={merchant.icon}
-				photoId={enrichedData?.photo_id}
-			/>
+			<PlaceAvatar placeId={merchant.id} icon={merchant.icon} />
 
 			<div class="min-w-0 flex-1">
 				<!-- Name: show skeleton while loading, resolved name once enriched, or "unknown" -->
