@@ -152,7 +152,7 @@
 		"zoomOut": "Verkleinern",
 		"compass": "Ziehen zum Drehen der Karte, klicken zum Ausrichten nach Norden",
 		"basemapTitle": "Hintergrundkarte",
-		"verifiedFilterTitle": "Nur verifizierte Orte anzeigen",
+		"verifiedFilterTitle": "Zuletzt verifiziert",
 		"heatmap": "Wärmebild der Händlerdichte ein-/ausblenden",
 		"locate": "Zeige mir meinen Standort",
 		"locationNotAvailable": "Standort nicht verfügbar",

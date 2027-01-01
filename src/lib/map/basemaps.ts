@@ -19,8 +19,8 @@ import type { StyleSpecification } from "maplibre-gl";
 import { escapeHtml } from "#lib/utils.js";
 
 // Single source of truth for the basemap catalog. Order here drives the picker
-// order. `style` is the vector style URL MapLibre fetches; the raster OSM
-// basemap has no URL (style: null) — its style is built inline by
+// order: A-Z by label. `style` is the vector style URL MapLibre fetches; the
+// raster OSM basemap has no URL (style: null) — its style is built inline by
 // buildRasterStyle(). Everything else (the BasemapId type, the BASEMAPS picker
 // list, the id validator, styleForBasemap) derives from this, so adding or
 // removing a basemap is a one-line change that can't drift out of sync.
@@ -28,9 +28,14 @@ import { escapeHtml } from "#lib/utils.js";
 // attribution (OSM / OpenFreeMap / Carto) via its sources.
 const BASEMAP_DEFS = [
 	{
-		id: "liberty",
-		label: "OpenFreeMap Liberty",
-		style: "https://tiles.openfreemap.org/styles/liberty",
+		id: "carto-dark-matter",
+		label: "Carto Dark Matter",
+		style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+	},
+	{
+		id: "carto-positron",
+		label: "Carto Positron",
+		style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
 	},
 	{
 		// btcmap's tuned dark style (also used by the area/merchant/saved maps).
@@ -39,14 +44,9 @@ const BASEMAP_DEFS = [
 		style: "https://static.btcmap.org/map-styles/dark.json",
 	},
 	{
-		id: "carto-positron",
-		label: "Carto Positron",
-		style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
-	},
-	{
-		id: "carto-dark-matter",
-		label: "Carto Dark Matter",
-		style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+		id: "liberty",
+		label: "OpenFreeMap Liberty",
+		style: "https://tiles.openfreemap.org/styles/liberty",
 	},
 	{ id: "osm", label: "OpenStreetMap", style: null },
 ] as const;
