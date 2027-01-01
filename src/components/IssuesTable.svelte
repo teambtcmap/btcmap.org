@@ -7,6 +7,7 @@ import {
 } from "@tanstack/svelte-table";
 import { _ } from "svelte-i18n";
 
+import { issueDescription } from "#lib/issueDescription.js";
 import type { BtcmapTableFeatures } from "#lib/tableFeatures.js";
 import { btcmapTableFeatures, resolveAriaSort } from "#lib/tableFeatures.js";
 import { theme } from "#lib/theme.js";
@@ -56,26 +57,10 @@ const rows: IssueFormatted[] = $derived(
 	issues.map((issue) => {
 		const icon = getIssueIcon(issue.issue_code);
 		const name = issue.element_name;
-		let type: string;
-		if (issue.issue_code === "missing_icon") {
-			type = $_(`maintain.issueMissingIcon`);
-		} else if (issue.issue_code === "not_verified") {
-			type = $_(`maintain.issueNotVerified`);
-		} else if (issue.issue_code === "outdated") {
-			type = $_(`maintain.issueOutdated`);
-		} else if (issue.issue_code === "outdated_soon") {
-			type = $_(`maintain.issueOutdatedSoon`);
-		} else if (issue.issue_code.startsWith("invalid_tag_value")) {
-			type = $_(`maintain.issueInvalidTagValue`, {
-				values: { code: issue.issue_code },
-			});
-		} else if (issue.issue_code.startsWith("misspelled_tag_name")) {
-			type = $_(`maintain.issueMisspelledTagName`, {
-				values: { code: issue.issue_code },
-			});
-		} else {
-			type = issue.issue_code;
-		}
+		const description = issueDescription(issue.issue_code);
+		const type = description
+			? $_(description.key, { values: description.values })
+			: issue.issue_code;
 		const viewLink = `${issue.element_osm_type}/${issue.element_osm_id}`;
 		const editLink = `${issue.element_osm_type}=${issue.element_osm_id}`;
 		const helpLink = getIssueHelpLink(issue.issue_code);

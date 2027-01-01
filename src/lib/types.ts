@@ -11,6 +11,7 @@ import type { Event as ApiEvent } from "$types/btcmap-api/Event";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
+import type { PlaceIssue as ApiPlaceIssue } from "$types/btcmap-api/PlaceIssue";
 
 // nominatim.openstreetmap.org API
 // https://nominatim.org/release-docs/latest/api/Search
@@ -178,8 +179,8 @@ export type MerchantPageData = {
 	paymentMethod?: string;
 	// OSM data for tag functionality
 	osmTags: OSMTags;
-	// Per-element issues fetched from /v2/elements (v4 doesn't expose them yet)
-	issues: Issue[];
+	// Active issues fetched from /v4/places/{id}/issues
+	issues: ApiPlaceIssue[];
 	// Place data for BoostButton and other components
 	placeData: Place;
 	osmViewUrl: string;
@@ -192,21 +193,6 @@ export type PlaceIssue = {
 	element_osm_id: number;
 	element_name: string;
 	issue_code: string;
-};
-
-export type IssueType =
-	| "date_format"
-	| "misspelled_tag"
-	| "missing_currency_xbt"
-	| "missing_icon"
-	| "not_verified"
-	| "out_of_date"
-	| "out_of_date_soon";
-
-export type Issue = {
-	description: string;
-	severity: number;
-	type: IssueType;
 };
 
 export type IssueIcon =
