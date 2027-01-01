@@ -7,17 +7,11 @@ import {
 } from "@tanstack/svelte-table";
 import { _ } from "svelte-i18n";
 
-import { issueDescription } from "#lib/issueDescription.js";
+import { issueInfo, issueText } from "#lib/issueInfo.js";
 import type { BtcmapTableFeatures } from "#lib/tableFeatures.js";
 import { btcmapTableFeatures, resolveAriaSort } from "#lib/tableFeatures.js";
 import { theme } from "#lib/theme.js";
-import type { PlaceIssue } from "#lib/types.js";
-import {
-	debounce,
-	getIssueHelpLink,
-	getIssueIcon,
-	isEven,
-} from "#lib/utils.js";
+import { debounce, isEven } from "#lib/utils.js";
 import Icon from "$components/Icon.svelte";
 import IssueCell from "$components/IssueCell.svelte";
 import LoadingStatus from "$components/LoadingStatus.svelte";
@@ -25,9 +19,11 @@ import LeaderboardPagination from "$components/leaderboard/LeaderboardPagination
 import LeaderboardSearch from "$components/leaderboard/LeaderboardSearch.svelte";
 import SortableHeaderCell from "$components/leaderboard/SortableHeaderCell.svelte";
 
+import type { PlaceIssueSummary } from "$types/btcmap-api/PlaceIssueSummary";
+
 type Props = {
 	title: string;
-	issues: PlaceIssue[];
+	issues: PlaceIssueSummary[];
 	loading: boolean;
 	initialPageSize?: number;
 };
@@ -55,15 +51,11 @@ let globalFilter = $state("");
 // rebuild-the-entire-table hacks for area navigation and locale switches.
 const rows: IssueFormatted[] = $derived(
 	issues.map((issue) => {
-		const icon = getIssueIcon(issue.issue_code);
+		const { icon, helpLink } = issueInfo(issue.issue_code);
 		const name = issue.element_name;
-		const description = issueDescription(issue.issue_code);
-		const type = description
-			? $_(description.key, { values: description.values })
-			: issue.issue_code;
+		const type = issueText(issue.issue_code, $_);
 		const viewLink = `${issue.element_osm_type}/${issue.element_osm_id}`;
 		const editLink = `${issue.element_osm_type}=${issue.element_osm_id}`;
-		const helpLink = getIssueHelpLink(issue.issue_code);
 		return { icon, name, type, viewLink, editLink, helpLink };
 	}),
 );

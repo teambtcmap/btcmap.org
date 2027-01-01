@@ -3,9 +3,8 @@ import { fly } from "svelte/transition";
 import { _ } from "svelte-i18n";
 import { OutClick } from "svelte-outclick";
 
-import { issueDescription } from "#lib/issueDescription.js";
+import { issueInfo, issueText } from "#lib/issueInfo.js";
 import { taggingIssues } from "#lib/store.js";
-import { getIssueHelpLink, getIssueIcon } from "#lib/utils.js";
 import CloseButton from "$components/CloseButton.svelte";
 import Icon from "$components/Icon.svelte";
 import IssueIcon from "$components/IssueIcon.svelte";
@@ -25,18 +24,12 @@ const closeModal = () => ($taggingIssues = undefined);
 			<div class="space-y-2 text-primary dark:text-white">
 				{#if $taggingIssues.length}
 					{#each $taggingIssues as issue, index (index)}
-						{@const description = issueDescription(issue.code)}
+						{@const { icon, helpLink } = issueInfo(issue.code)}
 						<div class="flex items-center space-x-2">
-							<IssueIcon icon={getIssueIcon(issue.code)} />
-							<p>
-								{#if description}
-									{$_(description.key, { values: description.values })}
-								{:else}
-									{issue.code}
-								{/if}
-							</p>
-							{#if getIssueHelpLink(issue.code)}
-								<TextLink link={getIssueHelpLink(issue.code)} external>
+							<IssueIcon icon={icon} />
+							<p>{issueText(issue.code, $_)}</p>
+							{#if helpLink}
+								<TextLink link={helpLink} external>
 									{$_(`maintain.help`)}
 								</TextLink>
 							{/if}

@@ -11,7 +11,8 @@ import type { Event as ApiEvent } from "$types/btcmap-api/Event";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 import type { PlaceComment } from "$types/btcmap-api/PlaceComment";
 import type { PlaceImage } from "$types/btcmap-api/PlaceImage";
-import type { PlaceIssue as ApiPlaceIssue } from "$types/btcmap-api/PlaceIssue";
+import type { PlaceIssue } from "$types/btcmap-api/PlaceIssue";
+import type { PlaceIssueSummary } from "$types/btcmap-api/PlaceIssueSummary";
 
 // nominatim.openstreetmap.org API
 // https://nominatim.org/release-docs/latest/api/Search
@@ -180,19 +181,12 @@ export type MerchantPageData = {
 	// OSM data for tag functionality
 	osmTags: OSMTags;
 	// Active issues fetched from /v4/places/{id}/issues
-	issues: ApiPlaceIssue[];
+	issues: PlaceIssue[];
 	// Place data for BoostButton and other components
 	placeData: Place;
 	osmViewUrl: string;
 	// Unset when the API has none
 	osmEditUrl?: string;
-};
-
-export type PlaceIssue = {
-	element_osm_type: string;
-	element_osm_id: number;
-	element_name: string;
-	issue_code: string;
 };
 
 export type IssueIcon =
@@ -416,7 +410,7 @@ export type AreaPageProps = {
 	numericId: number;
 	name: string;
 	tickets: Tickets;
-	issues: PlaceIssue[];
+	issues: PlaceIssueSummary[];
 	// Bitcoin meetups/conferences whose (lat, lon) lies inside this area's
 	// polygon — last 365 days + all future. Fetched on every section so
 	// the events tab badge can read the future-event count regardless of

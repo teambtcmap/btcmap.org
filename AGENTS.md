@@ -314,7 +314,7 @@ Use [https://nostrhub.io/nips](https://nostrhub.io/nips) as the definitive NIP s
 ## Project Structure Notes
 
 - `src/lib/sync/places.ts` always runs first and populates the `$places` store with `Place[]` data
-- Use `Place` type for v4 API data; the remaining v2 surfaces (area/event/user crawls via `createSyncFactory`, per-place issues on the merchant page from `/v2/elements`) use their own types (`Area`, `Event`, `User`, `Issue`) — there is no `Element` type anymore. Area report history is no longer synced/crawled: it comes from `GET /v4/areas/{id}/reports`, typed as the generated `AreaReport` (`$types/btcmap-api/AreaReport`)
+- Use `Place` type for v4 API data; the remaining v2 surfaces (area/event/user crawls via `createSyncFactory`) use their own types (`Area`, `Event`, `User`) — there is no `Element` type anymore. Tagging issues come from v4: `/v4/places/{id}/issues` for one place (`PlaceIssue`), `/v4/place-issues` for an area (`PlaceIssueSummary`), both generated types. Area report history is no longer synced/crawled: it comes from `GET /v4/areas/{id}/reports`, typed as the generated `AreaReport` (`$types/btcmap-api/AreaReport`)
 - Prefer editing existing files over creating new ones
 - Only create documentation files when explicitly requested
 - **Key routes (`docs/key-routes.md`)** — the routes shared links land on, cold; the doc lists them and the rules for changing one: keep its content server-rendered, add no API round trip, don't gate first content on the global places sync. The `Cold Start` workflow measures them on every PR that touches `src/`, `static/`, dependencies or the Vite config, against its base, and posts what changed as a PR comment; a slower key route the PR means to ship needs a reason in the body

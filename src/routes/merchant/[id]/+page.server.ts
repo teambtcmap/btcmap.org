@@ -2,6 +2,7 @@ import { error, isHttpError } from "@sveltejs/kit";
 
 import { API_BASE } from "#lib/api-base.js";
 import { buildFieldsParam } from "#lib/api-fields.js";
+import { bySeverity } from "#lib/issueInfo.js";
 import { merchantCountry } from "#lib/merchantCountry.js";
 import {
 	NEARBY_FIELDS,
@@ -29,7 +30,7 @@ import { isValidPlaceId } from "#lib/utils.js";
 
 import type { PageServerLoad } from "./$types";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
-import type { PlaceIssue as ApiPlaceIssue } from "$types/btcmap-api/PlaceIssue";
+import type { PlaceIssue } from "$types/btcmap-api/PlaceIssue";
 import type { SearchedPlace } from "$types/btcmap-api/SearchedPlace";
 
 async function fetchJson<T>(
@@ -82,7 +83,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 		const encodedId = encodeURIComponent(id);
 
 		// Fetch comments, community and country areas, nearby places, activity,
-		// photos and v2 element in parallel — failures return empty arrays / null
+		// photos and issues in parallel — failures return empty arrays / null
 		const [
 			comments,
 			areas,
@@ -126,10 +127,10 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 				fetch,
 				`${API_BASE}/v4/places/${placeData.id}/images?type=user`,
 			).then((data) => (data === null ? null : placeImagesFrom(data))),
-			fetchJson<ApiPlaceIssue[]>(
+			fetchJson<PlaceIssue[]>(
 				fetch,
 				`${API_BASE}/v4/places/${encodedId}/issues`,
-			).then((data) => data ?? []),
+			).then((data) => (Array.isArray(data) ? data.sort(bySeverity) : [])),
 		]);
 
 		// Process all merchant data server-side

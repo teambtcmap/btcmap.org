@@ -4,7 +4,7 @@ import { derived, readable, writable } from "svelte/store";
 import type en from "#lib/i18n/locales/en.json";
 import type { Area, Boost, Event, OSMTags, Place, User } from "#lib/types.js";
 
-import type { PlaceIssue as ApiPlaceIssue } from "$types/btcmap-api/PlaceIssue";
+import type { PlaceIssue } from "$types/btcmap-api/PlaceIssue";
 
 export const socials = readable({
 	x: "https://x.com/btcmap",
@@ -83,4 +83,4 @@ export const resetBoost = writable(0);
 export const boostHash: Writable<string> = writable();
 
 export const showTags: Writable<OSMTags | undefined> = writable();
-export const taggingIssues: Writable<ApiPlaceIssue[] | undefined> = writable();
+export const taggingIssues: Writable<PlaceIssue[] | undefined> = writable();
