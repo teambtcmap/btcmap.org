@@ -43,32 +43,6 @@ $: hasOverlays = !!onToggleHeatmap || !!onToggleBoost;
 
 <Modal bind:open title={$_("mapControls.layersAndFilters")} titleId="map-tools-title">
 	<div class="space-y-6">
-		<!-- Basemap -->
-		<section>
-			<h3
-				class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-white/50"
-			>
-				{$_("mapControls.basemapTitle")}
-			</h3>
-			<div role="radiogroup">
-				{#each basemaps as bm (bm.id)}
-					<label
-						class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-body hover:bg-gray-100 dark:text-white dark:hover:bg-white/5"
-					>
-						<input
-							type="radio"
-							name="basemap"
-							value={bm.id}
-							checked={bm.id === currentBasemap}
-							on:change={() => onSelectBasemap(bm.id)}
-							class="accent-primary"
-						/>
-						<span>{bm.label}</span>
-					</label>
-				{/each}
-			</div>
-		</section>
-
 		<!-- Verified filter -->
 		{#if onSelectVerified}
 			<section>
@@ -96,6 +70,32 @@ $: hasOverlays = !!onToggleHeatmap || !!onToggleBoost;
 				</div>
 			</section>
 		{/if}
+
+		<!-- Basemap -->
+		<section>
+			<h3
+				class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-white/50"
+			>
+				{$_("mapControls.basemapTitle")}
+			</h3>
+			<div role="radiogroup">
+				{#each basemaps as bm (bm.id)}
+					<label
+						class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-body hover:bg-gray-100 dark:text-white dark:hover:bg-white/5"
+					>
+						<input
+							type="radio"
+							name="basemap"
+							value={bm.id}
+							checked={bm.id === currentBasemap}
+							on:change={() => onSelectBasemap(bm.id)}
+							class="accent-primary"
+						/>
+						<span>{bm.label}</span>
+					</label>
+				{/each}
+			</div>
+		</section>
 
 		<!-- Overlays -->
 		{#if hasOverlays}

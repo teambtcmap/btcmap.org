@@ -12,22 +12,22 @@ import {
 } from "./basemaps";
 
 describe("basemaps catalog", () => {
-	it("offers the five legacy basemaps in legacy order", () => {
+	it("offers the five legacy basemaps sorted A-Z by label", () => {
 		expect(BASEMAPS.map((b) => b.id)).toEqual([
-			"liberty",
-			"ofm-dark",
-			"carto-positron",
 			"carto-dark-matter",
+			"carto-positron",
+			"ofm-dark",
+			"liberty",
 			"osm",
 		]);
 	});
 
 	it("uses the legacy picker labels verbatim", () => {
 		expect(BASEMAPS.map((b) => b.label)).toEqual([
-			"OpenFreeMap Liberty",
-			"OpenFreeMap Dark",
-			"Carto Positron",
 			"Carto Dark Matter",
+			"Carto Positron",
+			"OpenFreeMap Dark",
+			"OpenFreeMap Liberty",
 			"OpenStreetMap",
 		]);
 	});
