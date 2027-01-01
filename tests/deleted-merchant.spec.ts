@@ -49,6 +49,17 @@ test.describe('Deleted Merchant Page', () => {
 		await expect(page.getByRole('button', { name: 'Boost', exact: true })).toHaveCount(0);
 	});
 
+	test('hides the edit summary', async ({ page }) => {
+		await page.goto(`/merchant/${DELETED_MERCHANT_ID}`);
+
+		await expect(
+			page.getByText('This merchant has been removed from BTC Map')
+		).toBeVisible();
+		// Its last "edit" is the deletion, so the page names no editor
+		await expect(page.getByText(/Last edit by/)).toHaveCount(0);
+		await expect(page.getByText(/\d+ edits? by \d+ (person|people)/)).toHaveCount(0);
+	});
+
 	test('renders map for deleted merchant', async ({ page }) => {
 		await page.goto(`/merchant/${DELETED_MERCHANT_ID}`);
 

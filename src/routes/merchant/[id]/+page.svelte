@@ -345,10 +345,12 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<!-- Last surveyed / verify; a deleted place can't be verified -->
+		<!-- Last surveyed / verify; a deleted place can't be verified, and
+		     nobody keeps it up to date, so it gets no edit summary either
+		     (its last "edit" would be the deletion) -->
 		<div class="space-y-1.5">
 			<PlaceVerifyRow place={data.placeData} details={DETAILS_LOADED} layout="page" source="merchant_page" />
-			{#if editSummary}
+			{#if editSummary && !deletedAt}
 				<PlaceEditSummary summary={editSummary} />
 			{/if}
 		</div>

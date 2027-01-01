@@ -3,7 +3,7 @@ import type { EditSummary } from "#lib/editSummary.js";
 import { _ } from "#lib/i18n/index.js";
 import Icon from "$components/Icon.svelte";
 
-// "Last edit by Comino · 22 edits by 4 people" under the place page's
+// "Last edit by Comino · 22 edits by 12 people" under the place page's
 // verification line, so a visitor sees who keeps the place up to date
 type Props = {
 	summary: EditSummary;

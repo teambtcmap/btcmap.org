@@ -11,7 +11,7 @@ export type EditSummary = {
 		| undefined;
 };
 
-// "Last edit by Comino · 22 edits by 4 people" on the place page, from the
+// "Last edit by Comino · 22 edits by 12 people" on the place page, from the
 // activity list the page already loads. The last editor is who touched the
 // place most recently, not necessarily who verified it: the API records no
 // verifier.
