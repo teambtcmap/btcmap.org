@@ -45,7 +45,7 @@ let { table, type }: Props = $props();
 						<div class="flex justify-center">
 							<img
 								src={area.icon || `https://static.btcmap.org/images/countries/${area.alias}.svg`}
-								alt="{localizedName} avatar"
+								alt={$_('areaLeaderboard.avatarAlt', { values: { name: localizedName } })}
 								class="h-16 w-16 rounded-full object-cover"
 								onerror={(e) => {
 									const target = e.target;
@@ -78,7 +78,7 @@ let { table, type }: Props = $props();
 				<div class="flex justify-center">
 					<img
 						src={areaIconSrc(area.alias, area.icon)}
-						alt="{area.name || 'Unknown'} avatar"
+						alt={$_('areaLeaderboard.avatarAlt', { values: { name: area.name || 'Unknown' } })}
 						class="h-16 w-16 rounded-full object-cover"
 						onerror={(e) => {
 							const target = e.target;

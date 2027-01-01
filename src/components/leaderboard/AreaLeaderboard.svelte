@@ -60,9 +60,8 @@ const fetchLeaderboardData = async () => {
 		const data: ApiLeaderboardArea[] = await response.json();
 		leaderboardData = data;
 	} catch (e) {
-		const message =
-			e instanceof Error ? e.message : "Failed to fetch leaderboard data";
-		errToast(message);
+		console.error("Could not load the area leaderboard:", e);
+		errToast($_("areaLeaderboard.loadError"));
 	} finally {
 		loading = false;
 	}
