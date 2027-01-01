@@ -15,7 +15,8 @@ describe("confirmPrimaryPhotoMissing", () => {
 		const fetchFn = answering(404);
 		expect(primaryPhotoMissing(901)).toBe(false);
 		await confirmPrimaryPhotoMissing(901, URL_901, fetchFn);
-		expect(fetchFn).toHaveBeenCalledWith(URL_901, { method: "HEAD" });
+		// GET: api.btcmap.org answers HEAD with 404 on every route
+		expect(fetchFn).toHaveBeenCalledWith(URL_901);
 		expect(primaryPhotoMissing(901)).toBe(true);
 		expect(primaryPhotoMissing(902)).toBe(false);
 	});
