@@ -151,15 +151,17 @@ export function setTrigger(el: HTMLElement) {
 
 		{#if moreBelow}
 			<!-- Pointer-only: keyboard and screen reader users reach the content
-			     below without it -->
+			     below without it. mousedown: a click must not take the focus, which
+			     would be lost when the hint goes -->
 			<div
 				transition:fade={{ duration: 150 }}
 				aria-hidden="true"
-				class="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-t from-white via-white/80 to-transparent pb-1.5 dark:from-dark dark:via-dark/80"
+				class="pointer-events-none absolute inset-x-0 bottom-0 flex h-12 items-end justify-center bg-gradient-to-t from-white via-white/80 to-transparent pb-1.5 dark:from-dark dark:via-dark/80"
 			>
 				<button
 					type="button"
 					tabindex="-1"
+					onmousedown={(e) => e.preventDefault()}
 					onclick={scrollDown}
 					class="pointer-events-auto rounded-full border border-gray-300 bg-white p-0.5 text-primary shadow-md dark:border-white/30 dark:bg-dark dark:text-white"
 				>
