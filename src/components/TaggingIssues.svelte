@@ -10,10 +10,12 @@ import Icon from "$components/Icon.svelte";
 import IssueIcon from "$components/IssueIcon.svelte";
 import TextLink from "$components/TextLink.svelte";
 
+const issues = $derived($taggingIssues);
+
 const closeModal = () => ($taggingIssues = undefined);
 </script>
 
-{#if $taggingIssues}
+{#if issues}
 	<OutClick excludeQuerySelectorAll="#tagging-issues" onOutClick={closeModal}>
 		<div
 			transition:fly={{ y: 200, duration: 300 }}
@@ -22,11 +24,11 @@ const closeModal = () => ($taggingIssues = undefined);
 			<CloseButton on:click={closeModal} />
 
 			<div class="space-y-2 text-primary dark:text-white">
-				{#if $taggingIssues.length}
-					{#each $taggingIssues as issue, index (index)}
+				{#if issues.length}
+					{#each issues as issue (issue.id)}
 						{@const { icon, helpLink } = issueInfo(issue.code)}
 						<div class="flex items-center space-x-2">
-							<IssueIcon icon={icon} />
+							<IssueIcon {icon} />
 							<p>{issueText(issue.code, $_)}</p>
 							{#if helpLink}
 								<TextLink link={helpLink} external>
