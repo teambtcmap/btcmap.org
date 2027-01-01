@@ -6,7 +6,9 @@ import { fade, fly } from "svelte/transition";
 import { lockBodyScroll, unlockBodyScroll } from "#lib/bodyScrollLock.js";
 import { trapTab } from "#lib/focusTrap.js";
 import { portal } from "#lib/portal.js";
+import { hasMoreBelow } from "#lib/scrollHint.js";
 import CloseButton from "$components/CloseButton.svelte";
+import Icon from "$components/Icon.svelte";
 
 type Props = {
 	open?: boolean;
@@ -28,6 +30,9 @@ let {
 
 let triggerEl: HTMLElement | null = null;
 let modalEl = $state<HTMLDivElement>();
+let scrollEl = $state<HTMLDivElement>();
+let contentEl = $state<HTMLDivElement>();
+let moreBelow = $state(false);
 let hasBeenOpened = false;
 let scrollLocked = false;
 
@@ -57,6 +62,29 @@ $effect.pre(() => {
 		}
 	}
 });
+
+function updateMoreBelow() {
+	moreBelow = !!scrollEl && hasMoreBelow(scrollEl);
+}
+
+// The content's height changes too (login tabs, late translations), not just
+// the viewport's
+$effect(() => {
+	if (!scrollEl || !contentEl) return;
+	const observer = new ResizeObserver(updateMoreBelow);
+	observer.observe(scrollEl);
+	observer.observe(contentEl);
+	return () => observer.disconnect();
+});
+
+function scrollDown() {
+	scrollEl?.scrollBy({
+		top: scrollEl.clientHeight * 0.8,
+		behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+			? "auto"
+			: "smooth",
+	});
+}
 
 onDestroy(() => {
 	if (scrollLocked) unlockBodyScroll();
@@ -110,9 +138,35 @@ export function setTrigger(el: HTMLElement) {
 			<CloseButton on:click={() => (open = false)} />
 		</div>
 
-		<div class="min-h-0 flex-1 overflow-y-auto -mx-5 px-5 sm:-mx-6 sm:px-6">
-			{@render children?.()}
+		<!-- Runs to the modal's bottom edge, so cut-off content looks cut off -->
+		<div
+			bind:this={scrollEl}
+			onscroll={updateMoreBelow}
+			class="min-h-0 flex-1 overflow-y-auto -mx-5 -mb-5 px-5 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"
+		>
+			<div bind:this={contentEl}>
+				{@render children?.()}
+			</div>
 		</div>
+
+		{#if moreBelow}
+			<!-- Pointer-only: keyboard and screen reader users reach the content
+			     below without it -->
+			<div
+				transition:fade={{ duration: 150 }}
+				aria-hidden="true"
+				class="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-end justify-center bg-gradient-to-t from-white via-white/80 to-transparent pb-1.5 dark:from-dark dark:via-dark/80"
+			>
+				<button
+					type="button"
+					tabindex="-1"
+					onclick={scrollDown}
+					class="pointer-events-auto rounded-full border border-gray-300 bg-white p-0.5 text-primary shadow-md dark:border-white/30 dark:bg-dark dark:text-white"
+				>
+					<Icon icon="expand_more" w="22" h="22" />
+				</button>
+			</div>
+		{/if}
 	</div>
 	</div>
 {/if}
