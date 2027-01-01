@@ -17,7 +17,6 @@ import {
 	fitWithin,
 	leadSlideIndex,
 	MAX_PHOTOS_PER_PICK,
-	markPrimaryPhotoMissing,
 	moveItem,
 	opensInPlace,
 	photoAuthorName,
@@ -29,7 +28,6 @@ import {
 	placePhotoSrcset,
 	placePhotoUrl,
 	prependUploaded,
-	primaryPhotoMissing,
 	reorderErrorKey,
 	reorderPlacePhotos,
 	splitPick,
@@ -88,15 +86,6 @@ describe("placePhotoUrl", () => {
 		expect(placePhotoUrl(42, 3, { w: 0, h: -1 })).toBe(
 			`${API_BASE}/v4/places/42/images/3`,
 		);
-	});
-});
-
-describe("primary photo misses", () => {
-	it("remembers a place whose primary photo is missing", () => {
-		expect(primaryPhotoMissing(901)).toBe(false);
-		markPrimaryPhotoMissing(901);
-		expect(primaryPhotoMissing(901)).toBe(true);
-		expect(primaryPhotoMissing(902)).toBe(false);
 	});
 });
 
