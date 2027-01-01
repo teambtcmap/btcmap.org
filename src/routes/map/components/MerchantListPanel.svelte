@@ -722,9 +722,9 @@ onDestroy(() => {
 							{filteredSearchResults.length > 0
 							? 'border-gray-200 bg-white text-primary hover:bg-gray-50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10'
 							: 'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-400 dark:border-white/5 dark:bg-white/5 dark:text-white/30'}"
-						aria-label="Zoom map to show {filteredSearchResults.length === 1
-							? '1 result'
-							: `all ${filteredSearchResults.length} results`}"
+						aria-label={$_('search.zoomToResults', {
+							values: { count: filteredSearchResults.length }
+						})}
 					>
 						<Icon w="14" h="14" icon="zoom_out_map" type="material" />
 						<span>{$_('search.showAll')}</span>
@@ -780,7 +780,7 @@ onDestroy(() => {
 				{#if isSearching}
 					<div class="flex items-center justify-center py-8">
 						<LoadingStatus label={$_('search.searching')} />
-						<LoadingSpinner color="text-link dark:text-white" size="h-6 w-6" />
+						<LoadingSpinner color="text-brand dark:text-white" size="h-6 w-6" />
 					</div>
 				{:else if searchResults.length === 0}
 					<!-- Empty state: no results yet -->
@@ -808,7 +808,7 @@ onDestroy(() => {
 							<button
 								type="button"
 								on:click={() => prefillName && onAddFromSearch?.(prefillName)}
-								class="rounded-full border border-link px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-link hover:text-white focus:outline-link"
+								class="rounded-full border border-linkText px-4 py-1.5 text-sm font-semibold text-link transition-colors hover:bg-action hover:text-white focus:outline-link"
 							>
 								{$_('search.addPlaceButton')}
 							</button>
@@ -856,7 +856,7 @@ onDestroy(() => {
 					<div
 						class="rounded-full bg-link/10 p-3 transition-colors group-hover:bg-link/20 dark:bg-white/10 dark:group-hover:bg-white/20"
 					>
-						<Icon w="32" h="32" icon="zoom_in" type="material" class="text-link dark:text-white" />
+						<Icon w="32" h="32" icon="zoom_in" type="material" class="text-brand dark:text-white" />
 					</div>
 					<div>
 						<p class="text-sm font-medium text-primary group-hover:text-link dark:text-white">
@@ -870,7 +870,7 @@ onDestroy(() => {
 			{:else if nearbyStatus === 'loading'}
 				<div class="flex items-center justify-center py-8">
 					<LoadingStatus />
-					<LoadingSpinner color="text-link dark:text-white" size="h-6 w-6" />
+					<LoadingSpinner color="text-brand dark:text-white" size="h-6 w-6" />
 				</div>
 			{:else if nearbyStatus === 'error'}
 				<div class="px-3 py-8 text-center text-sm text-body dark:text-white/70">

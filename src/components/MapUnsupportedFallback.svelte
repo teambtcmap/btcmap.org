@@ -1,4 +1,6 @@
 <script lang="ts">
+import { _ } from "#lib/i18n/index.js";
+
 // Rendered in place of a MapLibre map container when the browser cannot
 // supply a WebGL2 context (required since maplibre-gl v6). Fills its
 // parent so it matches the map's slot in whatever layout hosts it.
@@ -10,12 +12,9 @@
 	aria-live="polite"
 >
 	<h2 class="text-lg font-semibold text-primary dark:text-white">
-		Map unavailable
+		{$_('map.unsupportedTitle')}
 	</h2>
 	<p class="max-w-md text-sm text-primary dark:text-white">
-		Your browser doesn't support WebGL2, which is required to display the
-		interactive map. Try updating your browser, enabling hardware
-		acceleration, or switching to a recent version of Chrome, Firefox, or
-		Safari.
+		{$_('map.unsupportedMessage')}
 	</p>
 </div>

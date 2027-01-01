@@ -29,7 +29,7 @@ let { selected, counts, totalInView, onToggle, onExit }: Props = $props();
 	<button
 		type="button"
 		onclick={onExit}
-		class="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-gray-300 bg-gray-50 px-2.5 text-xs font-semibold whitespace-nowrap text-body transition-colors hover:border-link hover:text-link focus-visible:ring-2 focus-visible:ring-link focus-visible:outline-none dark:border-white/20 dark:bg-white/5 dark:text-white/80 dark:hover:border-link dark:hover:text-white {extra}"
+		class="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-gray-300 bg-gray-50 px-2.5 text-xs font-semibold whitespace-nowrap text-body transition-colors hover:border-linkText hover:text-link focus-visible:ring-2 focus-visible:ring-link focus-visible:outline-none dark:border-white/20 dark:bg-white/5 dark:text-white/80 dark:hover:border-linkText dark:hover:text-white {extra}"
 	>
 		<Icon w="12" h="12" icon="close" type="material" />
 		{$_('issuesMode.showAll')}

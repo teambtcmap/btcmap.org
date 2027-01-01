@@ -290,7 +290,7 @@ const handlePeriodChange = async (event: Event) => {
 							class="flex h-[572px] w-full animate-pulse items-center justify-center rounded-3xl border border-link/50"
 						>
 							<LoadingStatus label={$_('leaderboard.loadingData')} />
-							<Icon type="fa" icon="table" w="96" h="96" class="animate-pulse text-link/50" />
+							<Icon type="fa" icon="table" w="96" h="96" class="animate-pulse text-brand/50" />
 						</div>
 					</div>
 				{:else if periodLoading}
@@ -301,7 +301,7 @@ const handlePeriodChange = async (event: Event) => {
 							aria-live="polite"
 						>
 							<div class="flex flex-col items-center gap-4">
-								<LoadingSpinner color="text-link" size="h-12 w-12" />
+								<LoadingSpinner color="text-brand" size="h-12 w-12" />
 								<p class="text-lg font-medium text-primary dark:text-white">
 									{$_('leaderboard.loadingPeriod', {
 										values: { period: periodLabels[selectedPeriod] },

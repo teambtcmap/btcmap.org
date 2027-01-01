@@ -16,7 +16,7 @@ import { API_BASE } from "#lib/api-base.js";
 import { errorStatus } from "#lib/apiError.js";
 import { authedClient } from "#lib/authedApi.js";
 import { createCaptchaGate } from "#lib/captchaGate.svelte.js";
-import { CATEGORIES, CATEGORY_GROUPS } from "#lib/categoryMapping.js";
+import { CATEGORIES } from "#lib/categoryMapping.js";
 import { fieldBorderClasses } from "#lib/fieldStyles.js";
 import { reverseGeocode } from "#lib/geocoding.js";
 import { _, locale } from "#lib/i18n/index.js";
@@ -221,10 +221,13 @@ let categorySelectElement = $state<HTMLSelectElement>();
 let categoryOtherElement = $state<HTMLInputElement>();
 
 // Map taxonomy minus the "all" pseudo-bucket, plus the Other escape
-// hatch — labels verbatim from the map UI.
-const categoryOptions: FormSelectOption[] = CATEGORIES.filter(
-	(key) => key !== "all",
-).map((key) => ({ value: key, label: CATEGORY_GROUPS[key].label }));
+// hatch — labels as in the map UI.
+const categoryOptions: FormSelectOption[] = $derived(
+	CATEGORIES.filter((key) => key !== "all").map((key) => ({
+		value: key,
+		label: $_(`categories.${key}`),
+	})),
+);
 
 let onchainBox = $state<HTMLInputElement>();
 let websiteInput = $state<HTMLInputElement>();
@@ -647,7 +650,7 @@ onMount(() => {
 								bind:this={movePinButton}
 								type="button"
 								onclick={onmovepin}
-								class="relative inline-flex h-[34px] items-center gap-1.5 rounded-full border border-link px-3 text-[13px] font-semibold whitespace-nowrap text-link transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-link hover:text-white focus:outline-link"
+								class="relative inline-flex h-[34px] items-center gap-1.5 rounded-full border border-linkText px-3 text-[13px] font-semibold whitespace-nowrap text-link transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 after:content-[''] hover:bg-action hover:text-white focus:outline-link"
 							>
 								<Icon type="material" icon="my_location" w="15" h="15" />
 								{$_('addLocation.movePin')}

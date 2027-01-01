@@ -1,6 +1,7 @@
 <script lang="ts">
 import { OutClick } from "svelte-outclick";
 
+import { _ } from "#lib/i18n/index.js";
 import type { DropdownLink } from "#lib/types.js";
 import Icon from "$components/Icon.svelte";
 
@@ -43,7 +44,7 @@ afterNavigate(() => {
 						href={link.url}
 						target={link.external ? '_blank' : null}
 						rel={link.rel || (link.external ? 'noopener noreferrer' : null)}
-						class="flex w-full items-center justify-center bg-link p-4 text-center text-xl font-semibold text-white transition-colors hover:bg-hover {i ===
+						class="flex w-full items-center justify-center bg-action p-4 text-center text-xl font-semibold text-white transition-colors hover:bg-actionHover {i ===
 						0
 							? 'rounded-t-2xl'
 							: i === links.length - 1
@@ -60,7 +61,7 @@ afterNavigate(() => {
 								class="ml-1"
 								aria-hidden="true"
 							/>
-							<span class="sr-only">(opens in new tab)</span>
+							<span class="sr-only">({$_('aria.opensInNewTab')})</span>
 						{/if}
 					</a>
 				{/each}

@@ -3,6 +3,10 @@ import type { EventAuthor } from "./EventAuthor";
 
 export type Event = { id: number, lat: number, lon: number, name: string, website: string, 
 /**
+ * Free-form event category, e.g. `meetup`, `conference` or `other`.
+ */
+type: string, 
+/**
  * Review state: `pending`, `live` or `rejected`. All v4 event responses
  * expose it so clients can badge unreviewed submissions.
  */

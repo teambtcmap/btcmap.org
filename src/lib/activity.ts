@@ -4,6 +4,10 @@
 // - src/components/area/AreaFeed.svelte (per-area feed)
 // - src/components/activity/ActivityCard.svelte (single-item renderer)
 // - src/components/activity/ActivityTypeFilter.svelte (chip row)
+// - src/components/LatestTagger.svelte (OSM event on /activity)
+// - src/routes/merchant/[id]/components/MerchantEvent.svelte (OSM event of a place)
+
+import type { EventType } from "#lib/types.js";
 
 export type ActivityType =
 	| "place_added"
@@ -21,6 +25,13 @@ export type ActivityItem = {
 	comment?: string;
 	duration_days?: number;
 	date: string;
+};
+
+// What happened to a place, for the lists built from OSM events
+export const EVENT_ACTION_KEYS: Record<EventType, string> = {
+	create: "areaActivity.created",
+	update: "areaActivity.updated",
+	delete: "areaActivity.deleted",
 };
 
 export const ACTIVITY_TYPES: ActivityType[] = [

@@ -3,7 +3,8 @@
 /**
  * Request body for `PATCH /v4/events/{id}`. Every field is optional: omitted
  * fields are left unchanged, `null` clears `area_id`, `ends_at`,
- * `place_osm_id` or `description`, and `starts_at` cannot be cleared.
+ * `place_osm_id`, `description` or `submitted_by`, and `starts_at` cannot be
+ * cleared.
  */
 export type PatchEventArgs = { area_id?: number | null, lat?: number, lon?: number, name?: string, website?: string, 
 /**
@@ -25,4 +26,14 @@ place_osm_id?: string | null,
 /**
  * Free-form description of the event. `null` clears it.
  */
-description?: string | null, };
+description?: string | null, 
+/**
+ * Free-form event category. Omit to keep the current value; a blank
+ * value falls back to `other`.
+ */
+type?: string, 
+/**
+ * Root-only: user ID to assign as the event owner. `null` clears
+ * attribution.
+ */
+submitted_by?: number | null, };

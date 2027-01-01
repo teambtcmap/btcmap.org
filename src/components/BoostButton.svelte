@@ -37,7 +37,7 @@ $effect(() => {
 		disabled={boostLoading}
 		class="{boosted
 			? 'border border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-600/40 dark:text-amber-300 dark:hover:bg-amber-900/30'
-			: 'bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-500'} mx-auto flex w-40 items-center justify-center rounded-xl p-3 text-center font-semibold transition-colors disabled:opacity-50"
+			: 'bg-amber-700 text-white hover:bg-amber-800'} mx-auto flex w-40 items-center justify-center rounded-xl p-3 text-center font-semibold transition-colors disabled:opacity-50"
 	>
 		<Icon
 			w="20"

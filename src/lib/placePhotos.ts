@@ -45,6 +45,26 @@ const isPlaceImage = (value: unknown): value is PlaceImage => {
 	);
 };
 
+// The well-formed photos of an images answer; anything but a list is none
+export const placeImagesFrom = (data: unknown): PlaceImage[] =>
+	Array.isArray(data) ? data.filter(isPlaceImage) : [];
+
+// A lead or strip slide: at most 448 CSS px tall (the phone's 4:3 lead,
+// capped at 28rem; the desktop grid's first tile is 408), so 450 px covers
+// a plain screen and 900 a dense one. One pair of sizes for every slide
+// keeps the API's resize cache warm across the page, the drawer and the
+// phone's swipe.
+const SLIDE_PHOTO_HEIGHT = 450;
+
+export const placePhotoSrcset = (
+	placeId: number,
+	imageId: number,
+): { src: string; srcset: string } => {
+	const src = placePhotoUrl(placeId, imageId, { h: SLIDE_PHOTO_HEIGHT });
+	const dense = placePhotoUrl(placeId, imageId, { h: SLIDE_PHOTO_HEIGHT * 2 });
+	return { src, srcset: `${src} 1x, ${dense} 2x` };
+};
+
 // Uploader name for the photo credit; null means "Community photo". The
 // name is user-chosen: render it as text only.
 export const photoAuthorName = (photo: PlaceImage): string | null => {
@@ -62,8 +82,7 @@ export const fetchPlacePhotos = async (
 	const res = await api.get<unknown>(
 		`${API_BASE}/v4/places/${placeId}/images?type=user`,
 	);
-	if (!Array.isArray(res.data)) return [];
-	return res.data.filter(isPlaceImage);
+	return placeImagesFrom(res.data);
 };
 
 // Admin and root may delete and reorder any place's photos
@@ -396,3 +415,31 @@ export const photoShareUrl = (
 	placeId: number,
 	imageId: number,
 ): string => `${origin}${photoPagePath(placeId, imageId)}`;
+
+// The page's lg+ photo lead: the first photo large, up to two beside it
+const PHOTO_LEAD_TILES = 3;
+
+export const photoLeadGrid = (
+	count: number,
+): { tiles: number; columns: 1 | 2 } => ({
+	tiles: Math.min(count, PHOTO_LEAD_TILES),
+	columns: count > 1 ? 2 : 1,
+});
+
+// The phone lead's counter: the slide whose left edge sits closest to the
+// strip's. distances = each slide's left minus the strip's, so it reads the
+// same in right-to-left layouts, where scrollLeft runs negative
+export const leadSlideIndex = (distances: number[]): number => {
+	let best = 0;
+	for (let i = 1; i < distances.length; i++) {
+		if (Math.abs(distances[i]) < Math.abs(distances[best])) best = i;
+	}
+	return best;
+};
+
+// Plain left clicks on a photo tile open the viewer in place; modified
+// clicks (new tab or window) stay with the browser
+export const opensInPlace = (
+	event: Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey">,
+): boolean =>
+	!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);

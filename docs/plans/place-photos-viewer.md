@@ -40,11 +40,11 @@ Risk: no npm release since May 2024, although fixes land in the repo until Nov 2
 - Header: "Photos N" with the same label style as "Accepts" (reusing the `placePhotos.title` key), plus an "Add photo" text button with the `add_a_photo` icon. The button fires `place_photo_add_click`.
 - The trailing add tile goes away. Upload spinner tiles move to the start of the strip.
 - Empty state (`photos.length === 0 && canAdd`): a dashed 64px row reading "Be the first to add a photo", with "Storefront, inside, bitcoin sticker or QR" as the subline. No header. Deleted places render nothing, and so does a failed load (the invitation would be a false claim).
-- Merchant page on mobile: the strip runs edge to edge (`-mx-4` on the wrapper, `px-4 scroll-px-4` on the strip), so the overlays line up with its edges.
+- Merchant page: the photo lead (#1779, `PlacePhotoLead`) replaces the strip. Below `lg` the photos run edge to edge (`-mx-4` on the wrapper), one per snap, with the header under them; at `lg+` a grid.
 - Drawer: square 88px tiles.
-- Scroll chevrons on pointer devices (Tailwind `pointer-fine`), in every layout (merchant page and drawers): back and forward, each with an edge fade into the background behind the strip (teal on the page, white in the drawer). Each shows only while that direction can scroll (`stripScrollState`), scrolls by `clientWidth * 0.8` and fires `place_photo_strip_scroll` with its `direction`.
+- Scroll chevrons on pointer devices (Tailwind `pointer-fine`), in every layout (merchant page and drawers): back and forward, each with an edge fade into the background behind the strip (white in the drawer). The page's photo lead (#1779, `PlacePhotoLead`) has no fade: its slides are whole photos, and a fade would dim the one on screen; its chevrons show below `lg` only, since the `lg+` grid doesn't scroll. Each shows only while that direction can scroll (`stripScrollState`), scrolls by `clientWidth * 0.8` and fires `place_photo_strip_scroll` with its `direction`.
 - Tile caption on hover or keyboard focus: the uploader's name (or "Community photo"), plus the relative date on the merchant page. `aria-hidden`; the alt names the link.
-- Skeleton: a single row at tile height, from the shared `Skeleton` component.
+- Skeleton: a single row at tile height in the drawer, and on the page the lead's size when the server counted photos (`expectPhotos`), else a 64px block the size of the empty row, from the shared `Skeleton` component.
 - New i18n keys in all 9 locales: `placePhotos.emptyTitle`, `emptyHint`, `morePhotos`, `previousPhotos`.
 
 ### 2. PhotoSwipe wrapper (`src/lib/placePhotoLightbox.ts`)
@@ -95,10 +95,10 @@ Risk: no npm release since May 2024, although fixes land in the repo until Nov 2
 
 | Event | When | Props |
 | --- | --- | --- |
-| `place_photo_open` | viewer opens (existing) | `source`, `index`, `via: tile \| deeplink` |
+| `place_photo_open` | viewer opens (existing) | `source`, `index`, `via: tile \| deeplink \| all` (`all`: All photos on the page grid, #1779) |
 | `place_photo_view` | slide change (new), once per photo per open | `source`, `index` |
 | `place_photo_link_copy` | copy link (new) | `source` |
-| `place_photo_add_click` | header button or empty row (existing) | `source`, `entry: header \| empty`, `signedIn` |
+| `place_photo_add_click` | header button, empty row or the page grid's Add photo | `source`, `entry: header \| empty \| grid`, `signedIn` |
 | `place_photo_strip_scroll` | strip chevron (new) | `source`, `direction: back \| forward` |
 | `place_photo_menu_open` | viewer ⋯ menu (new) | `source` |
 | `place_photo_add_success` | upload stored | `source`, `count` |

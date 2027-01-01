@@ -206,7 +206,7 @@ const save = async () => {
 			type="button"
 			onclick={save}
 			disabled={saving || unchanged}
-			class="rounded-lg bg-link px-4 py-2 text-sm font-semibold text-white hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+			class="rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-actionHover disabled:cursor-not-allowed disabled:opacity-50"
 		>
 			{$_('placePhotos.saveOrder')}
 		</button>

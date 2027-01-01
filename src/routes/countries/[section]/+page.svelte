@@ -2,6 +2,7 @@
 import { onMount } from "svelte";
 import { _ } from "svelte-i18n";
 
+import { CONTINENT_SECTIONS, CONTINENTS } from "#lib/continents.js";
 import { areaError, areas } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
 import { syncErrorToast } from "#lib/syncErrorToast.js";
@@ -63,14 +64,6 @@ $: southAmerica = countries?.filter(
 	(country) => country.tags.continent === "South America",
 );
 
-const sections = [
-	"africa",
-	"asia",
-	"europe",
-	"north-america",
-	"oceania",
-	"south-america",
-];
 $: countrySections = [
 	{
 		section: "Africa",
@@ -98,15 +91,8 @@ $: countrySections = [
 	},
 ];
 
-// Map continent slugs to i18n keys and OSM values (single source of truth)
-const continentConfig: Record<string, { i18nKey: string; osm: string }> = {
-	africa: { i18nKey: "countries.africa", osm: "Africa" },
-	asia: { i18nKey: "countries.asia", osm: "Asia" },
-	europe: { i18nKey: "countries.europe", osm: "Europe" },
-	"north-america": { i18nKey: "countries.northAmerica", osm: "North America" },
-	oceania: { i18nKey: "countries.oceania", osm: "Oceania" },
-	"south-america": { i18nKey: "countries.southAmerica", osm: "South America" },
-};
+const continentConfig: Record<string, { i18nKey: string; osm: string }> =
+	CONTINENTS;
 
 // Handle dropdown change
 function handleSectionChange(event: Event) {
@@ -157,7 +143,7 @@ function handleSectionChange(event: Event) {
 				</h2>
 
 				<FormSelect value={data.section} onchange={handleSectionChange} style="md:w-auto">
-					{#each sections as option (option)}
+					{#each CONTINENT_SECTIONS as option (option)}
 						<option value={option}>{$_(continentConfig[option].i18nKey)}</option>
 					{/each}
 				</FormSelect>

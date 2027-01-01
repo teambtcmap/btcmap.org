@@ -242,8 +242,8 @@ const generateInvoice = () => {
 					}}
 					class="relative w-full space-y-0.5 rounded-xl border-2 py-1 {selectedBoost &&
 					selectedBoost.months === value.months
-						? 'border-link text-link'
-						: 'border-gray-300 text-primary dark:border-white/95 dark:text-white'} text-center transition-colors hover:border-link hover:text-link dark:hover:text-link"
+						? 'border-linkText text-link'
+						: 'border-gray-300 text-primary dark:border-white/95 dark:text-white'} text-center transition-colors hover:border-linkText hover:text-link dark:hover:text-link"
 				>
 					{#if value.months === 3}
 						<img src="/icons/star.svg" alt={$_("boost.starAlt")} class="absolute top-1 right-1" />
@@ -264,7 +264,7 @@ const generateInvoice = () => {
 		</p>
 
 		<PrimaryButton
-			style="w-full rounded-xl p-3 {!selectedBoost ? 'opacity-50 hover:bg-link' : ''}"
+			style="w-full rounded-xl p-3 {!selectedBoost ? 'opacity-50 hover:!bg-action' : ''}"
 			disabled={!selectedBoost || loading}
 			{loading}
 			onclick={generateInvoice}

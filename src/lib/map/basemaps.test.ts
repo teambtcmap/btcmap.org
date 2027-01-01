@@ -8,6 +8,7 @@ import {
 	isBasemapId,
 	previewStyleForTheme,
 	styleForBasemap,
+	supportAttribution,
 } from "./basemaps";
 
 describe("basemaps catalog", () => {
@@ -103,5 +104,19 @@ describe("buildRasterStyle", () => {
 		expect(src.type).toBe("raster");
 		expect(src.maxzoom).toBe(19);
 		expect(src.attribution).toContain("OpenStreetMap");
+	});
+});
+
+describe("supportAttribution", () => {
+	it("links the given texts to the supporters page", () => {
+		expect(supportAttribution("Steun BTC Map", "Steun BTC Map met sats")).toBe(
+			'<a href="/supporters" title="Steun BTC Map met sats">Steun BTC Map</a>',
+		);
+	});
+
+	it("escapes the texts", () => {
+		expect(supportAttribution("Tips & <b>sats</b>", 'Say "thanks"')).toBe(
+			'<a href="/supporters" title="Say &quot;thanks&quot;">Tips &amp; &lt;b&gt;sats&lt;/b&gt;</a>',
+		);
 	});
 });

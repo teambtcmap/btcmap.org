@@ -135,7 +135,7 @@ function onTouchEnd(pleb: Pleb, e: TouchEvent) {
 			class="group relative transition-transform duration-150 hover:-translate-y-0.5"
 		>
 			<div
-				class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-link/50 bg-white/60 text-2xl font-light text-link shadow-md transition-colors group-hover:border-link group-hover:bg-white dark:bg-slate-900/40 dark:group-hover:bg-slate-900/70"
+				class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-linkText/50 bg-white/60 text-2xl font-light text-link shadow-md transition-colors group-hover:border-linkText group-hover:bg-white dark:bg-slate-900/40 dark:group-hover:bg-slate-900/70"
 			>
 				+
 			</div>

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { commentAnchorFromHash, commentDomId } from "./commentPermalink";
+import {
+	commentAnchorFromHash,
+	commentDomId,
+	opensComments,
+} from "./commentPermalink";
 
 describe("commentDomId", () => {
 	it("builds the DOM id for a comment", () => {
@@ -41,5 +45,18 @@ describe("commentAnchorFromHash", () => {
 
 	it("is case-sensitive", () => {
 		expect(commentAnchorFromHash("#Comment-1")).toBeNull();
+	});
+});
+
+describe("opensComments", () => {
+	it("opens the Comments tab for the tab link and for a comment permalink", () => {
+		expect(opensComments("#comments")).toBe(true);
+		expect(opensComments("#comment-42")).toBe(true);
+	});
+
+	it("leaves the tabs alone for any other hash", () => {
+		expect(opensComments("")).toBe(false);
+		expect(opensComments("#panel-activity")).toBe(false);
+		expect(opensComments("#comment-")).toBe(false);
 	});
 });
