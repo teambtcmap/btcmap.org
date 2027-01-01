@@ -982,7 +982,7 @@
 		"supertaggers": "Supertaggers",
 		"loadMore": "Cargar Más",
 		"noSupertaggers": "No hay supertaggers para mostrar.",
-		"supertaggersError": "No se pudieron cargar los principales editores. Por favor, inténtalo de nuevo más tarde.",
+		"supertaggersError": "No se pudieron cargar los principales supertaggers. Por favor, inténtalo de nuevo más tarde.",
 		"activity": "Actividad",
 		"noActivity": "No hay actividad para mostrar.",
 		"loadError": "No se pudo cargar la actividad.",

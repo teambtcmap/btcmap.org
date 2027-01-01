@@ -982,7 +982,7 @@
 		"supertaggers": "Supertaggers",
 		"loadMore": "Charger plus",
 		"noSupertaggers": "Aucun supertagger à afficher.",
-		"supertaggersError": "Impossible de charger les meilleurs contributeurs. Veuillez réessayer plus tard.",
+		"supertaggersError": "Impossible de charger les meilleurs supertaggers. Veuillez réessayer plus tard.",
 		"activity": "Activité",
 		"noActivity": "Aucune activité à afficher.",
 		"loadError": "Impossible de charger l'activité.",
