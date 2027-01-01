@@ -2,14 +2,10 @@ import { error, isHttpError } from "@sveltejs/kit";
 
 import { API_BASE } from "#lib/api-base.js";
 import { extractContacts } from "#lib/area/contacts.js";
-import type {
-	AreaEvent,
-	AreaPageProps,
-	AreaTags,
-	PlaceIssue,
-} from "#lib/types.js";
+import type { AreaEvent, AreaPageProps, AreaTags } from "#lib/types.js";
 
 import type { AreaReport } from "$types/btcmap-api/AreaReport";
+import type { PlaceIssueSummary } from "$types/btcmap-api/PlaceIssueSummary";
 
 // Shared loader for the community/[area]/<section> and country/[area]/<section>
 // literal-section routes (merchants, stats, activity, maintain). Both fetch
@@ -88,8 +84,8 @@ const ISSUES_MAX_PAGES = 10;
 const fetchAllPlaceIssues = async (
 	fetch: FetchLike,
 	areaId: number,
-): Promise<PlaceIssue[]> => {
-	const all: PlaceIssue[] = [];
+): Promise<PlaceIssueSummary[]> => {
+	const all: PlaceIssueSummary[] = [];
 	for (let page = 0; page < ISSUES_MAX_PAGES; page++) {
 		const response = await fetch(
 			`${API_BASE}/v4/place-issues?area_id=${areaId}&limit=${ISSUES_PAGE_LIMIT}&offset=${page * ISSUES_PAGE_LIMIT}`,
@@ -104,7 +100,7 @@ const fetchAllPlaceIssues = async (
 		if (!Array.isArray(body?.requested_issues)) {
 			throw error(502, "Upstream API error");
 		}
-		const rows: PlaceIssue[] = body.requested_issues;
+		const rows: PlaceIssueSummary[] = body.requested_issues;
 		all.push(...rows);
 		// A short page means we've seen the tail; the old single-shot
 		// `offset=0` silently truncated anything past the first 10k.

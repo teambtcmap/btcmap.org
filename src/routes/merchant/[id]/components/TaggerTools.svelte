@@ -1,13 +1,15 @@
 <script lang="ts">
 import { _ } from "#lib/i18n/index.js";
 import { showTags, taggingIssues } from "#lib/store.js";
-import type { Issue, OSMTags } from "#lib/types.js";
+import type { OSMTags } from "#lib/types.js";
 import Icon from "$components/Icon.svelte";
+
+import type { PlaceIssue } from "$types/btcmap-api/PlaceIssue";
 
 // Collapsed disclosure for the power-user / tagger actions that shouldn't
 // compete with the traveller-facing chips.
 export let osmTags: OSMTags;
-export let issues: Issue[] = [];
+export let issues: PlaceIssue[] = [];
 export let osmViewUrl: string | undefined = undefined;
 
 let open = false;

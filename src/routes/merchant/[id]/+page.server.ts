@@ -2,6 +2,7 @@ import { error, isHttpError } from "@sveltejs/kit";
 
 import { API_BASE } from "#lib/api-base.js";
 import { buildFieldsParam } from "#lib/api-fields.js";
+import { bySeverity } from "#lib/issueInfo.js";
 import { merchantCountry } from "#lib/merchantCountry.js";
 import {
 	NEARBY_FIELDS,
@@ -19,7 +20,6 @@ import {
 	mapPayment,
 } from "#lib/transforms/place.js";
 import type {
-	Issue,
 	MerchantActivityEvent,
 	MerchantArea,
 	MerchantComment,
@@ -30,6 +30,7 @@ import { isValidPlaceId } from "#lib/utils.js";
 
 import type { PageServerLoad } from "./$types";
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
+import type { PlaceIssue } from "$types/btcmap-api/PlaceIssue";
 import type { SearchedPlace } from "$types/btcmap-api/SearchedPlace";
 
 async function fetchJson<T>(
@@ -82,7 +83,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 		const encodedId = encodeURIComponent(id);
 
 		// Fetch comments, community and country areas, nearby places, activity,
-		// photos and v2 element in parallel — failures return empty arrays / null
+		// photos and issues in parallel — failures return empty arrays / null
 		const [
 			comments,
 			areas,
@@ -90,7 +91,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			nearbyRows,
 			activity,
 			photos,
-			elementV2,
+			issues,
 		] = await Promise.all([
 			fetchJson<MerchantComment[]>(
 				fetch,
@@ -126,12 +127,10 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 				fetch,
 				`${API_BASE}/v4/places/${placeData.id}/images?type=user`,
 			).then((data) => (data === null ? null : placeImagesFrom(data))),
-			placeData.osm_id
-				? fetchJson<{ tags?: { issues?: Issue[] } }>(
-						fetch,
-						`${API_BASE}/v2/elements/${encodeURIComponent(placeData.osm_id)}`,
-					)
-				: Promise.resolve(null),
+			fetchJson<PlaceIssue[]>(
+				fetch,
+				`${API_BASE}/v4/places/${encodedId}/issues`,
+			).then((data) => (Array.isArray(data) ? data.sort(bySeverity) : [])),
 		]);
 
 		// Process all merchant data server-side
@@ -150,12 +149,6 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 
 		// Build osmTags from Place data for the OSM tag modal
 		const osmTags = buildOsmTags(placeData, contact);
-
-		// v4 /v4/places doesn't expose per-place issues yet; pull them from the
-		// v2 element response. Returned as a separate field (not inside osmTags)
-		// because osmTags is also passed to the Show Tags modal, which iterates
-		// it as string key/value pairs.
-		const issues = elementV2?.tags?.issues ?? [];
 
 		return {
 			id: placeData.id.toString(),

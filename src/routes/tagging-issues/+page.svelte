@@ -3,16 +3,18 @@ import { trackEvent } from "#lib/analytics.js";
 import { _ } from "#lib/i18n/index.js";
 import { ISSUES_MAP_URL } from "#lib/placeIssues.js";
 import { theme } from "#lib/theme.js";
-import type { PlaceIssue } from "#lib/types.js";
 import IssuesTable from "$components/IssuesTable.svelte";
 import HeaderPlaceholder from "$components/layout/HeaderPlaceholder.svelte";
 import PrimaryButton from "$components/PrimaryButton.svelte";
 import TextLink from "$components/TextLink.svelte";
 
 import type { PageProps } from "./$types";
+import type { PlaceIssueSummary } from "$types/btcmap-api/PlaceIssueSummary";
 
 let { data }: PageProps = $props();
-const issues: PlaceIssue[] = $derived(data.result?.requested_issues ?? []);
+const issues: PlaceIssueSummary[] = $derived(
+	data.result?.requested_issues ?? [],
+);
 </script>
 
 <svelte:head>

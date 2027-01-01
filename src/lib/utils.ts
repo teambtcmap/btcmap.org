@@ -20,7 +20,7 @@ import { completePlaceUrl, getPlaceDetails } from "#lib/placeDetails.js";
 import { areas } from "#lib/store.js";
 import { areasSync } from "#lib/sync/areas.js";
 import { theme } from "#lib/theme.js";
-import type { Area, Continents, Grade, IssueIcon, Place } from "#lib/types.js";
+import type { Area, Continents, Grade, Place } from "#lib/types.js";
 
 // Validates place ID format (numeric or OSM-style type:id like "node:123456")
 export const isValidPlaceId = (id: string): boolean =>
@@ -170,47 +170,6 @@ ${GRADE_RANGES.map(
 ).join("\n")}
 </tbody>
 </table>`;
-
-export const getIssueIcon = (issue_code: string): IssueIcon => {
-	if (issue_code.startsWith("invalid_tag_value")) {
-		return "fa-calendar-days";
-	}
-	if (issue_code.startsWith("misspelled_tag_name")) {
-		return "fa-spell-check";
-	}
-	if (issue_code === "missing_icon") {
-		return "fa-icons";
-	}
-	if (issue_code === "not_verified") {
-		return "fa-clipboard-question";
-	}
-	if (issue_code === "outdated" || issue_code === "out_of_date") {
-		return "fa-hourglass-end";
-	}
-	if (issue_code === "outdated_soon" || issue_code === "out_of_date_soon") {
-		return "fa-hourglass-half";
-	}
-	return "fa-list-check";
-};
-
-export const getIssueHelpLink = (issue_code: string) => {
-	if (
-		issue_code === "outdated" ||
-		issue_code === "out_of_date" ||
-		issue_code === "outdated_soon" ||
-		issue_code === "out_of_date_soon" ||
-		issue_code === "not_verified"
-	) {
-		return "https://wiki.btcmap.org/Verifying-Existing-Merchants";
-	}
-	if (issue_code.startsWith("invalid_tag_value")) {
-		return "https://wiki.btcmap.org/Tagging-Merchants#tagging-guidance";
-	}
-	if (issue_code.startsWith("misspelled_tag_name")) {
-		return "https://wiki.btcmap.org/Tagging-Merchants#tagging-guidance";
-	}
-	return undefined;
-};
 
 export const isEven = (number: number) => {
 	return number % 2 === 0;

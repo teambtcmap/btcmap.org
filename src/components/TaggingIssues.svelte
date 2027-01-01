@@ -3,17 +3,19 @@ import { fly } from "svelte/transition";
 import { _ } from "svelte-i18n";
 import { OutClick } from "svelte-outclick";
 
+import { issueInfo, issueText } from "#lib/issueInfo.js";
 import { taggingIssues } from "#lib/store.js";
-import { getIssueHelpLink, getIssueIcon } from "#lib/utils.js";
 import CloseButton from "$components/CloseButton.svelte";
 import Icon from "$components/Icon.svelte";
 import IssueIcon from "$components/IssueIcon.svelte";
 import TextLink from "$components/TextLink.svelte";
 
+const issues = $derived($taggingIssues);
+
 const closeModal = () => ($taggingIssues = undefined);
 </script>
 
-{#if $taggingIssues}
+{#if issues}
 	<OutClick excludeQuerySelectorAll="#tagging-issues" onOutClick={closeModal}>
 		<div
 			transition:fly={{ y: 200, duration: 300 }}
@@ -22,13 +24,14 @@ const closeModal = () => ($taggingIssues = undefined);
 			<CloseButton on:click={closeModal} />
 
 			<div class="space-y-2 text-primary dark:text-white">
-				{#if $taggingIssues.length}
-					{#each $taggingIssues as issue, index (index)}
+				{#if issues.length}
+					{#each issues as issue (issue.id)}
+						{@const { icon, helpLink } = issueInfo(issue.code)}
 						<div class="flex items-center space-x-2">
-							<IssueIcon icon={getIssueIcon(issue.type)} />
-							<p>{issue.description}</p>
-							{#if getIssueHelpLink(issue.type)}
-								<TextLink link={getIssueHelpLink(issue.type)} external>
+							<IssueIcon {icon} />
+							<p>{issueText(issue.code, $_)}</p>
+							{#if helpLink}
+								<TextLink link={helpLink} external>
 									{$_(`maintain.help`)}
 								</TextLink>
 							{/if}

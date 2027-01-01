@@ -1,10 +1,11 @@
 import type { Place } from "#lib/types.js";
 
 // Client-side mirror of btcmap-api's per-place issue generation, for the
-// /map?issues worklist. The server only serves issues per-area (v4
-// place-issues requires area_id, and rows carry OSM identity rather than a
-// place id), so world-scale issue detection derives the same codes from
-// fields the client already syncs: verified_at (lazy-enriched) and icon.
+// /map?issues worklist. The server serves issues per area (v4 place-issues
+// requires area_id, and rows carry OSM identity rather than a place id) or
+// for one place (/v4/places/{id}/issues), so world-scale issue detection
+// derives the same codes from fields the client already syncs: verified_at
+// (lazy-enriched) and icon.
 //
 // Boundaries are calibrated against the API's own per-area output
 // (2026-08: DE and CH match exactly, all four codes — see #921). If counts
