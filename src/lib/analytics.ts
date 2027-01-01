@@ -131,6 +131,7 @@ type EventPayloads = {
 	// Share: the place page's (beside Save in the header, or in the action
 	// row) and the drawers' action row
 	merchant_share_click: { source: MerchantShareSource };
+	modal_scroll_hint_click: undefined;
 	my_account_click: undefined;
 	my_comments_click: undefined;
 	my_comments_delete_cancel: undefined;
