@@ -40,7 +40,7 @@ const language = $derived(getDisplayLang($locale));
 					onclick={() => trackEvent('merchant_nearby_click')}
 					class="flex items-start gap-3 rounded-2xl border border-gray-300 p-3 transition-colors hover:border-link dark:border-white/20 dark:bg-white/5 dark:hover:border-link"
 				>
-					<PlaceAvatar placeId={place.id} icon={place.icon} photoId={place.photoId} />
+					<PlaceAvatar placeId={place.id} icon={place.icon} />
 					<span class="min-w-0 flex-1">
 						<span class="flex items-baseline justify-between gap-2">
 							<span class="truncate text-sm font-medium text-primary dark:text-white">

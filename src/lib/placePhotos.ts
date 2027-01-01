@@ -22,7 +22,9 @@ const UPLOAD_JPEG_QUALITY = 0.85;
 
 export const placePhotoUrl = (
 	placeId: number,
-	imageId: number,
+	// "primary" is the place's first photo in gallery order; it answers 404
+	// when the place has none
+	imageId: PlaceImage["id"] | "primary",
 	bounds: { w?: number; h?: number } = {},
 ): string => {
 	const params = new URLSearchParams();
@@ -31,6 +33,18 @@ export const placePhotoUrl = (
 	if (bounds.h && bounds.h > 0) params.set("h", String(Math.round(bounds.h)));
 	const query = params.toString();
 	return `${API_BASE}/v4/places/${placeId}/images/${imageId}${query ? `?${query}` : ""}`;
+};
+
+// Places whose primary photo answered 404 this session. The 404 carries no
+// cache header and most places have no photo, so a list row that mounts
+// again skips the request instead of repeating it.
+const missingPrimaryPhotos = new Set<number>();
+
+export const primaryPhotoMissing = (placeId: number): boolean =>
+	missingPrimaryPhotos.has(placeId);
+
+export const markPrimaryPhotoMissing = (placeId: number): void => {
+	missingPrimaryPhotos.add(placeId);
 };
 
 const isPlaceImage = (value: unknown): value is PlaceImage => {
