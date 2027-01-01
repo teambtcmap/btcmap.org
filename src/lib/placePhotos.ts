@@ -35,18 +35,6 @@ export const placePhotoUrl = (
 	return `${API_BASE}/v4/places/${placeId}/images/${imageId}${query ? `?${query}` : ""}`;
 };
 
-// Places whose primary photo answered 404 this session. The 404 carries no
-// cache header and most places have no photo, so a list row that mounts
-// again skips the request instead of repeating it.
-const missingPrimaryPhotos = new Set<number>();
-
-export const primaryPhotoMissing = (placeId: number): boolean =>
-	missingPrimaryPhotos.has(placeId);
-
-export const markPrimaryPhotoMissing = (placeId: number): void => {
-	missingPrimaryPhotos.add(placeId);
-};
-
 const isPlaceImage = (value: unknown): value is PlaceImage => {
 	if (typeof value !== "object" || value === null) return false;
 	const candidate = value as Record<string, unknown>;
