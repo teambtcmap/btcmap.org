@@ -3,6 +3,7 @@ import type { Snippet } from "svelte";
 import { onDestroy, tick } from "svelte";
 import { fade, fly } from "svelte/transition";
 
+import { trackEvent } from "#lib/analytics.js";
 import { lockBodyScroll, unlockBodyScroll } from "#lib/bodyScrollLock.js";
 import { trapTab } from "#lib/focusTrap.js";
 import { portal } from "#lib/portal.js";
@@ -64,7 +65,9 @@ $effect.pre(() => {
 });
 
 function updateMoreBelow() {
-	moreBelow = !!scrollEl && hasMoreBelow(scrollEl);
+	if (!scrollEl) return;
+	const { paddingBottom } = getComputedStyle(scrollEl);
+	moreBelow = hasMoreBelow(scrollEl, Number.parseFloat(paddingBottom));
 }
 
 // The content's height changes too (login tabs, late translations), not just
@@ -74,10 +77,15 @@ $effect(() => {
 	const observer = new ResizeObserver(updateMoreBelow);
 	observer.observe(scrollEl);
 	observer.observe(contentEl);
-	return () => observer.disconnect();
+	return () => {
+		observer.disconnect();
+		// The next opening may have shorter content
+		moreBelow = false;
+	};
 });
 
 function scrollDown() {
+	trackEvent("modal_scroll_hint_click");
 	scrollEl?.scrollBy({
 		top: scrollEl.clientHeight * 0.8,
 		behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -138,11 +146,13 @@ export function setTrigger(el: HTMLElement) {
 			<CloseButton on:click={() => (open = false)} />
 		</div>
 
-		<!-- Runs to the modal's bottom edge, so cut-off content looks cut off -->
+		<!-- Runs to the modal's bottom edge, so cut-off content looks cut off.
+		     scroll-pb: as high as the hint, so a control reached by Tab stops
+		     above it -->
 		<div
 			bind:this={scrollEl}
 			onscroll={updateMoreBelow}
-			class="min-h-0 flex-1 overflow-y-auto -mx-5 -mb-5 px-5 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"
+			class="min-h-0 flex-1 scroll-pb-12 overflow-y-auto -mx-5 -mb-5 px-5 pb-5 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"
 		>
 			<div bind:this={contentEl}>
 				{@render children?.()}
