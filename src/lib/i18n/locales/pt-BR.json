@@ -152,7 +152,7 @@
 		"zoomOut": "Diminuir zoom",
 		"compass": "Arraste para girar o mapa, clique para voltar ao norte",
 		"basemapTitle": "Mapa base",
-		"verifiedFilterTitle": "Mostrar apenas locais verificados",
+		"verifiedFilterTitle": "Última verificação",
 		"heatmap": "Ativar mapa de calor de densidade de comerciantes",
 		"locate": "Mostrar onde estou",
 		"locationNotAvailable": "Localização indisponível",

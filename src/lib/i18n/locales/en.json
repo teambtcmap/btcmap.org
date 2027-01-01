@@ -228,7 +228,7 @@
 		"zoomOut": "Zoom out",
 		"compass": "Drag to rotate map, click to reset north",
 		"basemapTitle": "Basemap",
-		"verifiedFilterTitle": "Only show verified places",
+		"verifiedFilterTitle": "Last verified",
 		"heatmap": "Toggle merchant density heatmap",
 		"locate": "Show me where I am",
 		"locationNotAvailable": "Location not available",
