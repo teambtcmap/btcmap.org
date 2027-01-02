@@ -6,6 +6,7 @@ import { toStore } from "svelte/store";
 
 import { startBoost } from "#lib/boost.js";
 import { commentAnchorFromHash, commentDomId } from "#lib/commentPermalink.js";
+import { summarizeEdits } from "#lib/editSummary.js";
 import { _, getDisplayLang, locale } from "#lib/i18n/index.js";
 import {
 	merchantCanonicalUrl,
@@ -31,6 +32,7 @@ import Icon from "$components/Icon.svelte";
 import MerchantComment from "$components/MerchantComment.svelte";
 import OpenStatusPill from "$components/OpenStatusPill.svelte";
 import PaymentMethodPills from "$components/PaymentMethodPills.svelte";
+import PlaceEditSummary from "$components/PlaceEditSummary.svelte";
 import PlacePhotos from "$components/PlacePhotos.svelte";
 import PlaceVerifyRow from "$components/PlaceVerifyRow.svelte";
 import SaveButton from "$components/SaveButton.svelte";
@@ -86,6 +88,7 @@ $: showVerifyAsk = shouldAskVerify(data.placeData, DETAILS_LOADED);
 $: lat = data.lat;
 $: long = data.lon;
 $: merchantEvents = data.activity;
+$: editSummary = summarizeEdits(merchantEvents);
 $: name = data.name;
 
 // The place's own name in the app language, without the generic fallback
@@ -348,9 +351,14 @@ const ogImage = `https://api.btcmap.org/og/element/${data.id}`;
 			/>
 		</div>
 
-		<!-- Last surveyed / verify; a deleted place can't be verified -->
-		<div>
+		<!-- Last surveyed / verify; a deleted place can't be verified, and
+		     nobody keeps it up to date, so it gets no edit summary either
+		     (its last "edit" would be the deletion) -->
+		<div class="space-y-1.5">
 			<PlaceVerifyRow place={data.placeData} details={DETAILS_LOADED} layout="page" source="merchant_page" />
+			{#if editSummary && !deletedAt}
+				<PlaceEditSummary summary={editSummary} />
+			{/if}
 		</div>
 
 		<!-- Unboxed: the sidebar's facts are set apart by whitespace and the
