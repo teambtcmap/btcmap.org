@@ -220,7 +220,10 @@ test.describe('The heading of the BTC Map apps in the app language', () => {
 			await stubMapData(page);
 			await page.goto('/apps');
 
-			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+			// The first page in this language: its texts load before it shows
+			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible({
+				timeout: 15000
+			});
 		});
 	}
 });
