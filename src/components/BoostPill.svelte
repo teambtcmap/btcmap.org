@@ -18,7 +18,7 @@ let { loading = false, onClick, class: className = "" }: Props = $props();
 	type="button"
 	onclick={onClick}
 	disabled={loading}
-	class="flex w-fit items-center justify-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-amber-600 disabled:opacity-50 dark:bg-amber-600 dark:hover:bg-amber-500 {className}"
+	class="flex w-fit items-center justify-center gap-1 rounded-lg bg-amber-700 px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-amber-800 disabled:opacity-50 {className}"
 >
 	<Icon w="16" h="16" icon="rocket_launch" type="material" class="shrink-0" />
 	{loading ? $_('boost.boosting') : $_('boost.boostAction')}
