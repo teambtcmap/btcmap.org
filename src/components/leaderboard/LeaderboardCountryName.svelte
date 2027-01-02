@@ -15,7 +15,7 @@ let { countryCode, name, children }: Props = $props();
 // The name in the app language; the OSM name until it is in
 const localizedName = createCountryName({
 	code: () => countryCode,
-	osmName: () => name || "Unknown",
+	osmName: () => name,
 	locale: () => $locale ?? "en",
 });
 </script>
