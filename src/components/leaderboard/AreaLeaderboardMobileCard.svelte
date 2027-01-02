@@ -27,6 +27,7 @@ let { table, type }: Props = $props();
 			: 0}
 		{@const totalElements = area.places_total || 0}
 		{@const upToDateElements = area.places_verified_1y || 0}
+		{@const areaName = area.name || $_('area.defaultName')}
 
 		<!-- Card with three-row layout -->
 		<div
@@ -38,7 +39,7 @@ let { table, type }: Props = $props();
 			{#if type === 'country'}
 				<LeaderboardCountryName
 					countryCode={area.alias}
-					name={area.name || 'Unknown'}
+					name={areaName}
 				>
 					{#snippet children(localizedName)}
 						<!-- Row 1: Larger Avatar -->
@@ -78,7 +79,7 @@ let { table, type }: Props = $props();
 				<div class="flex justify-center">
 					<img
 						src={areaIconSrc(area.alias, area.icon)}
-						alt={$_('areaLeaderboard.avatarAlt', { values: { name: area.name || 'Unknown' } })}
+						alt={$_('areaLeaderboard.avatarAlt', { values: { name: areaName } })}
 						class="h-16 w-16 rounded-full object-cover"
 						onerror={(e) => {
 							const target = e.target;
@@ -99,9 +100,9 @@ let { table, type }: Props = $props();
 						)
 							? 'break-all'
 							: ''}"
-						aria-label={$_('areaLeaderboard.viewDetails', { values: { name: area.name || 'Unknown' } })}
+						aria-label={$_('areaLeaderboard.viewDetails', { values: { name: areaName } })}
 					>
-						{area.name || 'Unknown'}
+						{areaName}
 					</a>
 				</div>
 			{/if}

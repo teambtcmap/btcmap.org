@@ -20,8 +20,7 @@ const avatarSrc = $derived(
 	type === "community" ? areaIconSrc(id, avatar) : avatar,
 );
 
-const displayName = $derived(name || "Unknown");
-const hasLongName = $derived(displayName?.match(/[^ ]{21}/));
+const hasLongName = $derived(name.match(/[^ ]{21}/));
 
 function handleImageError(event: Event) {
 	const img = event.target as HTMLImageElement;
@@ -59,7 +58,7 @@ function handleImageError(event: Event) {
 		<div class="flex items-center gap-3">
 			<img
 				src={avatarSrc}
-				alt={$_('areaLeaderboard.avatarAlt', { values: { name: displayName } })}
+				alt={$_('areaLeaderboard.avatarAlt', { values: { name } })}
 				class="h-10 w-10 shrink-0 rounded-full object-cover"
 				onerror={handleImageError}
 				loading="lazy"
@@ -67,9 +66,9 @@ function handleImageError(event: Event) {
 			<a
 				href={`/${type}/${encodeURIComponent(id)}`}
 				class="font-medium text-link transition-colors hover:text-hover {hasLongName ? 'break-all' : ''}"
-				aria-label={$_('areaLeaderboard.viewDetails', { values: { name: displayName } })}
+				aria-label={$_('areaLeaderboard.viewDetails', { values: { name } })}
 			>
-				{displayName}
+				{name}
 			</a>
 		</div>
 	{/if}
