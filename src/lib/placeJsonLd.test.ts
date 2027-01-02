@@ -122,6 +122,26 @@ describe("placeJsonLd", () => {
 		});
 	});
 
+	it("puts the house number first in the US territories too", () => {
+		for (const territory of ["gu", "pr", "vi"]) {
+			expect(
+				placeJsonLd(
+					{
+						...minimal,
+						"osm:addr:street": "E Sunset Blvd",
+						"osm:addr:housenumber": "770",
+					},
+					url,
+					territory,
+				)?.address,
+			).toEqual({
+				"@type": "PostalAddress",
+				streetAddress: "770 E Sunset Blvd",
+				addressCountry: territory.toUpperCase(),
+			});
+		}
+	});
+
 	it("prefers the place's own addr:country tag to its country area", () => {
 		expect(
 			placeJsonLd(

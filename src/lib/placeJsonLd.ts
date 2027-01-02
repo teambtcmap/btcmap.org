@@ -45,6 +45,10 @@ const AMENITY_TYPES: Record<string, string> = {
 // Street"); elsewhere it follows the street ("Schützenplatz 1")
 const NUMBER_FIRST = new Set([
 	"US",
+	// US territories are country areas of their own
+	"GU",
+	"PR",
+	"VI",
 	"CA",
 	"GB",
 	"IE",

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { boostButtonClasses } from "#lib/boostStyles.js";
 import { _ } from "#lib/i18n/index.js";
 import Icon from "$components/Icon.svelte";
 import LocalTime from "$components/LocalTime.svelte";
@@ -49,9 +50,7 @@ export let onClick: () => void;
 		type="button"
 		on:click={onClick}
 		disabled={loading}
-		class="mt-3 flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 {boosted
-			? 'border border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-600/40 dark:text-amber-300 dark:hover:bg-amber-900/30'
-			: 'bg-amber-700 text-white hover:bg-amber-800'}"
+		class="mt-3 flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 {boostButtonClasses(boosted)}"
 	>
 		{#if loading}
 			{$_('boost.boosting')}
