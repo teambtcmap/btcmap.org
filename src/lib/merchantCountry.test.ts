@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { merchantCountry } from "#lib/merchantCountry.js";
+import { merchantCountry, merchantCountryCode } from "#lib/merchantCountry.js";
 
 import type { PlaceArea } from "$types/btcmap-api/PlaceArea";
 
@@ -81,5 +81,30 @@ describe("merchantCountry", () => {
 		});
 		const mainland = country("xm", "Mainland", { area_km2: 100000 });
 		expect(merchantCountry([territory, mainland])?.alias).toBe("xm");
+	});
+});
+
+describe("merchantCountryCode", () => {
+	it("takes the smallest country of a place in several, whatever their order", () => {
+		const puertoRico = country("pr", "Puerto Rico", { area_km2: 8963.48 });
+		const unitedStates = country("us", "United States of America", {
+			area_km2: 9460550.49,
+		});
+		expect(merchantCountryCode([puertoRico, unitedStates])).toBe("pr");
+		expect(merchantCountryCode([unitedStates, puertoRico])).toBe("pr");
+	});
+
+	it("keeps the code of a country whose page wouldn't open", () => {
+		const territory = country("xt", "Territory", {
+			area_km2: 100,
+			continent: "Seven seas (open ocean)",
+		});
+		const mainland = country("xm", "Mainland", { area_km2: 100000 });
+		expect(merchantCountryCode([mainland, territory])).toBe("xt");
+	});
+
+	it("has no code when no country area has an alias", () => {
+		expect(merchantCountryCode([])).toBeUndefined();
+		expect(merchantCountryCode([country("", "Nowhere")])).toBeUndefined();
 	});
 });

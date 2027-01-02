@@ -3,7 +3,7 @@ import { error, isHttpError } from "@sveltejs/kit";
 import { API_BASE } from "#lib/api-base.js";
 import { buildFieldsParam } from "#lib/api-fields.js";
 import { bySeverity } from "#lib/issueInfo.js";
-import { merchantCountry } from "#lib/merchantCountry.js";
+import { merchantCountry, merchantCountryCode } from "#lib/merchantCountry.js";
 import {
 	NEARBY_FIELDS,
 	NEARBY_RADIUS_KM,
@@ -158,7 +158,7 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			lon,
 			comments,
 			areas,
-			countryCode: countryAreas[0]?.alias,
+			countryCode: merchantCountryCode(countryAreas),
 			country: merchantCountry(countryAreas),
 			nearby: nearbyPlaces(placeData, nearbyRows),
 			activity,

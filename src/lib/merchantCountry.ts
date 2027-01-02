@@ -17,13 +17,9 @@ const areaSize = (area: PlaceArea): number => {
 	return typeof size === "number" && Number.isFinite(size) ? size : Infinity;
 };
 
-export const merchantCountry = (
-	areas: PlaceArea[],
-): MerchantCountry | undefined => {
-	const area = areas
-		.filter(
-			(candidate) => candidate.alias && hasCountryPageTags(candidate.tags),
-		)
+const smallestCountry = (areas: PlaceArea[]): PlaceArea | undefined =>
+	areas
+		.filter((candidate) => candidate.alias)
 		.reduce<PlaceArea | undefined>(
 			(smallest, candidate) =>
 				smallest && areaSize(smallest) <= areaSize(candidate)
@@ -31,7 +27,20 @@ export const merchantCountry = (
 					: candidate,
 			undefined,
 		);
+
+export const merchantCountry = (
+	areas: PlaceArea[],
+): MerchantCountry | undefined => {
+	const area = smallestCountry(
+		areas.filter((candidate) => hasCountryPageTags(candidate.tags)),
+	);
 	if (!area) return undefined;
 	// hasCountryPageTags made sure the name is a string
 	return { alias: area.alias, name: String(area.tags.name) };
 };
+
+// The ISO code for the structured data's address: the same smallest country,
+// but one without a page counts too, since nothing links to it.
+export const merchantCountryCode = (
+	areas: PlaceArea[],
+): PlaceArea["alias"] | undefined => smallestCountry(areas)?.alias;
