@@ -115,7 +115,9 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 					NEARBY_RADIUS_KM,
 					buildFieldsParam(NEARBY_FIELDS),
 				),
-			).then((data) => (Array.isArray(data) ? filterValidPlaces(data) : [])),
+				// null when the search failed: a removed place then can't claim
+				// that nothing nearby accepts bitcoin
+			).then((data) => (Array.isArray(data) ? filterValidPlaces(data) : null)),
 			fetchJson<MerchantActivityEvent[]>(
 				fetch,
 				`${API_BASE}/v4/places/${encodedId}/activity`,
@@ -160,7 +162,8 @@ export const load: PageServerLoad<MerchantPageData> = async ({
 			areas,
 			countryCode: countryAreas[0]?.alias,
 			country: merchantCountry(countryAreas),
-			nearby: nearbyPlaces(placeData, nearbyRows),
+			nearby: nearbyPlaces(placeData, nearbyRows ?? []),
+			nearbyFailed: nearbyRows === null,
 			activity,
 			photos,
 			// Additional processed fields
