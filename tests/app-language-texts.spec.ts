@@ -3,14 +3,17 @@ import { expect, test } from '@playwright/test';
 
 import type { ApiLeaderboardArea, Area } from '#lib/types.js';
 import {
+	expectNotRemounted,
 	expectToast,
 	fulfillJson,
 	saveLanguage,
 	stubMapData,
+	switchToEnglish,
 	waitForMarkersToLoad
 } from './helpers';
 
-// The last English texts of #1099, with German saved as the app language.
+// Texts of #1099 that were English in the code or in some locales, with
+// German saved as the app language unless a case says otherwise.
 // Hermetic but for the area page, which loads its area on the server, as in
 // country-area.spec.ts; the SW block lets page.route see the calls.
 
@@ -60,6 +63,14 @@ const LEADERBOARDS = [
 		row: row('bitcoin-berlin', 'Bitcoin Berlin'),
 		name: 'Bitcoin Berlin'
 	}
+];
+
+// An area with no name (the API has none today). Each place shows the name
+// an area page gives it, area.defaultName. A country code the ISO list does
+// not know keeps the name it is given.
+const UNNAMED = [
+	{ route: '/communities/leaderboard', api: 'communities', row: { ...row('community-9', ''), id: 9 } },
+	{ route: '/countries/leaderboard', api: 'countries', row: { ...row('xx', ''), id: 9 } }
 ];
 
 const stubLeaderboard = (page: Page, api: string, answer: (route: Route) => Promise<void>) =>
@@ -134,4 +145,82 @@ test.describe('Texts in the app language', () => {
 
 		await expect(page.getByRole('heading', { name: 'Basierend auf BTC Map', exact: true })).toBeVisible();
 	});
+
+	for (const { route, api, row: unnamed } of UNNAMED) {
+		for (const width of [1280, 390]) {
+			test(`an area without a name: ${route}, ${width}`, async ({ page }) => {
+				await page.setViewportSize({ width, height: 900 });
+				await stubLeaderboard(page, api, (r) => fulfillJson(r, [unnamed]));
+				await page.goto(route);
+
+				const link = page.getByRole('link', { name: 'Zeige BTC Map Gebiet Details', exact: true });
+				await expect(link).toBeVisible({ timeout: 15000 });
+				await expect(link).toHaveText('BTC Map Gebiet');
+				await expect(
+					page.getByRole('img', { name: 'Avatar von BTC Map Gebiet', exact: true })
+				).toBeVisible();
+			});
+		}
+	}
+
+	test('the search finds an area without a name by the name it shows', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await stubLeaderboard(page, 'communities', (r) =>
+			fulfillJson(r, [row('bitcoin-berlin', 'Bitcoin Berlin'), UNNAMED[0].row])
+		);
+		await page.goto('/communities/leaderboard');
+		const berlin = page.getByRole('link', { name: 'Zeige Bitcoin Berlin Details', exact: true });
+		await expect(berlin).toBeVisible({ timeout: 15000 });
+
+		// Typed key by key: the search filters on keyup
+		await page.getByRole('textbox', { name: 'Rangliste durchsuchen' }).pressSequentially('Gebiet');
+
+		await expect(berlin).toBeHidden();
+		await expect(
+			page.getByRole('link', { name: 'Zeige BTC Map Gebiet Details', exact: true })
+		).toBeVisible();
+	});
+
+	for (const width of [1280, 390]) {
+		test(`the name of an area without one follows a language switch, ${width}`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await stubLeaderboard(page, 'communities', (r) => fulfillJson(r, [UNNAMED[0].row]));
+			await page.goto('/communities/leaderboard');
+			const name = page.locator('a[href="/community/community-9"]:visible');
+			await expect(name).toHaveText('BTC Map Gebiet', { timeout: 15000 });
+
+			// English is loaded already, as the fallback: no remount
+			await switchToEnglish(page, 'de', name);
+
+			await expect(name).toHaveText('BTC Map Area');
+			await expect(name).toHaveAttribute('aria-label', 'View BTC Map Area details');
+			await expectNotRemounted(name);
+		});
+	}
+});
+
+// The heading above the apps BTC Map makes, in the five locales that had it
+// in English. de and nl say "Apps" too; it has its own.
+const APPS_HEADINGS = [
+	['pt-BR', 'Apps do BTC Map'],
+	['bg', 'Приложения на BTC Map'],
+	['ru', 'Приложения BTC Map'],
+	['fr', 'Applications BTC Map'],
+	['es', 'Apps de BTC Map']
+] as const;
+
+test.describe('The heading of the BTC Map apps in the app language', () => {
+	test.use({ serviceWorkers: 'block' });
+
+	for (const [language, heading] of APPS_HEADINGS) {
+		test(language, async ({ page }) => {
+			await saveLanguage(page, language);
+			await stubMapData(page);
+			await page.goto('/apps');
+
+			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+		});
+	}
 });
