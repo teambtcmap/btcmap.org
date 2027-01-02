@@ -94,7 +94,7 @@ let {
 								<AreaLeaderboardItemName
 									{type}
 									avatar={cell.row.original.icon || ''}
-									name={cell.row.original.name || 'Unknown'}
+									name={cell.row.original.name || $_('area.defaultName')}
 									id={cell.row.original.alias || String(cell.row.original.id) || ''}
 									countryCode={type === 'country' ? cell.row.original.alias : undefined}
 								/>

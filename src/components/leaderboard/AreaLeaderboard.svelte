@@ -94,7 +94,7 @@ const columns: ColumnDef<BtcmapTableFeatures, AreaLeaderboardRow>[] = [
 	{
 		id: "name",
 		header: () => $_(`areaLeaderboard.name`),
-		accessorFn: (row) => row.name || "Unknown",
+		accessorFn: (row) => row.name || $_("area.defaultName"),
 		cell: (info) => info.row.original,
 		enableSorting: true,
 		filterFn: "fuzzy",
