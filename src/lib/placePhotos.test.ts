@@ -76,6 +76,12 @@ describe("placePhotoUrl", () => {
 		);
 	});
 
+	it("points at a place's primary photo", () => {
+		expect(placePhotoUrl(42, "primary", { w: 160, h: 160 })).toBe(
+			`${API_BASE}/v4/places/42/images/primary?w=160&h=160`,
+		);
+	});
+
 	it("drops non-positive bounds — the API answers 400 to w=0", () => {
 		expect(placePhotoUrl(42, 3, { w: 0, h: -1 })).toBe(
 			`${API_BASE}/v4/places/42/images/3`,

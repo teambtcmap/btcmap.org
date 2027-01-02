@@ -22,7 +22,9 @@ const UPLOAD_JPEG_QUALITY = 0.85;
 
 export const placePhotoUrl = (
 	placeId: number,
-	imageId: number,
+	// "primary" is the place's first photo in gallery order; it answers 404
+	// when the place has none
+	imageId: PlaceImage["id"] | "primary",
 	bounds: { w?: number; h?: number } = {},
 ): string => {
 	const params = new URLSearchParams();
